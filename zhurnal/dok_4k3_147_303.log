@@ -1,0 +1,40 @@
+147 list complete | sets 2, refuted 2, left 0 [] | 1s
+151 list complete | sets 0, refuted 0, left 0 [] | 1s
+155 list complete | sets 8, refuted 8, left 0 [] | 2s
+159 list complete | sets 0, refuted 0, left 0 [] | 1s
+163 list complete | sets 8, refuted 2, left 6 [['11:9999:9999:0', '0.0000'], ['11:9999:9999:1', '0.0000'], ['11:9999:9999:2', '0.0000']] | 2s
+167 list complete | sets 0, refuted 0, left 0 [] | 2s
+171 list complete | sets 0, refuted 0, left 0 [] | 2s
+175 list complete | sets 0, refuted 0, left 0 [] | 2s
+179 list complete | sets 2, refuted 2, left 0 [] | 2s
+183 list complete | sets 26, refuted 16, left 10 [['00:55:-55:0', '0.0000'], ['00:55:55:0', '0.0000'], ['11:9999:9999:0', '0.0023']] | 4s
+187 list complete | sets 0, refuted 0, left 0 [] | 3s
+191 list complete | sets 10, refuted 10, left 0 [] | 4s
+195 list complete | sets 0, refuted 0, left 0 [] | 3s
+199 list complete | sets 0, refuted 0, left 0 [] | 3s
+203 list complete | sets 2, refuted 2, left 0 [] | 4s
+207 list complete | sets 6, refuted 6, left 0 [] | 4s
+211 list complete | sets 12, refuted 8, left 4 [['11:9999:9999:0', '0.0000'], ['11:9999:9999:3', '0.0000'], ['11:9999:9999:4', '0.0000']] | 5s
+215 list complete | sets 0, refuted 0, left 0 [] | 4s
+219 list complete | sets 2, refuted 2, left 0 [] | 5s
+223 list complete | sets 6, refuted 2, left 4 [['11:9999:9999:0', '0.0000'], ['11:9999:9999:1', '0.0000'], ['11:9999:9999:2', '0.0000']] | 6s
+227 list complete | sets 2, refuted 2, left 0 [] | 6s
+231 list complete | sets 0, refuted 0, left 0 [] | 6s
+235 list complete | sets 14, refuted 8, left 6 [['00:117:-117:0', '0.0347'], ['00:117:117:0', '0.0347'], ['11:9999:9999:0', '0.0345']] | 9s
+239 list complete | sets 28, refuted 4, left 24 [['00:119:-119:0', '0.0000'], ['00:119:119:1', '0.0000'], ['11:9999:9999:0', '0.0000']] | 9s
+243 list complete | sets 6, refuted 6, left 0 [] | 8s
+247 list complete | sets 2, refuted 2, left 0 [] | 7s
+251 list complete | sets 4, refuted 4, left 0 [] | 8s
+255 list complete | sets 16, refuted 12, left 4 [['11:9999:9999:0', '0.0001'], ['11:9999:9999:3', '0.0001'], ['11:9999:9999:4', '0.0001']] | 11s
+259 list complete | sets 6, refuted 6, left 0 [] | 11s
+263 list complete | sets 2, refuted 2, left 0 [] | 11s
+267 list complete | sets 0, refuted 0, left 0 [] | 16s
+271 list complete | sets 6, refuted 2, left 4 [['11:9999:9999:0', '0.0000'], ['11:9999:9999:1', '0.0000'], ['11:9999:9999:2', '0.0000']] | 18s
+275 list complete | sets 0, refuted 0, left 0 [] | 19s
+279 list complete | sets 0, refuted 0, left 0 [] | 20s
+283 list complete | sets 0, refuted 0, left 0 [] | 22s
+287 list complete | sets 12, refuted 12, left 0 [] | 28s
+291 list complete | sets 2, refuted 0, left 2 [['00:85:-85:0', '0.0001'], ['00:85:85:0', '0.0001']] | 25s
+295 list complete | sets 4, refuted 0, left 4 [['11:9999:9999:0', '0.0000'], ['11:9999:9999:1', '0.0000'], ['11:9999:9999:2', '0.0000']] | 28s
+299 list complete | sets 2, refuted 2, left 0 [] | 21s
+303 list complete | sets 0, refuted 0, left 0 [] | 23s

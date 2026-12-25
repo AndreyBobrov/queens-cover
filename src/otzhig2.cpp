@@ -14,14 +14,15 @@ static inline uint64_t rotl(uint64_t x,int k){return (x<<k)|(x>>(64-k));}
 static inline uint64_t rnd(){uint64_t r=rotl(s[1]*5,7)*9,t=s[1]<<17;s[2]^=s[0];s[3]^=s[1];s[1]^=s[2];s[0]^=s[3];s[2]^=t;s[3]=rotl(s[3],45);return r;}
 static inline uint32_t below(uint32_t n){return (uint32_t)(((rnd()>>32)*(uint64_t)n)>>32);}
 int main(int argc,char**argv){
-  uint64_t seed=strtoull(argv[1],0,10); double lim=atof(argv[2]),T=argc>3?atof(argv[3]):0.5,eta=argc>4?atof(argv[4]):0.02;
+  uint64_t seed=strtoull(argv[1],0,10); double lim=atof(argv[2]),T=argc>3?atof(argv[3]):0.5,eta=argc>4?atof(argv[4]):0.02; bool odd=argc>5; // odd: labels are doubled and u/2+v/2 must be odd (placements on odd rows and columns)
+ 
   for(int i=0;i<4;i++){seed+=0x9e3779b97f4a7c15ULL;uint64_t z=seed;z=(z^(z>>30))*0xbf58476d1ce4e5b9ULL;z=(z^(z>>27))*0x94d049bb133111ebULL;s[i]=z^(z>>31);}
   int k; if(scanf("%d",&k)!=1) return 2; vector<int>U(k),V(k);
   for(int&x:U) if(scanf("%d",&x)!=1) return 2;
   for(int&x:V) if(scanf("%d",&x)!=1) return 2;
-  auto par=[](int a,int b){return (a&1)!=(b&1)?(a&1)<(b&1):a<b;};
-  sort(U.begin(),U.end(),par); sort(V.begin(),V.end(),par);
-  int ne=0,nv=0; for(int x:U) ne+=!(x&1); for(int x:V) nv+=!(x&1); if(ne!=nv){puts("BADPARITY");return 2;}
+  auto cl=[&](int x,int f){return odd?((x/2)&1)^f:x&1;}; auto srt=[&](vector<int>&W,int f){sort(W.begin(),W.end(),[&](int a,int b){int p=cl(a,f),q=cl(b,f);return p!=q?p<q:a<b;});};
+  srt(U,0); srt(V,1);
+  int ne=0,nv=0; for(int x:U) ne+=!cl(x,0); for(int x:V) nv+=!cl(x,1); if(ne!=nv){puts("BADPARITY");return 2;}
   int kk=k,na=0; if(scanf("%d",&na)==1) kk=k+na/2; int M=2*kk+4; vector<int> c(M,0),want(M,0); for(int m=1;m<=kk;m++) want[m]=2;
   for(int i=0,x;i<na;i++){if(scanf("%d",&x)!=1) return 2; want[x]--;}
   vector<float> g(M,0.f); vector<int64_t> acc(M,0); vector<float> lg(65536); for(int i=0;i<65536;i++) lg[i]=(float)(-T*log((i+0.5)/65536));
