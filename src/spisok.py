@@ -14,7 +14,7 @@ def label_sets(lo,hi):
     return J
 def verdict(j):
     n,k,s=j; U=req(s[0],s[1])+s[4]; V=req(s[2],s[3])+s[5]
-    r=subprocess.run([H+'/../build/zapret'],input=' '.join(map(str,[n,k,len(U),*U,len(V),*V])),capture_output=True,text=True).stdout
+    r=subprocess.run([H+'/../build/zapret'],input=' '.join(map(str,[n,k,len(U),*U,len(V),*V,0])),capture_output=True,text=True).stdout
     return r.split(' ',1)[1].strip()
 if __name__=='__main__':
     J=label_sets(int(sys.argv[1]),int(sys.argv[2]))

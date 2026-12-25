@@ -1,0 +1,9 @@
+209:4/8 217:0/40 225:4/16 237:24/40 241:0/0 245:0/28 253:0/12 257:32/52 261:4/4 265:0/8 273:0/0 277:16/28 289:4/40 293:0/44 297:8/20 (usable/all knots) 4s
+237 FOUND P 7 al,be (89, -4) lnN 82.0 seed 22990 FOUND it=66389800 sec=1.92 run=0 both checks True
+257 FOUND P 7 al,be (91, -2) lnN 90.7 seed 124930 FOUND it=126503269 sec=3.83 run=0 both checks True
+225 FOUND P 13 al,be (37, -12) lnN 66.5 seed 21826 FOUND it=454483755 sec=13.48 run=0 both checks True
+261 FOUND P 109 al,be (6, -5) lnN 84.8 seed 25318 FOUND it=529375513 sec=15.75 run=0 both checks True
+277 FOUND P 3 al,be (91, -14) lnN 98.4 seed 26870 FOUND it=575673807 sec=19.74 run=0 both checks True
+297 FOUND P 35 al,be (16, -75) lnN 98.7 seed 28812 FOUND it=558697838 sec=21.48 run=0 both checks True
+not found: 209[4 4 4 4] 217[] 241[] 245[] 253[] 265[] 273[] 289[4 4 4 4] 293[]
+range 205-300: boards 15, found 6, 25.0s per knot, up to 5 knots, wall 54s

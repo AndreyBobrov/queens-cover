@@ -1,5 +1,5 @@
 // Constant-temperature search with learned corrections (one multiplier per coordinate magnitude).
-// Same input and output as otzhig.cpp. args: seed seconds T eta
+// Input as otzhig.cpp (k = number of pairs), optionally followed by the list A of magnitudes used by the core, one entry per use. args: seed seconds T eta
 // Energy: sum (c_m-2)^2 + g_m (c_m-2). g_m is adjusted so that the average of c_m tends to 2; a solution has energy 0 for any g.
 #include <cstdio>
 #include <cstdlib>
@@ -22,7 +22,8 @@ int main(int argc,char**argv){
   auto par=[](int a,int b){return (a&1)!=(b&1)?(a&1)<(b&1):a<b;};
   sort(U.begin(),U.end(),par); sort(V.begin(),V.end(),par);
   int ne=0,nv=0; for(int x:U) ne+=!(x&1); for(int x:V) nv+=!(x&1); if(ne!=nv){puts("BADPARITY");return 2;}
-  int M=2*k+4; vector<int> c(M,0),want(M,0); for(int m=1;m<=k;m++) want[m]=2;
+  int kk=k,na=0; if(scanf("%d",&na)==1) kk=k+na/2; int M=2*kk+4; vector<int> c(M,0),want(M,0); for(int m=1;m<=kk;m++) want[m]=2;
+  for(int i=0,x;i<na;i++){if(scanf("%d",&x)!=1) return 2; want[x]--;}
   vector<float> g(M,0.f); vector<int64_t> acc(M,0); vector<float> lg(65536); for(int i=0;i<65536;i++) lg[i]=(float)(-T*log((i+0.5)/65536));
   for(int i=ne-1;i>0;i--) swap(V[i],V[below(i+1)]);
   for(int i=k-1;i>ne;i--) swap(V[i],V[ne+below(i-ne+1)]);

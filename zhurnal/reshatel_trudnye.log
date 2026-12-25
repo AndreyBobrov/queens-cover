@@ -1,0 +1,9 @@
+usable knots: 209:53 217:122 241:166 253:86 273:152 289:194 293:203 48s
+241 FOUND knot of 6 excess (-76, 5, 11, 60) lnN 80.1 seed 23378 FOUND it=95569173 sec=3.00 run=0 both checks True
+217 FOUND knot of 8 excess (-104, 25, 25, 54) lnN 66.1 seed 221050 FOUND it=45034395 sec=1.44 run=0 both checks True
+209 FOUND knot of 8 excess (-92, -61, 62, 91) lnN 58.8 seed 120274 FOUND it=146645906 sec=4.76 run=0 both checks True
+273 FOUND knot of 6 excess (-126, 3, 29, 94) lnN 93.1 seed 126482 FOUND it=282742756 sec=9.30 run=0 both checks True
+293 FOUND knot of 6 excess (-126, -11, 43, 94) lnN 101.5 seed 28426 FOUND it=348931704 sec=13.05 run=0 both checks True
+253 FOUND knot of 6 excess (-108, -39, 71, 76) lnN 76.7 seed 24547 FOUND it=395923123 sec=14.77 run=0 both checks True
+not found: 289[4 4 4 4 4 4]
+boards 7, found 6, 25.0s per knot, up to 6 knots, seed 1, wall 122s

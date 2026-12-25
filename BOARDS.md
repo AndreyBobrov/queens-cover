@@ -1,80 +1,82 @@
 # Boards n = 4k+1 from 205 to 500
 
-Do (n+1)/2 queens suffice? "Label sets" counts the diagonal label sets the symmetric method can still use on that board; sets with an arithmetic obstruction are left out.
+Do (n+1)/2 queens suffice?
+
+"Label sets" counts the choices of four excess diagonals that a numerical estimate rates as possible; it is 0 when none of them also passes an arithmetic filter. The tests are not proofs: 0 means that we do not expect a placement of this kind, not that none exists.
 
 | n | queens | label sets | status |
 |---:|---:|---:|---|
-| 205 | 103 | 0 | open, needs a different method |
-| 209 | 105 | 0 | open, needs a different method |
-| 213 | 107 | 4 | solved (Neuhaus) |
-| 217 | 109 | 2 | open, free to take |
-| 221 | 111 | 6 | solved (Neuhaus) |
-| 225 | 113 | 1 | solved (Davies) |
-| 229 | 115 | 2 | solved (Davies) |
-| 233 | 117 | 4 | solved (Davies) |
-| 237 | 119 | 0 | solved (Davies) |
-| 241 | 121 | 5 | open, free to take |
-| 245 | 123 | 1 | open, free to take |
-| 249 | 125 | 1 | **found here**: [placement](rezultaty/q249_125.json) |
-| 253 | 127 | 1 | open, free to take |
-| 257 | 129 | 0 | open, needs a different method |
-| 261 | 131 | 0 | open, needs a different method |
-| 265 | 133 | 1 | open, free to take |
-| 269 | 135 | 2 | **found here**: [placement](rezultaty/q269_135.json) |
-| 273 | 137 | 3 | open, free to take |
-| 277 | 139 | 0 | open, needs a different method |
-| 281 | 141 | 2 | **found here**: [placement](rezultaty/q281_141.json) |
-| 285 | 143 | 5 | **found here**: [placement](rezultaty/q285_143.json) |
-| 289 | 145 | 2 | open, free to take |
-| 293 | 147 | 3 | open, free to take |
-| 297 | 149 | 0 | open, needs a different method |
-| 301 | 151 | 2 | open, free to take |
-| 305 | 153 | 3 | **found here**: [placement](rezultaty/q305_153.json) |
-| 309 | 155 | 3 | open, free to take |
-| 313 | 157 | 2 | open, free to take |
-| 317 | 159 | 0 | open, needs a different method |
-| 321 | 161 | 2 | open, free to take |
-| 325 | 163 | 2 | open, free to take |
-| 329 | 165 | 3 | open, free to take |
-| 333 | 167 | 0 | open, needs a different method |
-| 337 | 169 | 0 | open, needs a different method |
-| 341 | 171 | 4 | open, free to take |
-| 345 | 173 | 1 | open, free to take |
-| 349 | 175 | 0 | open, needs a different method |
-| 353 | 177 | 0 | open, needs a different method |
-| 357 | 179 | 2 | open, free to take |
-| 361 | 181 | 0 | open, needs a different method |
-| 365 | 183 | 3 | open, free to take |
-| 369 | 185 | 0 | open, needs a different method |
-| 373 | 187 | 1 | open, free to take |
-| 377 | 189 | 5 | open, free to take |
-| 381 | 191 | 3 | open, free to take |
-| 385 | 193 | 3 | open, free to take |
-| 389 | 195 | 0 | open, needs a different method |
-| 393 | 197 | 3 | open, free to take |
-| 397 | 199 | 0 | open, needs a different method |
-| 401 | 201 | 1 | open, free to take |
-| 405 | 203 | 2 | open, free to take |
-| 409 | 205 | 4 | open, free to take |
-| 413 | 207 | 2 | open, free to take |
-| 417 | 209 | 6 | open, free to take |
-| 421 | 211 | 3 | open, free to take |
-| 425 | 213 | 0 | open, needs a different method |
-| 429 | 215 | 2 | open, free to take |
-| 433 | 217 | 3 | open, free to take |
-| 437 | 219 | 0 | open, needs a different method |
-| 441 | 221 | 0 | open, needs a different method |
-| 445 | 223 | 3 | open, free to take |
-| 449 | 225 | 2 | open, free to take |
-| 453 | 227 | 4 | open, free to take |
-| 457 | 229 | 1 | open, free to take |
-| 461 | 231 | 1 | open, free to take |
-| 465 | 233 | 0 | open, needs a different method |
-| 469 | 235 | 0 | open, needs a different method |
-| 473 | 237 | 1 | open, free to take |
-| 477 | 239 | 0 | open, needs a different method |
-| 481 | 241 | 0 | open, needs a different method |
-| 485 | 243 | 4 | open, free to take |
-| 489 | 245 | 6 | open, free to take |
-| 493 | 247 | 0 | open, needs a different method |
-| 497 | 249 | 2 | open, free to take |
+| 205 | 103 | 13 | **found here**: [placement](rezultaty/q205_103.json) |
+| 209 | 105 | 4 | **found here**: [placement](rezultaty/q209_105.json) |
+| 213 | 107 | 8 | solved (Neuhaus) |
+| 217 | 109 | 13 | **found here**: [placement](rezultaty/q217_109.json) |
+| 221 | 111 | 20 | solved (Neuhaus) |
+| 225 | 113 | 12 | solved (Davies) |
+| 229 | 115 | 9 | solved (Davies) |
+| 233 | 117 | 10 | solved (Davies) |
+| 237 | 119 | 30 | solved (Davies) |
+| 241 | 121 | 15 | **found here**: [placement](rezultaty/q241_121.json) |
+| 245 | 123 | 0 | open, needs a different kind of placement |
+| 249 | 125 | 11 | **found here**: [placement](rezultaty/q249_125.json) |
+| 253 | 127 | 22 | **found here**: [placement](rezultaty/q253_127.json) |
+| 257 | 129 | 36 | **found here**: [placement](rezultaty/q257_129.json) |
+| 261 | 131 | 18 | **found here**: [placement](rezultaty/q261_131.json) |
+| 265 | 133 | 0 | open, needs a different kind of placement |
+| 269 | 135 | 17 | **found here**: [placement](rezultaty/q269_135.json) |
+| 273 | 137 | 17 | **found here**: [placement](rezultaty/q273_137.json) |
+| 277 | 139 | 14 | **found here**: [placement](rezultaty/q277_139.json) |
+| 281 | 141 | 7 | **found here**: [placement](rezultaty/q281_141.json) |
+| 285 | 143 | 10 | **found here**: [placement](rezultaty/q285_143.json) |
+| 289 | 145 | 17 | open, free to take |
+| 293 | 147 | 20 | **found here**: [placement](rezultaty/q293_147.json) |
+| 297 | 149 | 17 | **found here**: [placement](rezultaty/q297_149.json) |
+| 301 | 151 | 4 | open, free to take |
+| 305 | 153 | 14 | **found here**: [placement](rezultaty/q305_153.json) |
+| 309 | 155 | 31 | open, free to take |
+| 313 | 157 | 21 | open, free to take |
+| 317 | 159 | 10 | open, free to take |
+| 321 | 161 | 6 | open, free to take |
+| 325 | 163 | 9 | open, free to take |
+| 329 | 165 | 21 | open, free to take |
+| 333 | 167 | 21 | open, free to take |
+| 337 | 169 | 21 | open, free to take |
+| 341 | 171 | 13 | open, free to take |
+| 345 | 173 | 19 | open, free to take |
+| 349 | 175 | 29 | open, free to take |
+| 353 | 177 | 12 | open, free to take |
+| 357 | 179 | 8 | open, free to take |
+| 361 | 181 | 13 | open, free to take |
+| 365 | 183 | 32 | open, free to take |
+| 369 | 185 | 27 | open, free to take |
+| 373 | 187 | 9 | open, free to take |
+| 377 | 189 | 19 | open, free to take |
+| 381 | 191 | 11 | open, free to take |
+| 385 | 193 | 18 | open, free to take |
+| 389 | 195 | 20 | open, free to take |
+| 393 | 197 | 14 | open, free to take |
+| 397 | 199 | 18 | open, free to take |
+| 401 | 201 | 16 | open, free to take |
+| 405 | 203 | 19 | open, free to take |
+| 409 | 205 | 21 | open, free to take |
+| 413 | 207 | 19 | open, free to take |
+| 417 | 209 | 20 | open, free to take |
+| 421 | 211 | 24 | open, free to take |
+| 425 | 213 | 20 | open, free to take |
+| 429 | 215 | 28 | open, free to take |
+| 433 | 217 | 21 | open, free to take |
+| 437 | 219 | 15 | open, free to take |
+| 441 | 221 | 19 | open, free to take |
+| 445 | 223 | 52 | open, free to take |
+| 449 | 225 | 47 | open, free to take |
+| 453 | 227 | 21 | open, free to take |
+| 457 | 229 | 12 | open, free to take |
+| 461 | 231 | 16 | open, free to take |
+| 465 | 233 | 27 | open, free to take |
+| 469 | 235 | 30 | open, free to take |
+| 473 | 237 | 6 | open, free to take |
+| 477 | 239 | 14 | open, free to take |
+| 481 | 241 | 26 | open, free to take |
+| 485 | 243 | 27 | open, free to take |
+| 489 | 245 | 37 | open, free to take |
+| 493 | 247 | 8 | open, free to take |
+| 497 | 249 | 17 | open, free to take |

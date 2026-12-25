@@ -1,43 +1,44 @@
 # Covering a chessboard with queens
 [Русская версия](README.ru.md)
 
-How few queens can occupy or attack every square of an n×n board? For n = 4k+1 at least (n+1)/2 are needed (Weakley). **On which boards is (n+1)/2 enough?** Each board is a separate task, and an answer can be checked in seconds, so anyone can join, with or without an AI agent.
+How few queens can occupy or attack every square of an n×n board? For n = 4k+1 at least (n+1)/2 are needed (Weakley). **On which boards is (n+1)/2 enough, and is there one method that finds the placements?** Each board is a separate task, and an answer can be checked in seconds, so anyone can join, with or without an AI agent.
 
 ## Results so far
-Placements of (n+1)/2 queens, which is optimal, for five boards:
+Placements of (n+1)/2 queens, which is optimal, for 16 boards:
 
-| n | queens | file |
-|---:|---:|---|
-| 249 | 125 | [q249_125.json](rezultaty/q249_125.json) |
-| 269 | 135 | [q269_135.json](rezultaty/q269_135.json) |
-| 281 | 141 | [q281_141.json](rezultaty/q281_141.json) |
-| 285 | 143 | [q285_143.json](rezultaty/q285_143.json) |
-| 305 | 153 | [q305_153.json](rezultaty/q305_153.json) |
+**205, 209, 217, 241, 249, 253, 257, 261, 269, 273, 277, 281, 285, 293, 297, 305** (files in [rezultaty](rezultaty))
 
-We did not find these orders in the sources listed below or in web searches on 25 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs and reproduced from its seed. Nothing here has been peer reviewed.
+Together with earlier work by others, every board n = 4k+1 up to 300 is now covered except **245, 265 and 289**. See [BOARDS.md](BOARDS.md) for the status up to 500.
+
+We did not find these 16 orders in the sources listed below or in web searches on 25 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
 
 The other files in `rezultaty/` are boards that were already known; they served as tests.
+
+## Method
+Use coordinates centred on the board and halved, so rows and columns run from -k to k. One queen stands in the centre and every row and column is used once. The number of queens leaves room for exactly four diagonals beyond the required ones.
+
+1. **Symmetric pairs** (an approach used by Davies). If all other queens form pairs symmetric about the centre, the sum-of-squares identity needs a certain number R, fixed by the board and the choice of diagonals, to be a sum of two squares, R = a² + b². For some boards, 205 and 209 among them, no choice works.
+2. **Knots.** Let a few queens break the symmetry. With four queens at (p,a), (q,b), (-p,-b), (-q,-a), where a+b = p+q = P, the condition relaxes to R = 2P² + (a-q)² + (a-p)². Some boards, such as 217 and 241, still have no suitable knot of four, but have knots of six or eight. Each type of knot is a small system of linear equations, so `uzly.cpp` lists them all in under a second per board.
+3. **Ranking.** `ocenka.cpp` estimates how many completions a knot has, using maximum entropy. All the symmetric placements found before the estimate existed (16 boards from 153 to 305) lie in cases it rates as possible.
+4. **Search.** `otzhig2.cpp` fills in the symmetric pairs at a constant temperature and learns a correction for each row that is hard to fill.
+
+What is a proof and what is not: the placements are fully checked. The estimate in step 3 and the filter in `zapret2.cpp` are heuristics, so "no label sets" in the table does not prove that a placement is impossible.
 
 ## Join in
 1. Pick a board marked open in [BOARDS.md](BOARDS.md). You may open an issue to say you are working on it.
 2. Build (Linux, g++, Python 3, no packages needed):
    ```sh
    mkdir -p build
-   for p in otzhig otzhig2 zapret proverka2; do g++ -O3 -march=native -std=c++17 -o build/$p src/$p.cpp; done
+   for p in otzhig otzhig2 ocenka uzly zapret zapret2 proverka2; do g++ -O3 -march=native -std=c++17 -include array -o build/$p src/$p.cpp; done
    ```
-3. Search: `python3 src/obzor.py 241 241 60 8 12345` (first board, last board, seconds per label set, processes, seed).
-4. Check: `python3 check.py rezultaty/q241_121.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
-5. No luck? The settings you tried are useful too. A failed search does not prove that no placement exists: ours also missed the known boards 197 and 225.
+3. Search: `python3 src/reshatel.py 289 289 120 8 12345 16` (first board, last board, seconds per knot, processes, seed, number of knots to try).
+4. Check: `python3 check.py rezultaty/q289_145.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
+5. No luck? The settings you tried are useful too. A failed search does not prove that no placement exists.
 
-Boards marked "needs a different method" have no placement of the symmetric kind used here. An idea for 205 or 209 would be especially welcome.
-
-## Method
-One queen stands in the centre and the rest come in pairs symmetric about it, an approach used by Davies. Every row and column of one parity is used once, so the search only has to match difference diagonals with sum diagonals.
-
-- `src/nabory.py` lists the label sets allowed by the sum-of-squares identity (Östergård and Weakley).
-- `src/zapret.cpp` discards sets that fail modulo a prime power.
-- `src/otzhig2.cpp` searches at a constant temperature and learns a correction for each row that is hard to fill.
-- `src/proverka2.cpp` is the second checker; it shares no code with the search.
+**Open questions we would like help with**
+- Boards 245 and 265: our tests reject every set of diagonals. Is there a different kind of placement, or a proof that (n+1)/2 queens are not enough?
+- Can the estimate be turned into a rigorous proof of impossibility?
+- For large n about 0.500458·n queens are needed ([Babichev and Babicheva](https://arxiv.org/abs/2612.30243)), so (n+1)/2 suffices on finitely many boards. Which is the last one?
 
 Search settings and ranges are recorded in [itogi.md](itogi.md) (in Russian) and `zhurnal/`.
 
