@@ -49,3 +49,6 @@ Search settings and ranges are recorded in [itogi.md](itogi.md) (in Russian) and
 
 ## Use of AI
 The programs, the searches and this text were made with Claude (Anthropic), directed by the repository owner.
+
+## License
+[MIT](LICENSE), for the programs and the placements.
