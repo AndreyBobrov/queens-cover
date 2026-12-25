@@ -27,6 +27,20 @@ What is a proof and what is not: the placements are fully checked. The estimate 
 
 **Correction, 26 December 2026.** An earlier version said that our tests rejected every set of diagonals on boards 245 and 265. That was wrong: the arithmetic filter looked at only part of the board. With the filter repaired neither board is excluded, and a placement for 245 was found with the method above.
 
+## How far can this go for n = 4k+1?
+`granica.py` counts the sets of excess diagonals that still admit a fractional solution (even rows and columns occupied, no assumption about the centre). We sampled single boards:
+
+| n | 601 | 801 | 1001 | 1101 | 1201 | 1301 | 1401 | 1501 | 1601 | 1701 | 1801 | 1901 | 1953 | 2001 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| sets | 77 | 116 | 93 | 137 | 124 | 361 | 133 | 197 | 326 | 221 | 161 | 254 | 179 | 445 |
+| possible | 51 | 48 | 28 | 23 | 14 | 30 | 5 | 3 | 12 | **0** | 1 | **0** | **0** | **0** |
+
+On 2053, 2101, 2201, 2301 and 2401 every set is ruled out as well. So for this kind of placement (n+1)/2 queens seem to stop being enough between about 1700 and 1900. This agrees with the asymptotic value 0.500458·n of [Babichev and Babicheva](https://arxiv.org/abs/2612.30243), which gives no explicit threshold.
+
+This is numerical evidence, not a proof: the computations are in floating point, the boards were sampled, one set each on 1101 and 1601 is undecided, and other kinds of placements were not checked at this size.
+
+*Correction, 26 December 2026.* An earlier version gave larger counts (35% at 1101, 6% at 1501, 3% at 1901) and put the end near 2000. Its tolerance was too loose.
+
 ## Boards n = 4k+3
 On these boards (n+1)/2 queens are sometimes enough and sometimes not. Below 120 the open cases are 79, 87, 95, 103, 111 and 119.
 
@@ -62,7 +76,7 @@ Tests of the list: on all boards up to 17 it contains the lines of every orthodo
 
 **Open questions we would like help with**
 - Board 301 and beyond: possible sets of diagonals exist, but our search is not strong enough. What would make it faster?
-- How far does the method reach? The estimate (`granica.py`) finds possible sets of diagonals on every board n = 4k+1 we sampled up to 1901, but fewer and fewer: 35% of them at n = 1101, 6% at 1501, 3% at 1901. At 2001 none is left (444 of 445 are ruled out in floating point, one is undecided). So for this kind of placement (n+1)/2 queens seem to stop being enough near n = 2000. The boundary is not sharp, exact certificates are still missing, and other kinds of placements have not been checked there.
+- Where exactly does the method stop? See the next section.
 - Boards 79, 87, 95, 103, 111 and 119: can non-orthodox placements of (n+1)/2 queens be excluded without months of SAT solving?
 - Is there an independent proof of the lemma, or a formal one in Lean?
 - For large n about 0.500458·n queens are needed ([Babichev and Babicheva](https://arxiv.org/abs/2612.30243)), so (n+1)/2 suffices on finitely many boards. Which is the last one?

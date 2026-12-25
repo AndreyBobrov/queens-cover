@@ -1,0 +1,14 @@
+601 quadruples 77 possible 51 impossible 26 undecided 0 possible sets [((64, 239, 62, 237), (-154, -73, 87, 140)), ((64, 239, 62, 237), (-204, 46, 79, 79)), ((64, 239, 62, 237), (-204, 57, 57, 90))] undecided residuals [] 2s
+701 quadruples 171 possible 104 impossible 66 undecided 1 possible sets [((76, 277, 74, 275), (-350, -161, 245, 266)), ((278, 75, 276, 73), (-305, 8, 126, 171)), ((278, 75, 276, 73), (-289, 10, 51, 228))] undecided residuals [4.98e-05] 5s
+901 quadruples 94 possible 43 impossible 51 undecided 0 possible sets [((356, 97, 354, 95), (-410, -231, 275, 366)), ((96, 357, 94, 355), (-320, -95, 204, 211)), ((356, 97, 354, 95), (-405, -240, 296, 349))] undecided residuals [] 6s
+1001 quadruples 93 possible 28 impossible 65 undecided 0 possible sets [((108, 395, 106, 393), (-422, -388, 403, 407)), ((396, 107, 394, 105), (-419, -140, 185, 374)), ((396, 107, 394, 105), (-500, 14, 221, 265))] undecided residuals [] 7s
+1201 quadruples 124 possible 14 impossible 110 undecided 0 possible sets [((128, 475, 126, 473), (-502, -139, 316, 325)), ((128, 475, 126, 473), (-502, -13, 43, 472)), ((128, 475, 126, 473), (-496, -145, 274, 367))] undecided residuals [] 16s
+1301 quadruples 361 possible 30 impossible 331 undecided 0 possible sets [((514, 139, 512, 137), (-446, -432, 435, 443)), ((138, 515, 136, 513), (-382, -49, 71, 360)), ((138, 515, 136, 513), (-432, 17, 137, 278))] undecided residuals [] 44s
+1401 quadruples 133 possible 5 impossible 128 undecided 0 possible sets [((554, 149, 552, 147), (-589, 56, 64, 469)), ((554, 149, 552, 147), (-565, -58, 142, 481)), ((554, 149, 552, 147), (-565, -32, 104, 493))] undecided residuals [] 24s
+1501 quadruples 197 possible 3 impossible 194 undecided 0 possible sets [((594, 159, 592, 157), (-391, -44, 74, 361)), ((594, 159, 592, 157), (-437, 50, 88, 299)), ((594, 159, 592, 157), (-401, 16, 26, 359))] undecided residuals [] 38s
+1601 quadruples 326 possible 12 impossible 313 undecided 1 possible sets [((170, 633, 168, 631), (-576, -93, 125, 544)), ((170, 633, 168, 631), (-596, -63, 135, 524)), ((170, 633, 168, 631), (-644, 51, 125, 468))] undecided residuals [0.0001419] 69s
+1701 quadruples 221 possible 0 impossible 221 undecided 0 possible sets [] undecided residuals [] 54s
+1801 quadruples 161 possible 1 impossible 160 undecided 0 possible sets [((712, 191, 710, 189), (-599, 0, 14, 585))] undecided residuals [] 55s
+1901 quadruples 254 possible 0 impossible 254 undecided 0 possible sets [] undecided residuals [] 89s
+1953 quadruples 179 possible 0 impossible 179 undecided 0 possible sets [] undecided residuals [] 70s
+2001 quadruples 445 possible 0 impossible 445 undecided 0 possible sets [] undecided residuals [] 157s

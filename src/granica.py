@@ -1,4 +1,5 @@
-"""How many quadruples of excess diagonals are possible on Q_{4k+1} (kind 00, no centre queen assumed)? usage: granica.py n,n,... workers"""
+"""How many quadruples of excess diagonals are possible on Q_{4k+1} (kind 00, no centre queen assumed)? usage: granica.py n,n,... workers
+Sets that are possible or undecided after the quick pass are decided again with residual 1e-6 and up to 600 steps."""
 import os, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H)
@@ -11,5 +12,8 @@ def possible(n,w,quick=()):
     return J,R
 if __name__=='__main__':
     for n in map(int,sys.argv[1].split(',')):
-        t=time.time(); J,R=possible(n,int(sys.argv[2]),('quick',)); ok=sorted(((e,J[int(i)]) for i,e,r in R if r<.004),key=lambda z:-z[0])
-        print(n,'quadruples',len(J),'possible',len(ok),'certified impossible',sum(r==9 for i,e,r in R),'best',[(round(e,1),o[:4],q) for e,(o,q) in ok[:1]],'%.0fs'%(time.time()-t),flush=True)
+        t=time.time(); w=int(sys.argv[2]); J,R=possible(n,w,('quick',)); rest=[int(i) for i,e,r in R if r!=9]; certified=len(R)-len(rest)
+        def again(i): return i,tuple(map(float,subprocess.run([H+'/../build/ocenka5','quick','1e-6','600'],input=' '.join(map(str,(i,(n-1)//4,*J[i][0][:4],*J[i][1]))),capture_output=True,text=True).stdout.split()))
+        with ThreadPoolExecutor(w) as ex: A=list(ex.map(again,rest))
+        ok=[(i,z) for i,z in A if z[2]<1e-5]; un=[(i,z) for i,z in A if 1e-5<=z[2]<9]
+        print(n,'quadruples',len(J),'possible',len(ok),'impossible',certified+sum(z[2]==9 for i,z in A),'undecided',len(un),'possible sets',[(J[i][0][:4],J[i][1]) for i,z in ok[:3]],'undecided residuals',[z[2] for i,z in un[:4]],'%.0fs'%(time.time()-t),flush=True)
