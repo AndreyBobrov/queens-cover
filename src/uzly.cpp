@@ -2,7 +2,7 @@
 // Queens i=0..2m-1 have difference d_i and sum s_i. Queens 0..3 carry the excess sums; the others pair up with s_i+s_j=0.
 // A knot type is three more perfect matchings: equal and opposite rows, columns and differences. Each type gives linear equations
 //   d_i+d_j=0 (differences), d_i+d_j=s_i+s_j (columns x=(s-d)/2 opposite), d_i+d_j=-(s_i+s_j) (rows y=(s+d)/2 opposite).
-// args: m limit.  stdin: id k d0 d1 s0 s1 e1 e2 e3 e4.  output: id x y x y ...   Types with a one-parameter family are scanned.
+// args: m limit [seed: visit the types in random order, useful when the limit cuts the list].  stdin: id k d0 d1 s0 s1 e1 e2 e3 e4.  output: id x y x y ...   Types with a one-parameter family are scanned.
 #include <cstdio>
 #include <cstdlib>
 #include <cmath>
@@ -10,12 +10,13 @@
 #include <array>
 #include <set>
 #include <algorithm>
+#include <random>
 using namespace std; typedef array<int,12> Mt;
 static int N; static vector<Mt> all;
 static void gen(Mt&p){int i=0;while(i<N&&p[i]>=0)i++;if(i==N){all.push_back(p);return;}for(int j=i+1;j<N;j++)if(p[j]<0){p[i]=j;p[j]=i;gen(p);p[i]=p[j]=-1;}}
 static bool disj(const Mt&a,const Mt&b){for(int i=0;i<N;i++)if(a[i]==b[i])return false;return true;}
 int main(int c,char**v){int m=atoi(v[1]);size_t lim=atol(v[2]);N=2*m;Mt p;p.fill(-1);gen(p);Mt rs;rs.fill(-1);for(int i=4;i<N;i+=2){rs[i]=i+1;rs[i+1]=i;}
-  auto okS=[&](const Mt&a){for(int i=4;i<N;i++)if(a[i]==rs[i])return false;return true;};vector<Mt>G;for(auto&a:all)if(okS(a))G.push_back(a);
+  auto okS=[&](const Mt&a){for(int i=4;i<N;i++)if(a[i]==rs[i])return false;return true;};vector<Mt>G;for(auto&a:all)if(okS(a))G.push_back(a); if(c>3){mt19937 g(atoi(v[3]));shuffle(G.begin(),G.end(),g);}
   int id,k,d0,d1,s0,s1,e[4];while(scanf("%d %d %d %d %d %d %d %d %d %d",&id,&k,&d0,&d1,&s0,&s1,e,e+1,e+2,e+3)==10){
     auto inU=[&](int x){x=abs(x);return x&&((x&1)?x<d1:x<d0);};auto inV=[&](int x){x=abs(x);return x&&((x&1)?x<s1:x<s0);}; set<vector<int>>out; int nt=m-2,U=m+nt;
     for(auto&D:G){ if(out.size()>=lim)break; int di[12],sg[12],q=0;for(int i=0;i<N;i++)if(D[i]>i){di[i]=di[D[i]]=q++;sg[i]=1;sg[D[i]]=-1;}

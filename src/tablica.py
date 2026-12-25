@@ -25,5 +25,5 @@ for n in Ns:
     elif Q[n]: st='open, free to take'; c['open']+=1
     else: st='open, needs a different kind of placement'; c['ruled']+=1
     rows.append(f'| {n} | {q} | {Q[n]} | {st} |')
-open(H+'/../BOARDS.md','w').write('# Boards n = 4k+1 from 205 to 500\n\nDo (n+1)/2 queens suffice?\n\n"Label sets" counts the choices of four excess diagonals that a numerical estimate rates as possible; it is 0 when none of them also passes an arithmetic filter. The tests are not proofs: 0 means that we do not expect a placement of this kind, not that none exists.\n\n| n | queens | label sets | status |\n|---:|---:|---:|---|\n'+'\n'.join(rows)+'\n')
+open(H+'/../BOARDS.md','w').write('# Boards n = 4k+1 from 205 to 500\n\nDo (n+1)/2 queens suffice?\n\n"Label sets" counts the choices of four excess diagonals that a numerical estimate rates as possible for the kind of placement described in the README. The estimate is not a proof.\n\n| n | queens | label sets | status |\n|---:|---:|---:|---|\n'+'\n'.join(rows)+'\n')
 print(c,sum(c.values()),'ruled out by tests:',[n for n in Ns if not Q[n]])

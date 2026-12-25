@@ -1,0 +1,4 @@
+usable knots: 245:32 265:0 14s
+245 FOUND knot of 8 excess (-107, -84, 91, 100) lnN 73.8 seed 23768 FOUND it=214970631 sec=7.28 run=0 both checks True
+not found: 265[]
+boards 2, found 1, 30.0s per knot, up to 10 knots, seed 1, wall 44s

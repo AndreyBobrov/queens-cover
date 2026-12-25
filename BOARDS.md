@@ -2,7 +2,7 @@
 
 Do (n+1)/2 queens suffice?
 
-"Label sets" counts the choices of four excess diagonals that a numerical estimate rates as possible; it is 0 when none of them also passes an arithmetic filter. The tests are not proofs: 0 means that we do not expect a placement of this kind, not that none exists.
+"Label sets" counts the choices of four excess diagonals that a numerical estimate rates as possible for the kind of placement described in the README. The estimate is not a proof.
 
 | n | queens | label sets | status |
 |---:|---:|---:|---|
@@ -16,12 +16,12 @@ Do (n+1)/2 queens suffice?
 | 233 | 117 | 10 | solved (Davies) |
 | 237 | 119 | 30 | solved (Davies) |
 | 241 | 121 | 15 | **found here**: [placement](rezultaty/q241_121.json) |
-| 245 | 123 | 0 | open, needs a different kind of placement |
+| 245 | 123 | 3 | **found here**: [placement](rezultaty/q245_123.json) |
 | 249 | 125 | 11 | **found here**: [placement](rezultaty/q249_125.json) |
 | 253 | 127 | 22 | **found here**: [placement](rezultaty/q253_127.json) |
 | 257 | 129 | 36 | **found here**: [placement](rezultaty/q257_129.json) |
 | 261 | 131 | 18 | **found here**: [placement](rezultaty/q261_131.json) |
-| 265 | 133 | 0 | open, needs a different kind of placement |
+| 265 | 133 | 1 | open, free to take |
 | 269 | 135 | 17 | **found here**: [placement](rezultaty/q269_135.json) |
 | 273 | 137 | 17 | **found here**: [placement](rezultaty/q273_137.json) |
 | 277 | 139 | 14 | **found here**: [placement](rezultaty/q277_139.json) |
