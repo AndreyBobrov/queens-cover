@@ -61,7 +61,7 @@ Tests of the list: on all boards up to 17 it contains the lines of every orthodo
 
 **Open questions we would like help with**
 - Board 265: with a queen in the centre only one set of diagonals is possible, and we found no usable knot for it. Without a queen in the centre there are 15 possible sets (`granica.py`), but the knots are rarer (`uzly0.cpp`). Which one completes?
-- How far does the method reach? The estimate finds possible sets of diagonals up to n = 1101, the largest board tested, but their share falls from about 80% at 600 to 35% at 1101.
+- How far does the method reach? The estimate (`granica.py`) finds possible sets of diagonals on every board n = 4k+1 we sampled up to 1901, but fewer and fewer: 35% of them at n = 1101, 6% at 1501, 3% at 1901. At 2001 none is left (444 of 445 are ruled out in floating point, one is undecided). So for this kind of placement (n+1)/2 queens seem to stop being enough near n = 2000. The boundary is not sharp, exact certificates are still missing, and other kinds of placements have not been checked there.
 - Boards 79, 87, 95, 103, 111 and 119: can non-orthodox placements of (n+1)/2 queens be excluded without months of SAT solving?
 - Is there an independent proof of the lemma, or a formal one in Lean?
 - For large n about 0.500458·n queens are needed ([Babichev and Babicheva](https://arxiv.org/abs/2612.30243)), so (n+1)/2 suffices on finitely many boards. Which is the last one?

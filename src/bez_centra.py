@@ -1,5 +1,6 @@
 """Boards n=4k+1 with no queen in the centre: possible quadruples (ocenka5), centreless knots (uzly0), estimate, symmetric pairs.
-usage: bez_centra.py n knot_seconds search_seconds workers seed [sizes, e.g. 4,5]"""
+usage: bez_centra.py n knot_seconds search_seconds workers seed [sizes, e.g. 4,5]
+Each usable knot is tried with several seeds when there are few of them."""
 import json, os, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); B=H+'/../build'
@@ -31,8 +32,13 @@ if __name__=='__main__':
         line=lambda c:f"{k} {len(c[3])} {' '.join(map(str,c[3]))} {len(c[4])} {' '.join(map(str,c[4]))} {len(c[5])} {' '.join(map(str,c[5]))}"
         rate=lambda j:subprocess.run([B+'/ocenka'],input='\n'.join(f'{i} {line(C[i])}' for i in range(j,len(C),w)),capture_output=True,text=True).stdout
         S=[(float(b),int(a),float(z)) for r in ex.map(rate,range(w)) for a,b,z in (l.split() for l in r.strip().split('\n') if l)]; ok=sorted((x for x in S if x[2]<.002),reverse=True)
+        if ok:                                                         # lattice test, then keep the usable knots for later runs
+            v=subprocess.run([B+'/zapret'],input='\n'.join(f'{n} {line(C[x[1]])}' for x in ok),capture_output=True,text=True).stdout.strip().split('\n')
+            print('  lattice test:',{r.split(' ',1)[1]:sum(q.split(' ',1)[1]==r.split(' ',1)[1] for q in v) for r in v},flush=True)
+            ok=[x for x,r in zip(ok,v) if r.endswith('ok')]
+            json.dump([(x[0],C[x[1]][:3]) for x in ok],open(f'{H}/../zhurnal/uzly_bez_centra_{n}.json','w'))
         print(f'  usable {len(ok)}, smallest residuals {sorted(x[2] for x in S)[:4]}, best lnN {[x[0] for x in ok[:3]]}, {time.time()-t:.0f}s',flush=True); done=False
-        for f in as_completed([ex.submit(lambda i,j:(i,*((None,'skip',0) if done else attempt(n,C[i],seed+1000+j,sec))),x[1],j) for j,x in enumerate(ok[:2*w])]):
+        for f in as_completed([ex.submit(lambda i,j:(i,*((None,'skip',0) if done else attempt(n,C[i],seed+1000+j,sec))),x[1],j) for j,x in enumerate((ok*(2*w))[:2*w])]):
             i,q,r,sd=f.result()
             if q is None: 
                 if r!='skip': print('  ',r)

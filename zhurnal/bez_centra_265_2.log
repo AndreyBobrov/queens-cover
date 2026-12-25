@@ -1,0 +1,6 @@
+265: possible quadruples 15, centreless knots 165 on 12 quadruples, sizes [9, 11], 360s
+  usable 3, smallest residuals [0.0002, 0.0003, 0.0003, 0.0054], best lnN [66.6, 66.6, 66.0], 361s
+   NONE best=4 it=2012217344 T=0.60 low=2.37e-02
+   NONE best=4 it=2000683008 T=0.60 low=2.45e-02
+   NONE best=4 it=2017460224 T=0.60 low=2.34e-02
+wall 421
