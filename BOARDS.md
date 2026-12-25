@@ -27,7 +27,7 @@ Do (n+1)/2 queens suffice?
 | 277 | 139 | 14 | **found here**: [placement](rezultaty/q277_139.json) |
 | 281 | 141 | 7 | **found here**: [placement](rezultaty/q281_141.json) |
 | 285 | 143 | 10 | **found here**: [placement](rezultaty/q285_143.json) |
-| 289 | 145 | 17 | open, free to take |
+| 289 | 145 | 17 | **found here**: [placement](rezultaty/q289_145.json) |
 | 293 | 147 | 20 | **found here**: [placement](rezultaty/q293_147.json) |
 | 297 | 149 | 17 | **found here**: [placement](rezultaty/q297_149.json) |
 | 301 | 151 | 4 | open, free to take |
