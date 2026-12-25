@@ -4,13 +4,13 @@
 How few queens can occupy or attack every square of an n×n board? For n = 4k+1 at least (n+1)/2 are needed (Weakley). **On which boards is (n+1)/2 enough, and is there one method that finds the placements?** Each board is a separate task, and an answer can be checked in seconds, so anyone can join, with or without an AI agent.
 
 ## Results so far
-Placements of (n+1)/2 queens, which is optimal, for 19 boards. Eighteen have n = 4k+1:
+Placements of (n+1)/2 queens, which is optimal, for 20 boards. Eighteen have n = 4k+1:
 
 **205, 209, 217, 241, 245, 249, 253, 257, 261, 269, 273, 277, 281, 285, 289, 293, 297, 305** (files in [rezultaty](rezultaty))
 
-The nineteenth is **211**, see the section on n = 4k+3. Together with earlier work by others, every board n = 4k+1 up to 300 is now covered except **265**. See [BOARDS.md](BOARDS.md) for the status up to 500.
+The other two are **211** and **295**, see the section on n = 4k+3. Together with earlier work by others, every board n = 4k+1 up to 300 is now covered except **265**. See [BOARDS.md](BOARDS.md) for the status up to 500.
 
-We did not find these 19 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
+We did not find these 20 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
 
 The other files in `rezultaty/` are boards that were already known; they served as tests.
 
@@ -36,11 +36,11 @@ Call a placement *orthodox* if it occupies all rows of one parity and all column
 
 **Result.** For n = 4k+3 from 15 to 303, orthodox placements of (n+1)/2 queens
 
-- exist for n = 19, 23, 27, 31, 39, 43, 55, 71, 83, 91, 99, 107, 115, 131, 143, 163, 183, **211** and 239. All but 211 were known before;
-- are undecided for n = **223, 235, 255, 271, 291, 295**. Line sets survive there, so these boards are good places to search;
+- exist for n = 19, 23, 27, 31, 39, 43, 55, 71, 83, 91, 99, 107, 115, 131, 143, 163, 183, **211**, 239 and **295**. All but 211 and 295 were known before;
+- are undecided for n = **223, 235, 255, 271, 291**. Line sets survive there, so these boards are good places to search;
 - do not exist for any other n in this range, **including the six open boards 79, 87, 95, 103, 111 and 119**: every line set is refuted. Certificates are in [sertifikaty](sertifikaty).
 
-**Board 211 was predicted first and found afterwards.** The list left line sets for it, and the search then produced [106 queens](rezultaty/q211_106.json) in five seconds (`reshatel3.py`).
+**Boards 211 and 295 were predicted first and found afterwards.** The list left line sets for them, and the search (`reshatel3.py`) then produced [106 queens](rezultaty/q211_106.json) and [148 queens](rezultaty/q295_148.json).
 
 Tests of the list: on all boards up to 17 it contains the lines of every orthodox placement found by brute force (`v_lob.cpp`), and it contains 14 large known placements by several authors.
 

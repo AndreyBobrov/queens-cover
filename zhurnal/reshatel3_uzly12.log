@@ -1,1 +1,3 @@
 usable/all knots: 223:2/508 255:0/522 271:0/436 295:37/400 41s
+295 FOUND knot of 12 excess (-230, -56, 286) lnN 85.8 seed 28629 FOUND it=809183218 sec=39.08 run=0 both checks True
+not found: 223[4 4] 255[] 271[] wall 101s

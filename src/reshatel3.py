@@ -1,5 +1,6 @@
 """Boards n=4k+3, placements on the odd rows and columns: no centre queen, difference 0 used twice, sums 0 and three excess sums.
-Knot (from the four sums 0,e1,e2,e3) plus symmetric pairs.  usage: reshatel3.py n,n,... seconds workers seed [tries] [sample_seconds for 12-queen knots]"""
+Knot (from the four sums 0,e1,e2,e3) plus symmetric pairs.  usage: reshatel3.py n,n,... seconds workers seed [tries] [sample_seconds for 12-queen knots]
+environment: LIMIT knots per size (400), RATE processes per board for the estimate (1)"""
 import json, os, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); B=H+'/../build'
@@ -42,12 +43,14 @@ def attempt(n,c,seed,sec):
     return None,'NONE best=orientation',seed
 def candidates(n,sample,seed):
     h=(n-1)//2; C=[]
-    for o,y,Q in knots(n,(2,3,4)+((6,) if sample else ()),400,sample,seed):
+    for o,y,Q in knots(n,(2,3,4)+((6,) if sample else ()),int(os.environ.get('LIMIT','400')),sample,seed):
         U,V,A=instance(h,o,y,Q)
         if len(U)==len(V)==(n+1)//4-len(Q)//2: C.append((o,y,Q,U,V,A))
     if not C: return 0,[]
     line=lambda c:f"{h} {len(c[3])} {' '.join(map(str,c[3]))} {len(c[4])} {' '.join(map(str,c[4]))} {len(c[5])} {' '.join(map(str,c[5]))}"
-    r=subprocess.run([B+'/ocenka'],input='\n'.join(f'{i} {line(c)}' for i,c in enumerate(C)),capture_output=True,text=True).stdout
+    P=int(os.environ.get('RATE','1'))                                 # processes for rating the knots of one board
+    rate=lambda j:subprocess.run([B+'/ocenka'],input='\n'.join(f'{i} {line(C[i])}' for i in range(j,len(C),P)),capture_output=True,text=True).stdout
+    with ThreadPoolExecutor(P) as ex: r='\n'.join(x.strip() for x in ex.map(rate,range(P)) if x.strip())
     return len(C),[(e,C[i]) for e,i in sorted(((float(b),int(a)) for a,b,z in (l.split() for l in r.strip().split('\n')) if float(z)<.002),reverse=True)]
 if __name__=='__main__':
     a=sys.argv; Ns=list(map(int,a[1].split(','))); sec,w,seed=float(a[2]),int(a[3]),int(a[4]); tries=int(a[5]) if len(a)>5 else w; sample=float(a[6]) if len(a)>6 else 0; t=time.time()
