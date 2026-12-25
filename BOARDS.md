@@ -21,7 +21,7 @@ Do (n+1)/2 queens suffice?
 | 253 | 127 | 22 | **found here**: [placement](rezultaty/q253_127.json) |
 | 257 | 129 | 36 | **found here**: [placement](rezultaty/q257_129.json) |
 | 261 | 131 | 18 | **found here**: [placement](rezultaty/q261_131.json) |
-| 265 | 133 | 1 | open, free to take |
+| 265 | 133 | 14 | **found here**, no queen in the centre: [placement](rezultaty/q265_133.json) |
 | 269 | 135 | 17 | **found here**: [placement](rezultaty/q269_135.json) |
 | 273 | 137 | 17 | **found here**: [placement](rezultaty/q273_137.json) |
 | 277 | 139 | 14 | **found here**: [placement](rezultaty/q277_139.json) |

@@ -4,13 +4,13 @@
 How few queens can occupy or attack every square of an n×n board? For n = 4k+1 at least (n+1)/2 are needed (Weakley). **On which boards is (n+1)/2 enough, and is there one method that finds the placements?** Each board is a separate task, and an answer can be checked in seconds, so anyone can join, with or without an AI agent.
 
 ## Results so far
-Placements of (n+1)/2 queens, which is optimal, for 21 boards. Eighteen have n = 4k+1:
+Placements of (n+1)/2 queens, which is optimal, for 22 boards. Nineteen have n = 4k+1:
 
-**205, 209, 217, 241, 245, 249, 253, 257, 261, 269, 273, 277, 281, 285, 289, 293, 297, 305** (files in [rezultaty](rezultaty))
+**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 305** (files in [rezultaty](rezultaty))
 
-The other three are **211**, **223** and **295**, see the section on n = 4k+3. Together with earlier work by others, every board n = 4k+1 up to 300 is now covered except **265**. See [BOARDS.md](BOARDS.md) for the status up to 500.
+The other three are **211**, **223** and **295**, see the section on n = 4k+3. Together with earlier work by others, **every board n = 4k+1 up to 300 is now covered**; the first open one is 301. See [BOARDS.md](BOARDS.md) for the status up to 500.
 
-We did not find these 21 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
+We did not find these 22 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
 
 The other files in `rezultaty/` are boards that were already known; they served as tests.
 
@@ -19,6 +19,7 @@ Use coordinates centred on the board and halved, so rows and columns run from -k
 
 1. **Symmetric pairs** (an approach used by Davies). If all other queens form pairs symmetric about the centre, the sum-of-squares identity needs a certain number R, fixed by the board and the choice of diagonals, to be a sum of two squares, R = a² + b². For some boards, 205 and 209 among them, no choice works.
 2. **Knots.** Let a few queens break the symmetry. With four queens at (p,a), (q,b), (-p,-b), (-q,-a), where a+b = p+q = P, the condition relaxes to R = 2P² + (a-q)² + (a-p)². Some boards, such as 217 and 241, still have no suitable knot of four, but have knots of six or eight. Each type of knot is a small system of linear equations, so `uzly.cpp` lists them all in under a second per board.
+   The centre queen is a convenience, not a necessity. Board 265 resisted until we dropped it: its 133 queens leave the centre empty (`bez_centra.py`).
 3. **Ranking.** `ocenka.cpp` estimates how many completions a knot has, using maximum entropy. All the symmetric placements found before the estimate existed (16 boards from 153 to 305) lie in cases it rates as possible.
 4. **Search.** `otzhig2.cpp` fills in the symmetric pairs at a constant temperature and learns a correction for each row that is hard to fill.
 
@@ -60,7 +61,7 @@ Tests of the list: on all boards up to 17 it contains the lines of every orthodo
 5. No luck? The settings you tried are useful too. A failed search does not prove that no placement exists.
 
 **Open questions we would like help with**
-- Board 265: with a queen in the centre only one set of diagonals is possible, and we found no usable knot for it. Without a queen in the centre there are 15 possible sets (`granica.py`), but the knots are rarer (`uzly0.cpp`). Which one completes?
+- Board 301 and beyond: possible sets of diagonals exist, but our search is not strong enough. What would make it faster?
 - How far does the method reach? The estimate (`granica.py`) finds possible sets of diagonals on every board n = 4k+1 we sampled up to 1901, but fewer and fewer: 35% of them at n = 1101, 6% at 1501, 3% at 1901. At 2001 none is left (444 of 445 are ruled out in floating point, one is undecided). So for this kind of placement (n+1)/2 queens seem to stop being enough near n = 2000. The boundary is not sharp, exact certificates are still missing, and other kinds of placements have not been checked there.
 - Boards 79, 87, 95, 103, 111 and 119: can non-orthodox placements of (n+1)/2 queens be excluded without months of SAT solving?
 - Is there an independent proof of the lemma, or a formal one in Lean?

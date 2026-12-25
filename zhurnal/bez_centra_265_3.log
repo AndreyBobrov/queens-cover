@@ -1,0 +1,15 @@
+265: possible quadruples 15, centreless knots 176 on 12 quadruples, sizes [9, 11], 360s
+  lattice test: {'ok': 4}
+  usable 4, smallest residuals [0.0001, 0.0002, 0.0003, 0.0003], best lnN [68.5, 66.6, 66.6], 362s
+265 FOUND, no centre queen, knot of 11 excess (-106, -26, 53, 79) seed 4009 FOUND it=919579612 sec=49.69 run=0 both checks True
+   NONE best=4 it=3208642560 T=0.60 low=2.68e-02
+   NONE best=4 it=3222274048 T=0.60 low=2.84e-02
+   NONE best=4 it=1605369856 T=0.60 low=2.21e-02
+   NONE best=4 it=2391801856 T=0.60 low=2.47e-02
+   NONE best=4 it=2216689664 T=0.60 low=2.55e-02
+   NONE best=4 it=3213885440 T=0.60 low=2.61e-02
+   NONE best=4 it=3110076416 T=0.60 low=2.79e-02
+   NONE best=4 it=1499463680 T=0.60 low=1.97e-02
+   NONE best=4 it=2302672896 T=0.60 low=2.63e-02
+   NONE best=4 it=3201302528 T=0.60 low=2.96e-02
+wall 531
