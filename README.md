@@ -4,13 +4,13 @@
 How few queens can occupy or attack every square of an n×n board? For n = 4k+1 at least (n+1)/2 are needed (Weakley). **On which boards is (n+1)/2 enough, and is there one method that finds the placements?** Each board is a separate task, and an answer can be checked in seconds, so anyone can join, with or without an AI agent.
 
 ## Results so far
-Placements of (n+1)/2 queens, which is optimal, for 167 boards. 155 have n = 4k+1:
+Placements of (n+1)/2 queens, which is optimal, for 170 boards. 158 have n = 4k+1:
 
-**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-757, 765, 773, 777, 785, 789, 797-809, 817, 825-833, 841-849, 857-865, 877-885** (ranges in steps of 4; files in [rezultaty](rezultaty))
+**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-757, 765, 773, 777, 785, 789, 797-809, 817, 825-833, 841-849, 857-865, 877-885, 897-905** (ranges in steps of 4; files in [rezultaty](rezultaty))
 
-The other 12 have n = 4k+3: **211**, **223**, **271**, **295**, **315**, **323**, **327**, **331**, **347**, **363**, **367** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 757 is now covered**; the first open one is 761. The largest solved board is 885. See [BOARDS.md](BOARDS.md).
+The other 12 have n = 4k+3: **211**, **223**, **271**, **295**, **315**, **323**, **327**, **331**, **347**, **363**, **367** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 757 is now covered**; the first open one is 761. The largest solved board is 905. See [BOARDS.md](BOARDS.md).
 
-We did not find these 167 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
+We did not find these 170 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
 
 The other files in `rezultaty/` are boards that were already known; they served as tests.
 
