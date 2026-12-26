@@ -23,7 +23,7 @@ Use coordinates centred on the board and halved, so rows and columns run from -k
 3. **Ranking.** `ocenka.cpp` estimates how many completions a knot has, using maximum entropy. All the symmetric placements found before the estimate existed (16 boards from 153 to 305) lie in cases it rates as possible.
 4. **Search without rejected moves** (`skachki2.cpp`). The remaining task is a bijection between difference diagonals and sum diagonals. Near the end of a search 99.9% of random exchanges are rejected, and this was the real obstacle. The program keeps the price of every exchange in a table, updates it after each move and always moves, choosing cheap exchanges more often. It also learns a correction for each row that is hard to fill. On board 305 a success took 0.07 to 0.7 s in all 12 runs; the previous search (`otzhig2.cpp`) needed about 140 s on average (small samples).
 
-`polovina.py` does all of this: symmetric line sets first, then cores of 4, 6 and 8 queens. **All boards from 301 to 449 that were still open were solved this way, most in under two seconds of search on one core.** The rule below replaces the search for cores, and the two-part search further down replaces step 4 from n = 450 on.
+`polovina.py` does all of this: symmetric line sets first, then cores of 4, 6 and 8 queens. **All boards from 301 to 449 that were still open were solved this way, most in under two seconds of search on one core.** The rule below replaces the search for cores, and the search in stages further down replaces step 4 from n = 450 on.
 
 ### A rule instead of a search for cores
 For n = 4k+1 with a centre queen the line set and the core can be written down from n (`src/pravilo.py`):
@@ -49,7 +49,7 @@ A closed formula for all boards is impossible in any case: since about 0.500458Â
 
 **Two parts instead of one** (`src/chasti.cpp`). A pair always joins diagonal numbers of one parity, so every placement splits into odd pairs (about 79%) and even pairs (about 21%), and the even pairs reach only the rows near the centre. The search now places the odd pairs first: they must fill the far rows exactly but may leave gaps near the centre, in the amount the even pairs can usually take. The even pairs then fill the gaps, a small problem of its own. In our test the second part could always be completed (24 of 24 runs on fixed leftovers at n = 673 and 24 of 24 at n = 801, each in at most 0.26 s). This removes about a third of the exact conditions from the hard part.
 
-**How far does this reach?** Seconds of one processor thread per finished placement, rough figures from small samples:
+Seconds of one processor thread per finished placement, rough figures from small samples:
 
 | n | search in one piece | two parts |
 |---:|---:|---:|
@@ -66,6 +66,8 @@ Paired runs at the same time on the same instances, 6 threads each, our own chec
 | 673 | 4.3 (28 solutions) | 1.0 (116) |
 | 801 | 43 (10, measured earlier) | 5.5 (65) |
 | 901 | about 240 (only 2) | 10.7 (45) |
+
+In Gemini's paired runs from 601 to 901 the time doubled about every 79 steps of n, against 37 to 40 for the search in two parts.
 
 **Which boards are easy?** Look at the multipliers of the rows in the fractional solution. The five solved boards we looked at (785, 805, 861, 885, 905) each have a start whose multipliers span 27 to 48 units; two boards that resisted, 769 and 781, had none below 78 among the starts tried. Cores of eight queens gave 781 a start with 62, and the board was solved; for 769 nothing below 225 was found. `pravilo.py` now tries the starts with the smallest span first. Four instances from tight boards (761, 873, 889, 1001) were not solved by either program in Gemini's tests.
 
@@ -137,7 +139,7 @@ Tests of the list: on all boards up to 17 it contains the lines of every orthodo
 5. No luck? The settings you tried are useful too. A failed search does not prove that no placement exists.
 
 **Open questions we would like help with**
-- Board 761 and beyond: the search time still grows quickly with n. What would make it grow more slowly?
+- Board 761 and beyond: the search time still grows quickly with n. What would make it grow more slowly? The folder [zamer](zamer) has fixed instances, a benchmark and the times to beat.
 - Boards 1773 and 1829: is there a possible line set? And can the refutations for the boards above 1829 be turned into exact certificates?
 - Boards 79, 87, 95, 103, 111 and 119: can non-orthodox placements of (n+1)/2 queens be excluded without months of SAT solving?
 - Is there an independent proof of the lemma, or a formal one in Lean?
