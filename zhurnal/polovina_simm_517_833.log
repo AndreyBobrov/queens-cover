@@ -1,0 +1,108 @@
+517 FOUND symmetric ([122, 199], []) FOUND it=1153111 sec=7.81 low=3442 total 7.8s attempts 1 seed 10519 both checks True starts 0:3 8s
+525 FOUND symmetric ([11, 150], []) FOUND it=2129972 sec=8.52 low=3874 total 8.5s attempts 1 seed 1527 both checks True starts 0:1 9s
+529
+   not found, starts
+   0:1
+   51s
+   symmetric ([8, 215], []): NONE best=4 it=7942144 T=0.60 ln p(cost 4,6,..): -5.8 -3.5 -2.1 -1.5 -1.4 -1.6 -2.3 -3.2 -4.4 -5.9 low states 10229
+   symmetric ([8, 215], []): NONE best=4 it=11708416 T=0.60 ln p(cost 4,6,..): -5.7 -3.5 -2.0 -1.5 -1.4 -1.7 -2.3 -3.2 -4.4 -5.9 low states 16635
+   symmetric ([8, 215], []): NONE best=4 it=9454592 T=0.60 ln p(cost 4,6,..): -6.1 -3.6 -2.1 -1.4 -1.3 -1.7 -2.4 -3.4 -4.8 -6.4 low states 10632
+   symmetric ([8, 215], []): NONE best=4 it=10400768 T=0.60 ln p(cost 4,6,..): -6.6 -3.6 -2.1 -1.4 -1.4 -1.6 -2.3 -3.2 -4.4 -5.9 low states 13324
+537 FOUND symmetric ([17, 232], []) FOUND it=2074436 sec=8.51 low=4741 total 8.5s attempts 1 seed 2539 both checks True starts 0:2 9s
+549 FOUND symmetric ([201], [219]) FOUND it=576093 sec=4.33 low=508 total 4.3s attempts 1 seed 10551 both checks True starts 0:1 5s
+553
+   not found, starts
+   0:1
+   50s
+   symmetric ([1], [165]): NONE best=4 it=11792384 T=0.60 ln p(cost 4,6,..): -6.9 -3.6 -2.0 -1.4 -1.4 -1.7 -2.3 -3.3 -4.5 -5.9 low states 14174
+   symmetric ([1], [165]): NONE best=4 it=9680896 T=0.60 ln p(cost 4,6,..): -6.3 -3.6 -2.0 -1.4 -1.4 -1.7 -2.3 -3.2 -4.4 -5.9 low states 11380
+   symmetric ([1], [165]): NONE best=4 it=10629120 T=0.60 ln p(cost 4,6,..): -6.1 -3.5 -2.0 -1.4 -1.4 -1.7 -2.3 -3.3 -4.5 -6.1 low states 12636
+   symmetric ([1], [165]): NONE best=4 it=9266176 T=0.60 ln p(cost 4,6,..): -6.4 -4.0 -2.2 -1.5 -1.3 -1.6 -2.2 -3.1 -4.2 -5.5 low states 8630
+565 FOUND symmetric ([19, 124], []) FOUND it=2566629 sec=11.04 low=3434 total 11.1s attempts 1 seed 7567 both checks True starts 0:1 12s
+589 FOUND symmetric ([182, 239], []) FOUND it=2054264 sec=12.43 low=2862 total 12.4s attempts 1 seed 2591 both checks True starts 0:1 13s
+617 FOUND symmetric ([99, 192], []) FOUND it=1537337 sec=12.39 low=1005 total 12.4s attempts 1 seed 4619 both checks True starts 0:3 13s
+629 FOUND symmetric ([143, 264], []) FOUND it=4538763 sec=21.38 low=2450 total 21.4s attempts 1 seed 4631 both checks True starts 0:1 22s
+633 FOUND symmetric ([159], [205]) FOUND it=1869988 sec=17.90 low=1707 total 17.9s attempts 1 seed 9635 both checks True starts 0:2 19s
+657
+   not found, starts
+   0:1
+   51s
+   symmetric ([273], [297]): NONE best=4 it=5053440 T=0.60 ln p(cost 4,6,..): -7.4 -5.3 -3.5 -2.2 -1.5 -1.4 -1.6 -2.2 -3.1 -4.3 low states 1413
+   symmetric ([273], [297]): NONE best=4 it=8621056 T=0.60 ln p(cost 4,6,..): -7.4 -5.4 -3.1 -2.0 -1.5 -1.4 -1.7 -2.3 -3.1 -4.2 low states 3567
+   symmetric ([273], [297]): NONE best=4 it=8483840 T=0.60 ln p(cost 4,6,..): -8.4 -5.2 -3.2 -2.0 -1.5 -1.4 -1.7 -2.2 -3.0 -4.1 low states 3471
+   symmetric ([273], [297]): NONE best=4 it=5198848 T=0.60 ln p(cost 4,6,..): -6.8 -4.8 -3.2 -2.0 -1.5 -1.4 -1.7 -2.3 -3.3 -4.5 low states 2326
+669 FOUND symmetric ([76], [132]) FOUND it=5246754 sec=48.56 low=2948 total 48.6s attempts 1 seed 3671 both checks True starts 0:2 49s
+681 FOUND symmetric ([236, 289], []) FOUND it=3759282 sec=23.79 low=814 total 23.8s attempts 1 seed 7683 both checks True starts 0:2 25s
+737
+   not found, starts
+   0:1
+   51s
+   symmetric ([53, 102], []): NONE best=6 it=6671360 T=0.60 ln p(cost 4,6,..): -99.0 -7.1 -4.1 -2.6 -1.8 -1.5 -1.5 -1.9 -2.5 -3.4 low states 467
+   symmetric ([53, 102], []): NONE best=6 it=6290432 T=0.60 ln p(cost 4,6,..): -99.0 -7.8 -4.0 -2.7 -1.8 -1.5 -1.5 -1.8 -2.5 -3.3 low states 449
+   symmetric ([53, 102], []): NONE best=6 it=6960128 T=0.60 ln p(cost 4,6,..): -99.0 -6.9 -4.1 -2.6 -1.9 -1.5 -1.5 -1.8 -2.4 -3.1 low states 458
+   symmetric ([53, 102], []): NONE best=6 it=6378496 T=0.60 ln p(cost 4,6,..): -99.0 -5.7 -3.6 -2.3 -1.6 -1.4 -1.6 -2.0 -2.7 -3.7 low states 761
+741
+   not found, starts
+   0:1
+   51s
+   symmetric ([70], [234]): NONE best=6 it=8214528 T=0.60 ln p(cost 4,6,..): -99.0 -7.2 -4.4 -2.7 -1.9 -1.5 -1.5 -1.8 -2.4 -3.1 low states 473
+   symmetric ([70], [234]): NONE best=6 it=8428544 T=0.60 ln p(cost 4,6,..): -99.0 -5.9 -3.8 -2.4 -1.7 -1.5 -1.5 -1.9 -2.6 -3.5 low states 1026
+   symmetric ([70], [234]): NONE best=6 it=6363136 T=0.60 ln p(cost 4,6,..): -99.0 -5.8 -3.6 -2.2 -1.6 -1.4 -1.6 -2.1 -2.8 -3.8 low states 847
+   symmetric ([70], [234]): NONE best=6 it=8420352 T=0.60 ln p(cost 4,6,..): -99.0 -6.1 -3.7 -2.4 -1.7 -1.4 -1.5 -2.0 -2.7 -3.6 low states 1005
+749
+   not found, starts
+   0:1
+   51s
+   symmetric ([103, 250], []): NONE best=4 it=7931904 T=0.60 ln p(cost 4,6,..): -8.3 -6.2 -3.8 -2.5 -1.7 -1.4 -1.5 -2.0 -2.7 -3.6 low states 822
+   symmetric ([103, 250], []): NONE best=6 it=5652480 T=0.60 ln p(cost 4,6,..): -99.0 -6.5 -4.0 -2.5 -1.7 -1.4 -1.5 -1.9 -2.6 -3.5 low states 624
+   symmetric ([103, 250], []): NONE best=6 it=8143872 T=0.60 ln p(cost 4,6,..): -99.0 -6.4 -3.8 -2.4 -1.7 -1.4 -1.5 -2.0 -2.7 -3.7 low states 881
+   symmetric ([103, 250], []): NONE best=6 it=5039104 T=0.60 ln p(cost 4,6,..): -99.0 -8.2 -4.0 -2.4 -1.7 -1.4 -1.6 -2.0 -2.7 -3.6 low states 389
+753
+   not found, starts
+   0:1
+   52s
+   symmetric ([76], [340]): NONE best=6 it=8412160 T=0.60 ln p(cost 4,6,..): -99.0 -6.9 -4.1 -2.5 -1.8 -1.5 -1.5 -1.9 -2.5 -3.5 low states 643
+   symmetric ([76], [340]): NONE best=6 it=4875264 T=0.60 ln p(cost 4,6,..): -99.0 -7.4 -3.9 -2.7 -1.9 -1.5 -1.5 -1.8 -2.4 -3.3 low states 437
+   symmetric ([76], [340]): NONE best=6 it=6834176 T=0.60 ln p(cost 4,6,..): -99.0 -6.8 -4.2 -2.7 -1.8 -1.5 -1.5 -1.8 -2.4 -3.3 low states 412
+   symmetric ([76], [340]): NONE best=6 it=6759424 T=0.60 ln p(cost 4,6,..): -99.0 -6.2 -4.1 -2.6 -1.9 -1.5 -1.5 -1.8 -2.4 -3.2 low states 515
+773
+   not found, starts
+   0:2
+   51s
+   symmetric ([140], [314]): NONE best=4 it=6413312 T=0.60 ln p(cost 4,6,..): -7.6 -7.2 -4.6 -2.8 -1.9 -1.5 -1.4 -1.8 -2.4 -3.3 low states 420
+   symmetric ([140], [314]): NONE best=6 it=4118528 T=0.60 ln p(cost 4,6,..): -99.0 -7.1 -4.6 -2.8 -1.8 -1.4 -1.4 -1.8 -2.6 -3.6 low states 252
+   symmetric ([140], [314]): NONE best=6 it=4115456 T=0.60 ln p(cost 4,6,..): -99.0 -6.5 -4.2 -2.6 -1.8 -1.5 -1.5 -1.8 -2.5 -3.4 low states 359
+   symmetric ([140], [314]): NONE best=6 it=4455424 T=0.60 ln p(cost 4,6,..): -99.0 -7.3 -4.7 -3.0 -1.9 -1.5 -1.4 -1.7 -2.3 -3.2 low states 248
+789
+   not found, starts
+   0:1
+   53s
+   symmetric ([103, 224], []): NONE best=6 it=6352896 T=0.60 ln p(cost 4,6,..): -99.0 -8.0 -4.7 -2.9 -2.0 -1.6 -1.5 -1.7 -2.2 -2.9 low states 324
+   symmetric ([103, 224], []): NONE best=6 it=7065600 T=0.60 ln p(cost 4,6,..): -99.0 -7.4 -4.5 -2.9 -1.9 -1.5 -1.5 -1.8 -2.3 -3.1 low states 249
+   symmetric ([103, 224], []): NONE best=8 it=4741120 T=0.60 ln p(cost 4,6,..): -99.0 -99.0 -5.0 -3.2 -2.2 -1.7 -1.5 -1.7 -2.1 -2.7 low states 83
+   symmetric ([103, 224], []): NONE best=6 it=5036032 T=0.60 ln p(cost 4,6,..): -99.0 -6.9 -4.3 -2.7 -1.8 -1.4 -1.5 -1.8 -2.6 -3.5 low states 269
+813
+   not found, starts
+   0:1
+   51s
+   symmetric ([204], [260]): NONE best=6 it=6350848 T=0.60 ln p(cost 4,6,..): -99.0 -9.2 -5.1 -3.1 -2.0 -1.5 -1.4 -1.7 -2.3 -3.2 low states 160
+   symmetric ([204], [260]): NONE best=8 it=6129664 T=0.60 ln p(cost 4,6,..): -99.0 -99.0 -4.9 -3.0 -2.0 -1.4 -1.4 -1.7 -2.4 -3.3 low states 200
+   symmetric ([204], [260]): NONE best=6 it=3824640 T=0.60 ln p(cost 4,6,..): -99.0 -8.0 -5.3 -3.1 -2.0 -1.5 -1.4 -1.7 -2.3 -3.2 low states 89
+   symmetric ([204], [260]): NONE best=6 it=6464512 T=0.60 ln p(cost 4,6,..): -99.0 -8.6 -5.1 -3.2 -2.0 -1.5 -1.4 -1.7 -2.2 -3.1 low states 189
+817
+   not found, starts
+   0:1
+   52s
+   symmetric ([245], [325]): NONE best=6 it=6098944 T=0.60 ln p(cost 4,6,..): -99.0 -9.0 -5.1 -3.3 -2.2 -1.6 -1.4 -1.6 -2.1 -2.8 low states 176
+   symmetric ([245], [325]): NONE best=6 it=5323776 T=0.60 ln p(cost 4,6,..): -99.0 -8.8 -5.4 -3.6 -2.4 -1.7 -1.5 -1.6 -2.0 -2.6 low states 101
+   symmetric ([245], [325]): NONE best=6 it=6154240 T=0.60 ln p(cost 4,6,..): -99.0 -7.9 -5.4 -3.4 -2.3 -1.7 -1.5 -1.6 -2.0 -2.7 low states 138
+   symmetric ([245], [325]): NONE best=6 it=3835904 T=0.60 ln p(cost 4,6,..): -99.0 -13.6 -5.7 -3.4 -2.2 -1.6 -1.4 -1.6 -2.1 -2.9 low states 62
+833
+   not found, starts
+   0:1
+   52s
+   symmetric ([130], [294]): NONE best=4 it=3885056 T=0.60 ln p(cost 4,6,..): -7.5 -7.5 -4.7 -3.0 -2.0 -1.5 -1.4 -1.7 -2.3 -3.2 low states 252
+   symmetric ([130], [294]): NONE best=8 it=3664896 T=0.60 ln p(cost 4,6,..): -99.0 -99.0 -5.8 -3.4 -2.3 -1.6 -1.4 -1.6 -2.1 -2.8 low states 38
+   symmetric ([130], [294]): NONE best=6 it=6159360 T=0.60 ln p(cost 4,6,..): -99.0 -9.4 -5.2 -3.3 -2.1 -1.6 -1.4 -1.6 -2.2 -3.0 low states 165
+   symmetric ([130], [294]): NONE best=8 it=3869696 T=0.60 ln p(cost 4,6,..): -99.0 -99.0 -5.7 -3.5 -2.2 -1.6 -1.5 -1.6 -2.1 -2.7 low states 45
+found 11 of 23

@@ -73,12 +73,12 @@ Do (n+1)/2 queens suffice?
 | 461 | 231 | 16 | **found here**: [placement](rezultaty/q461_231.json) |
 | 465 | 233 | 27 | **found here**: [placement](rezultaty/q465_233.json) |
 | 469 | 235 | 30 | **found here**: [placement](rezultaty/q469_235.json) |
-| 473 | 237 | 6 | open, free to take |
-| 477 | 239 | 14 | open, free to take |
-| 481 | 241 | 26 | open, free to take |
+| 473 | 237 | 6 | **found here**: [placement](rezultaty/q473_237.json) |
+| 477 | 239 | 14 | **found here**: [placement](rezultaty/q477_239.json) |
+| 481 | 241 | 26 | **found here**: [placement](rezultaty/q481_241.json) |
 | 485 | 243 | 27 | **found here**: [placement](rezultaty/q485_243.json) |
 | 489 | 245 | 37 | **found here**: [placement](rezultaty/q489_245.json) |
-| 493 | 247 | 8 | open, free to take |
+| 493 | 247 | 8 | **found here**: [placement](rezultaty/q493_247.json) |
 | 497 | 249 | 17 | **found here**: [placement](rezultaty/q497_249.json) |
 
 ## Beyond 500
@@ -87,12 +87,24 @@ Placements of (n+1)/2 queens found here for n = 4k+1. Boards not listed were not
 
 | n | queens | placement |
 |---:|---:|---|
+| 501 | 251 | [file](rezultaty/q501_251.json) |
 | 505 | 253 | [file](rezultaty/q505_253.json) |
 | 509 | 255 | [file](rezultaty/q509_255.json) |
+| 517 | 259 | [file](rezultaty/q517_259.json) |
 | 521 | 261 | [file](rezultaty/q521_261.json) |
+| 525 | 263 | [file](rezultaty/q525_263.json) |
+| 537 | 269 | [file](rezultaty/q537_269.json) |
+| 549 | 275 | [file](rezultaty/q549_275.json) |
 | 561 | 281 | [file](rezultaty/q561_281.json) |
+| 565 | 283 | [file](rezultaty/q565_283.json) |
 | 569 | 285 | [file](rezultaty/q569_285.json) |
+| 589 | 295 | [file](rezultaty/q589_295.json) |
 | 593 | 297 | [file](rezultaty/q593_297.json) |
+| 617 | 309 | [file](rezultaty/q617_309.json) |
+| 629 | 315 | [file](rezultaty/q629_315.json) |
+| 633 | 317 | [file](rezultaty/q633_317.json) |
+| 669 | 335 | [file](rezultaty/q669_335.json) |
+| 681 | 341 | [file](rezultaty/q681_341.json) |
 | 721 | 361 | [file](rezultaty/q721_361.json) |
 
 ## Boards n = 4k+3
