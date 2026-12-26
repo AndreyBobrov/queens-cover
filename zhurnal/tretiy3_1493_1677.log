@@ -1,0 +1,40 @@
+even pairs: impossible 0, not found 2, found 0 | fr=0.32 spl=16 oc=13.68s | st1=1288(t1=50.77s) sk=333 feas=19 hlth=11(tf=56.13s) st2a=2 fin=2(t2a=25.45s)
+1585 lines 534 534 core [(-266, 268), (265, 269)] span 56 not found NONE start 46s, all 197s
+even pairs: impossible 0, not found 1, found 0 | fr=0.32 spl=14 oc=14.31s | st1=1087(t1=50.31s) sk=285 feas=14 hlth=10(tf=53.62s) st2a=1 fin=1(t2a=28.38s)
+1585 lines 534 534 core [(-265, 269), (266, 268)] span 56 not found NONE start 46s, all 347s
+even pairs: impossible 0, not found 0, found 0 | fr=0.32 spl=9 oc=17.52s | st1=433(t1=59.68s) sk=126 feas=4 hlth=3(tf=52.38s) st2a=0 fin=0(t2a=11.43s)
+1585 lines 534 534 core [(-265, 269), (264, 270)] span 56 not found NONE start 46s, all 496s
+even pairs: impossible 0, not found 0, found 0 | fr=0.32 spl=14 oc=15.51s | st1=1129(t1=54.11s) sk=334 feas=15 hlth=5(tf=62.95s) st2a=0 fin=0(t2a=5.90s)
+1585 lines 534 534 core [(-264, 270), (265, 269)] span 56 not found NONE start 46s, all 646s
+even pairs: impossible 0, not found 0, found 0 | fr=0.32 spl=10 oc=14.75s | st1=574(t1=63.96s) sk=177 feas=13 hlth=6(tf=49.73s) st2a=0 fin=0(t2a=16.72s)
+1525 lines 468 650 core [(-233, 235), (324, 326)] span 62 not found NONE start 40s, all 190s
+even pairs: impossible 0, not found 0, found 0 | fr=0.32 spl=10 oc=14.38s | st1=657(t1=60.98s) sk=175 feas=7 hlth=3(tf=55.36s) st2a=0 fin=0(t2a=8.68s)
+1525 lines 468 650 core [(-231, 237), (324, 326)] span 62 not found NONE start 40s, all 340s
+even pairs: impossible 0, not found 0, found 0 | fr=0.32 spl=10 oc=17.43s | st1=460(t1=67.32s) sk=125 feas=7 hlth=4(tf=44.54s) st2a=0 fin=0(t2a=13.73s)
+1525 lines 468 650 core [(-232, 236), (323, 327)] span 62 not found NONE start 40s, all 490s
+even pairs: impossible 0, not found 0, found 0 | fr=0.32 spl=10 oc=16.92s | st1=523(t1=68.65s) sk=129 feas=3 hlth=2(tf=45.57s) st2a=0 fin=0(t2a=6.99s)
+1525 lines 468 650 core [(-233, 235), (322, 328)] span 62 not found NONE start 40s, all 640s
+even pairs: impossible 0, not found 0, found 0 | fr=0.32 spl=10 oc=15.51s | st1=430(t1=74.75s) sk=118 feas=6 hlth=3(tf=41.35s) st2a=0 fin=0(t2a=9.13s)
+1493 lines 310 566 core [(-153, 157), (282, 284)] span 72 not found NONE start 28s, all 178s
+even pairs: impossible 0, not found 0, found 0 | fr=0.32 spl=10 oc=16.46s | st1=478(t1=74.21s) sk=96 feas=3 hlth=3(tf=40.25s) st2a=0 fin=0(t2a=10.75s)
+1493 lines 310 566 core [(-153, 157), (280, 286)] span 72 not found NONE start 28s, all 328s
+even pairs: impossible 0, not found 0, found 0 | fr=0.32 spl=10 oc=15.37s | st1=516(t1=70.70s) sk=118 feas=4 hlth=2(tf=41.83s) st2a=0 fin=0(t2a=7.41s)
+1493 lines 310 566 core [(-151, 159), (282, 284)] span 72 not found NONE start 28s, all 478s
+even pairs: impossible 0, not found 0, found 0 | fr=0.32 spl=10 oc=15.89s | st1=563(t1=77.00s) sk=132 feas=9 hlth=1(tf=47.44s) st2a=0 fin=0(t2a=3.53s)
+1493 lines 310 566 core [(-154, 156), (281, 285)] span 72 not found NONE start 28s, all 628s
+even pairs: impossible 0, not found 0, found 0 | fr=0.32 spl=10 oc=22.65s | st1=307(t1=59.43s) sk=74 feas=1 hlth=1(tf=40.28s) st2a=0 fin=0(t2a=3.96s)
+1677 lines 522 692 core [(-259, 263), (344, 348)] span 72 not found NONE start 55s, all 208s
+even pairs: impossible 0, not found 0, found 0 | fr=0.32 spl=8 oc=32.01s | st1=210(t1=38.08s) sk=62 feas=2 hlth=1(tf=31.29s) st2a=0 fin=0(t2a=4.17s)
+1677 lines 522 692 core [(-260, 262), (345, 347)] span 72 not found NONE start 55s, all 357s
+even pairs: impossible 0, not found 0, found 0 | fr=0.32 spl=9 oc=36.90s | st1=115(t1=30.66s) sk=27 feas=2 hlth=2(tf=15.12s) st2a=0 fin=0(t2a=8.48s)
+1677 lines 522 692 core [(-258, 264), (345, 347)] span 72 not found NONE start 55s, all 506s
+even pairs: impossible 0, not found 0, found 0 | fr=0.32 spl=10 oc=27.79s | st1=383(t1=44.50s) sk=127 feas=6 hlth=2(tf=41.05s) st2a=0 fin=0(t2a=5.30s)
+1677 lines 522 692 core [(-259, 263), (345, 347)] span 72 not found NONE start 55s, all 656s
+even pairs: impossible 0, not found 0, found 0 | fr=0.32 spl=10 oc=32.56s | st1=374(t1=42.98s) sk=84 feas=4 hlth=2(tf=38.09s) st2a=0 fin=0(t2a=3.50s)
+1533 lines 310 516 core [(-154, 156), (257, 259)] span 74 not found NONE start 46s, all 196s
+even pairs: impossible 0, not found 0, found 0 | fr=0.32 spl=9 oc=30.52s | st1=263(t1=36.47s) sk=78 feas=6 hlth=4(tf=30.28s) st2a=0 fin=0(t2a=23.64s)
+1533 lines 310 516 core [(-153, 157), (256, 260)] span 74 not found NONE start 46s, all 346s
+even pairs: impossible 0, not found 0, found 0 | fr=0.32 spl=10 oc=45.44s | st1=128(t1=21.99s) sk=32 feas=2 hlth=1(tf=14.84s) st2a=0 fin=0(t2a=3.17s)
+1533 lines 310 516 core [(-154, 156), (255, 261)] span 74 not found NONE start 46s, all 498s
+even pairs: impossible 0, not found 0, found 0 | fr=0.32 spl=11 oc=24.75s | st1=617(t1=40.77s) sk=217 feas=10 hlth=6(tf=41.19s) st2a=0 fin=0(t2a=11.51s)
+1533 lines 310 516 core [(-152, 158), (257, 259)] span 74 not found NONE start 46s, all 646s
