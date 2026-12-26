@@ -48,16 +48,18 @@ def small(k,U,V,A):
             lock[1]=' '.join('%.3f'%x for x in s[1:])
     return lock[1]
 PARTS=int(os.environ.get('TWO','450'))                                      # from this size on the pairs are placed in two parts (chasti)
+def heat2(n): return str(round(min(.5,max(.39,.55-(n-400)*.0006)),3))
 def heat(n): return str(round(min(.65,max(.42,.65-(n-400)*.0008)),3))
 CARD=os.environ.get('CARD','1')!='0' and os.path.exists(B+'/karta')
 def card(n,S,seed,sec,T,eta,tell):
-    """the graphics card (karta) as one more searcher: 24 chains on each start in turn; tell(start, queens, text) returns True when the board is done"""
+    """the graphics card as one more searcher (karta, or karta2 for the two-part search of large boards): 24 chains on each start in turn; tell(start, queens, text) returns True when the board is done"""
     k=(n-1)//4; end=time.time()+sec; i=0
     while (left:=end-time.time())>2 and n not in STOP:
-        s=S[i%len(S)]; _,Q,U,V,A=s; i+=1; p=subprocess.Popen([B+'/karta',str(seed+i),str(min(left,max(25,sec/len(S)))),heat(n) if T=='auto' else T,eta,'24','1000'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True); LIVE.add((n,p))
+        s=S[i%len(S)]; _,Q,U,V,A=s; i+=1; two=n>=PARTS and os.path.exists(B+'/karta2'); run=str(min(left,max(25,sec/len(S))))
+        p=subprocess.Popen([B+'/karta2',str(seed+i),run,heat2(n) if T=='auto' else T,'0.03','24','800','0.9','600000','0.2'] if two else [B+'/karta',str(seed+i),run,heat(n) if T=='auto' else T,eta,'24','1000'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True); LIVE.add((n,p))
         if n in STOP: p.terminate()
         try:
-            p.stdin.write(' '.join(map(str,[len(U)]+U+V+[len(A)]+A))+' '+hint(k,U,V,A)); p.stdin.close(); head=None; pairs=[]
+            p.stdin.write(' '.join(map(str,[len(U)]+U+V+[len(A)]+A))+' '+hint(k,U,V,A)+(' '+small(k,U,V,A) if two else '')); p.stdin.close(); head=None; pairs=[]
             for l in p.stdout:
                 l=l.strip()
                 if l.startswith('FOUND'): head=l; pairs=[]
@@ -71,7 +73,7 @@ def card(n,S,seed,sec,T,eta,tell):
         finally: p.terminate(); p.wait(); LIVE.discard((n,p))
 def attempt(n,s,seed,sec,T,eta):
     k=(n-1)//4; _,Q,U,V,A=s; t=time.time(); j=0; last=None; inp=' '.join(map(str,[len(U)]+U+V+[len(A)]+A))+' '+hint(k,U,V,A); parts=n>=PARTS and os.path.exists(B+'/chasti'); auto=T=='auto'; T=heat(n) if auto else T
-    if parts: inp+=' '+small(k,U,V,A); T=str(round(min(.5,max(.39,.55-(n-400)*.0006)),3)) if auto else T
+    if parts: inp+=' '+small(k,U,V,A); T=heat2(n) if auto else T
     while (left:=sec-(time.time()-t))>.05:
         r=search(n,[B+'/chasti',str(seed+j),str(left),T,'0.03','0.9','600000','0.2'] if parts else [B+'/skachki2',str(seed+j),str(left),T,eta],inp); last=r[0]
         if n in STOP: return None,'skip'
