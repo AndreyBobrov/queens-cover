@@ -1,1 +1,6 @@
 1221 t 446 u 488 FOUND FOUND sec=65.68 spl=12 st1=1004 sk=277 feas=11 hlth=11 fin=1 (oc=3.53s t1=8.94s tf=20.74s t2a=32.44s hard1=57  67s
+1229 t 282 u 424 FOUND FOUND sec=607.02 spl=198 st1=19075 sk=1857 feas=170 hlth=161 fin=1 (oc=61.00s t1=169.72s tf=244.72s t2a=131.20 608s
+fr=0.32 spl=187 oc=89.49s | st1=22880(t1=264.40s) sk=3493 feas=699 hlth=624(tf=644.71s) st2a=5 fin=5(t2a=499.27s)
+1321 t 360 u 490 not found NONE 1500s
+fr=0.32 spl=258 oc=193.28s | st1=22757(t1=675.18s) sk=2299 feas=109 hlth=107(tf=524.87s) st2a=0 fin=0(t2a=103.09s)
+1493 t 310 u 566 not found NONE 1500s
