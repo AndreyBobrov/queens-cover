@@ -1,0 +1,21 @@
+fr=0.32 spl=10 oc=2.99s | st1=930(t1=28.09s) sk=160 feas=12 hlth=12(tf=15.52s) st2a=0 fin=0(t2a=12.91s)
+fr=0.32 spl=10 oc=2.90s | st1=810(t1=24.62s) sk=250 feas=12 hlth=10(tf=20.58s) st2a=0 fin=0(t2a=11.45s)
+fr=0.32 spl=9 oc=2.67s | st1=899(t1=23.53s) sk=197 feas=14 hlth=14(tf=17.74s) st2a=0 fin=0(t2a=15.61s)
+fr=0.32 spl=11 oc=3.55s | st1=981(t1=29.64s) sk=180 feas=10 hlth=8(tf=17.01s) st2a=0 fin=0(t2a=8.94s)
+fr=0.32 spl=10 oc=3.30s | st1=911(t1=31.24s) sk=180 feas=7 hlth=5(tf=18.32s) st2a=0 fin=0(t2a=5.75s)
+fr=0.32 spl=12 oc=3.75s | st1=989(t1=32.50s) sk=176 feas=7 hlth=4(tf=17.86s) st2a=0 fin=0(t2a=4.46s)
+869 choices 4758, possible 148, spread 96 (no core 0, 4 queens 1, 6 queens 0, 8 queens 147) not found NONENONE NONENONE NONENONE NONENONE 143s
+fr=0.32 spl=6 oc=5.95s | st1=200(t1=15.07s) sk=46 feas=0 hlth=0(tf=6.65s) st2a=0 fin=0(t2a=0.00s)
+fr=0.32 spl=7 oc=6.15s | st1=240(t1=21.21s) sk=5 feas=0 hlth=0(tf=1.50s) st2a=0 fin=0(t2a=0.00s)
+fr=0.32 spl=4 oc=47.52s | st1=120(t1=11.68s) sk=6 feas=0 hlth=0(tf=1.41s) st2a=0 fin=0(t2a=0.00s)
+fr=0.32 spl=11 oc=3.73s | st1=816(t1=45.06s) sk=32 feas=0 hlth=0(tf=4.20s) st2a=0 fin=0(t2a=0.00s)
+fr=0.32 spl=11 oc=5.16s | st1=798(t1=40.65s) sk=1 feas=0 hlth=0(tf=2.22s) st2a=0 fin=0(t2a=0.00s)
+fr=0.32 spl=13 oc=4.55s | st1=960(t1=41.40s) sk=217 feas=0 hlth=0(tf=13.76s) st2a=0 fin=0(t2a=0.00s)
+889 choices 222, possible 17, spread 132 (no core 0, 4 queens 1, 6 queens 0, 8 queens 16) not found NONENONE NONENONE NONENONE NONENONE 139s
+fr=0.32 spl=1 oc=4.98s | st1=0(t1=0.00s) sk=0 feas=0 hlth=0(tf=0.00s) st2a=0 fin=0(t2a=0.00s)
+fr=0.32 spl=1 oc=5.09s | st1=0(t1=0.00s) sk=0 feas=0 hlth=0(tf=0.00s) st2a=0 fin=0(t2a=0.00s)
+fr=0.32 spl=1 oc=6.70s | st1=0(t1=0.00s) sk=0 feas=0 hlth=0(tf=0.00s) st2a=0 fin=0(t2a=0.00s)
+fr=0.32 spl=1 oc=7.34s | st1=0(t1=0.00s) sk=0 feas=0 hlth=0(tf=0.00s) st2a=0 fin=0(t2a=0.00s)
+fr=0.32 spl=1 oc=8.16s | st1=0(t1=0.00s) sk=0 feas=0 hlth=0(tf=0.00s) st2a=0 fin=0(t2a=0.00s)
+fr=0.32 spl=12 oc=3.73s | st1=1095(t1=23.82s) sk=196 feas=15 hlth=15(tf=17.52s) st2a=0 fin=0(t2a=14.60s)
+893 choices 453, possible 8, spread 70 (no core 3, 4 queens 0, 6 queens 1, 8 queens 4) not found NONENONE NONENONE NONENONE NONENONE 126s

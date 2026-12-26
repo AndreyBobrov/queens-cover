@@ -25,7 +25,7 @@ def place(k,Q,pairs):
         if y>0: ny[y]-=1
     for i,(u,v) in enumerate(pairs):
         for m in ((u+v)//2,abs(u-v)//2): adj.setdefault(m,[]).append(i)
-    used=[False]*len(pairs); q=[(0,0)]+list(Q)
+    used=[False]*len(pairs); q=([] if any(x==0 for x,_ in Q) else [(0,0)])+list(Q)       # a core with a queen in column 0 leaves the centre empty
     for m in sorted(adj,key=lambda m:(not(nx[m] and not ny[m]),m)):
         while nx[m]:
             i=next((i for i in adj[m] if not used[i]),None)

@@ -1,0 +1,13 @@
+fr=0.32 spl=7 oc=4.00s | st1=400(t1=23.82s) sk=161 feas=0 hlth=0(tf=14.18s) st2a=0 fin=0(t2a=0.00s)
+fr=0.32 spl=10 oc=5.10s | st1=732(t1=27.63s) sk=139 feas=3 hlth=2(tf=15.14s) st2a=0 fin=0(t2a=1.62s)
+fr=0.32 spl=9 oc=4.05s | st1=710(t1=38.50s) sk=126 feas=2 hlth=1(tf=16.56s) st2a=0 fin=0(t2a=0.69s)
+889 choices 2665, possible 171, spread 98 (no core 0, 4 queens 4, 6 queens 0, 8 queens 32, 10 queens 135) not found NONENONE NONENONE NONENONE 89s
+fr=0.32 spl=1 oc=4.65s | st1=0(t1=0.00s) sk=0 feas=0 hlth=0(tf=0.00s) st2a=0 fin=0(t2a=0.00s)
+fr=0.32 spl=7 oc=5.17s | st1=482(t1=38.02s) sk=160 feas=0 hlth=0(tf=16.43s) st2a=0 fin=0(t2a=0.00s)
+fr=0.32 spl=12 oc=3.93s | st1=1147(t1=26.43s) sk=191 feas=12 hlth=12(tf=17.17s) st2a=0 fin=0(t2a=12.07s)
+893 choices 3008, possible 144, spread 70 (no core 3, 4 queens 0, 6 queens 3, 8 queens 49, 10 queens 89) not found NONENONE NONENONE NONENONE 117s
+fr=0.32 spl=8 oc=5.09s | st1=498(t1=20.97s) sk=105 feas=4 hlth=4(tf=12.31s) st2a=0 fin=0(t2a=7.72s)
+fr=0.32 spl=9 oc=6.16s | st1=489(t1=17.09s) sk=90 feas=2 hlth=2(tf=8.58s) st2a=0 fin=0(t2a=5.81s)
+fr=0.32 spl=7 oc=4.91s | st1=458(t1=20.52s) sk=159 feas=4 hlth=4(tf=20.61s) st2a=0 fin=0(t2a=6.75s)
+909 choices 3571, possible 709, spread 84 (no core 0, 4 queens 8, 6 queens 0, 8 queens 461, 10 queens 240) not found NONENONE NONENONE NONENONE 113s
+917 choices 11, possible 3, spread 30 (no core 2, 4 queens 1, 6 queens 0, 8 queens 0, 10 queens 0) FOUND choice 1 excess (302, -302, 412, -412) min 1.32 R/k2 5.0 graphics card, FOUND sec=12.79 card spl=31 tests=981 feas=13 hlth=3 end=1, seed 6501 both checks True 17s

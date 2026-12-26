@@ -1,0 +1,47 @@
+"""Where to start on a board n = 4k+1: the general recipe.
+1. Lines. Two families: few even lines with a queen in the centre, or few odd lines with an empty centre. The number R/k^2 that decides how much room there is moves by 4.62 from one
+   split of the lines to the next, and the second family lies half a step from the first, so one of the two is nearly always good. linii rates every set of excess diagonals.
+2. Places. The fractional solution for the lines gives the log-odds of a queen on every square. Every core for the excess diagonals (uzly) and every stand-in for the centre queen
+   (zamena.txt, mesta) gets the sum over its queens, and the most natural ones are joined.
+3. The parity test (vse_yadra.parity), then the span of the multipliers for the finished start (ocenka2).
+usage: nachala.py n,n,... threads"""
+import json, os, subprocess, sys, time
+from concurrent.futures import ThreadPoolExecutor
+H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); B=H+'/../build/'
+from vse_yadra import start, parity
+READY=all(os.path.exists(B+x) for x in ('linii','mesta','uzly','ocenka2'))
+def lines(n,w,kind,m,window=('0.3','7')):
+    k=(n-1)//4; raw=subprocess.run([B+'linii',str(n),str(w),*window,kind,str(m)],capture_output=True,text=True).stdout; o=raw.strip().split('\n'); out=[]
+    for h,v in zip(o[::2],o[1::2]): h=h.split(); v=list(map(float,v.split())); out.append((float(h[0]),kind,int(h[1]),tuple(map(int,h[2:])),v[:2*k+1],v[2*k+1:4*k+2],v[4*k+2:],h,v))
+    return out
+def starts(n,w,sets=4,sec=3,rate=60):
+    """-> [(span, choice)], the roomiest first; a choice has the form of pravilo.choices"""
+    k=(n-1)//4; L=sorted(lines(n,w,'centre',sets)+lines(n,w,'empty',sets),key=lambda l:l[0])[:sets]; usual=4.1; box=lambda Q:({abs(x) for x,_ in Q},{abs(y) for _,y in Q},{abs(y-x) for x,y in Q},{abs(x+y) for x,y in Q}); f=lambda z:f"{len(z)} {' '.join(map(str,z))}"
+    def cores(a):
+        (r,kind,p,e,lu,lv,lm,_,_),m=a; q=k-p; o=subprocess.run([B+'uzly',str(m),'3000']+(['7',str(sec)] if m==5 else []),input=' '.join(map(str,(0,k,2*p+2,2*q+1,2*p,2*q-1,*e))),capture_output=True,text=True).stdout; R=[]
+        for z in (list(map(int,l.split())) for l in o.split('\n') if l): Q=[(z[j],z[j+1]) for j in range(1,len(z),2)]; R.append((usual*len(Q)+sum(lu[abs(y-x)]+lv[abs(x+y)]+lm[abs(x)]+lm[abs(y)] for x,y in Q),Q))
+        return R
+    def middles(l):
+        if l[1]!='empty': return [(0,[])]
+        o=subprocess.run([B+'mesta',str(n),H+'/zamena.txt','20','300'],input=' '.join(l[7])+'\n'+' '.join(map(str,l[8]))+'\n',capture_output=True,text=True).stdout; R=[]
+        for z in (x.split() for x in o.split('\n') if x): v=list(map(int,z[4:])); R.append((float(z[1])+usual*len(v)/2,[(v[i],v[i+1]) for i in range(0,len(v),2)]))
+        return R
+    out=[]
+    with ThreadPoolExecutor(w) as ex:
+        K=list(ex.map(cores,[(l,m) for l in L for m in (2,3,4,5)])); M=list(ex.map(middles,L))
+        for i,l in enumerate(L):
+            C=sorted((c for r in K[4*i:4*i+4] for c in r),key=lambda c:-c[0])[:80]; G=[(s,Q,box(Q)) for s,Q in M[i]]; mine=[]
+            for s,Q in C:
+                b=box(Q)
+                for t,P,d in G:
+                    if any(x&y for x,y in zip(b,d)): continue
+                    c=start(k,l[2],l[3],Q+P)
+                    if c and parity(k,c): mine.append((s+t,len(mine),c))
+            out+=sorted(mine,reverse=True)[:rate]
+        def span(z):
+            c=z[2]; o=subprocess.run([B+'ocenka2','2'],input=f'0 {k} {f(c[4])} {f(c[5])} {f(c[6])}\n',capture_output=True,text=True).stdout.split(); g=[x for x in map(float,o[4:]) if x]
+            return (max(g)-min(g),c) if g and max(g)-min(g)<1000 else None
+        return sorted((r for r in ex.map(span,out) if r),key=lambda r:r[0])
+if __name__=='__main__':
+    for n in map(int,sys.argv[1].split(',')):
+        t=time.time(); R=starts(n,int(sys.argv[2])); print(n,'starts',len(R),'spans',[round(r[0]) for r in R[:5]],*(['centre','empty' if any(x==0 for x,_ in R[0][1][3]) else 'queen','core of',len(R[0][1][3]),'R/k2 %.2f'%R[0][1][1]] if R else []),'%.0fs'%(time.time()-t),flush=True)

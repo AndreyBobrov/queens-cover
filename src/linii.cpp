@@ -1,0 +1,25 @@
+// How much room do the lines alone leave, before a core is chosen? For a board n = 4k+1 with a centre queen and few even lines: every set of four excess
+// sums P+t, P-t, -P+u, -P-u with 2P^2+t^2+u^2 = R (see pravilo.py), rated by the span of the multipliers of the magnitudes in the fractional solution
+// without a core (each excess sum counts half a pair). An excess sum may repeat a required one.
+// With "empty": few odd lines and no queen in the centre (label 0 of both kinds and row and column 0 go to other queens).
+// usage: linii n threads [Rmin/k^2 Rmax/k^2 [empty|centre [m]]]      output, one line per set: span p e1 e2 e3 e4
+// With m only the best m sets (one of each up to signs), each followed by a line of multipliers: differences 0..2k, sums 0..2k, magnitudes 0..k.
+// The log-odds of a queen (x,y) are the multipliers of |y-x|, |x+y|, |x| and |y| added up.
+#include "ostatok.h"
+#include <array>
+#include <atomic>
+#include <cstdio>
+#include <cstdlib>
+#include <set>
+#include <thread>
+using namespace std; typedef long long ll;
+int main(int ac,char**av){ const int n=atoi(av[1]),NT=atoi(av[2]); const double lo=ac>4?atof(av[3]):.3,hi=ac>4?atof(av[4]):7; const bool em=ac>5&&av[5][0]=='e'; const ll k=(n-1)/4; struct T{int p;array<ll,4> e;}; vector<T> L;
+  for(ll p=em?k/2+1:1;em?p<k:2*p<k;p++){ const ll q=k-p,N=-4*k*k*k+24*k*p*q+6*k*k+2*k+12*q*q-4*p-10*q+3; if(N%3||N<=lo*3*k*k||N>hi*3*k*k)continue; const ll R=N/3;
+    for(ll P=1;2*P*P<=R;P++)for(ll t=0;t*t<=R-2*P*P;t++){ const ll z=R-2*P*P-t*t,u=llround(sqrt((double)z)); if(u*u!=z)continue; const array<ll,4> e={P+t,P-t,-P+u,-P-u}; bool ok=true; for(int i=0;i<4;i++){if(llabs(e[i])>2*k||!e[i])ok=false;for(int j=0;j<i;j++)if(llabs(e[i])==llabs(e[j]))ok=false;} if(ok)L.push_back({(int)p,e}); } }
+  vector<double> sp(L.size(),-1); vector<Ostatok> keep(ac>6?L.size():0); atomic<int> nx{0}; vector<thread> th;
+  for(int w=0;w<NT;w++)th.emplace_back([&]{ for(int i;(i=nx++)<(int)L.size();){ const int p=L[i].p,q=k-p; vector<int> U,V,cap(k+1,2); Ostatok o; for(int j=1;j<=p;j++)U.push_back(2*j);for(int j=1;j<=q;j++)U.push_back(2*j-1);for(int j=1;j<p;j++)V.push_back(2*j);for(int j=1;j<q;j++)V.push_back(2*j-1); o.tv.assign(V.size(),1.);for(ll x:L[i].e){V.push_back(llabs(x));o.tv.push_back(.5);}
+    if(em){U.push_back(0);V.push_back(0);o.tu.assign(U.size(),1.);o.tu.back()=.5;o.tv.push_back(.5);cap[0]=1;o.zero=true;}
+    if(o.solve(k,U,V,cap,nullptr,[](int,int){return true;},1e-6,60,-50))sp[i]=*max_element(o.lm.begin()+!em,o.lm.end())-*min_element(o.lm.begin()+!em,o.lm.end()); if(!keep.empty()){keep[i].lu=o.lu;keep[i].lv=o.lv;keep[i].lm=o.lm;} } }); for(auto&t:th)t.join();
+  if(ac>6){ vector<int> o;for(size_t i=0;i<L.size();i++)if(sp[i]>=0)o.push_back(i);sort(o.begin(),o.end(),[&](int a,int b){return sp[a]<sp[b];}); set<array<ll,4>> had; int left=atoi(av[6]);
+    for(int i:o){ auto e=L[i].e;for(ll&x:e)x=llabs(x);sort(e.begin(),e.end());if(!had.insert(e).second)continue;if(!left--)break; auto&K=keep[i];K.lu.resize(2*k+1);K.lv.resize(2*k+1);printf("%.1f %d %lld %lld %lld %lld\n",sp[i],L[i].p,L[i].e[0],L[i].e[1],L[i].e[2],L[i].e[3]);for(auto*v:{&K.lu,&K.lv,&K.lm})for(double x:*v)printf("%.2f ",x);puts(""); } return 0; }
+  for(size_t i=0;i<L.size();i++)if(sp[i]>=0)printf("%.1f %d %lld %lld %lld %lld\n",sp[i],L[i].p,L[i].e[0],L[i].e[1],L[i].e[2],L[i].e[3]); }

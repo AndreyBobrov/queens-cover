@@ -4,18 +4,18 @@
 How few queens can occupy or attack every square of an n×n board? For n = 4k+1 at least (n+1)/2 are needed (Weakley). **On which boards is (n+1)/2 enough, and is there one method that finds the placements?** Each board is a separate task, and an answer can be checked in seconds, so anyone can join, with or without an AI agent.
 
 ## Results so far
-Placements of (n+1)/2 queens, which is optimal, for 181 boards. 169 have n = 4k+1:
+Placements of (n+1)/2 queens, which is optimal, for 200 boards. 188 have n = 4k+1:
 
-**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-757, 765, 773-789, 797-849, 857-865, 873-885, 897-905, 913, 921, 925, 937, 941, 957** (ranges in steps of 4; files in [rezultaty](rezultaty))
+**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-977** (ranges in steps of 4; files in [rezultaty](rezultaty))
 
-The other 12 have n = 4k+3: **211**, **223**, **271**, **295**, **315**, **323**, **327**, **331**, **347**, **363**, **367** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 757 is now covered**; the first open one is 761. The largest solved board is 957. See [BOARDS.md](BOARDS.md).
+The other 12 have n = 4k+3: **211**, **223**, **271**, **295**, **315**, **323**, **327**, **331**, **347**, **363**, **367** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 977 is now covered**; the first open one is 981. The largest solved board is 977. See [BOARDS.md](BOARDS.md).
 
-We did not find these 181 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
+We did not find these 200 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
 
 The other files in `rezultaty/` are boards that were already known; they served as tests.
 
 ## Method
-Use coordinates centred on the board and halved, so rows and columns run from -k to k. One queen stands in the centre and every row and column is used once. The number of queens leaves room for exactly four diagonals beyond the required ones.
+Use coordinates centred on the board and halved, so rows and columns run from -k to k. One queen usually stands in the centre and every row and column is used once. The number of queens leaves room for exactly four diagonals beyond the required ones.
 
 1. **Symmetric pairs** (an approach used by Davies). If all other queens form pairs symmetric about the centre, the sum-of-squares identity needs a certain number R, fixed by the board and the choice of diagonals, to be a sum of two squares, R = a² + b². For some boards, 205 and 209 among them, no choice works.
 2. **Knots.** Let a few queens break the symmetry. With four queens at (p,a), (q,b), (-p,-b), (-q,-a), where a+b = p+q = P, the condition relaxes to R = 2P² + (a-q)² + (a-p)². Some boards, such as 217 and 241, still have no suitable knot of four, but have knots of six or eight. Each type of knot is a small system of linear equations, so `uzly.cpp` lists them all in under a second per board.
@@ -25,7 +25,21 @@ Use coordinates centred on the board and halved, so rows and columns run from -k
 
 `polovina.py` does all of this: symmetric line sets first, then cores of 4, 6 and 8 queens. **All boards from 301 to 449 that were still open were solved this way, most in under two seconds of search on one core.** The rule below replaces the search for cores, and the search in stages further down replaces step 4 from n = 450 on.
 
-### A rule instead of a search for cores
+### The general recipe
+`src/nachala.py` finds the start for any n = 4k+1 without trial searches; it replaced the older rule described after it. Every board from 761 to 957 that had resisted our searches (761, 769, 793, 853, 869, 889, 893, 909, 917, 929, 933, 945, 949, 953) was solved within a day of finding it, most of them in under 20 seconds each including the preparation (761, 769 and 917 needed only the full list of cores of step 3).
+
+1. **Two families of lines.** The required diagonals can have few even or few odd numbers. How much room a board has depends on R/k², where R comes from the sum of squares, and R/k² moves in steps of 4.62 as the split of the lines changes. In the second family the values lie half a step (2.31) from the first. So when one family is unlucky the other is good. The second family needs an **empty centre**: with a queen there the fractional problem just fails.
+2. **A stand-in for the centre queen.** Without it, row 0, column 0 and the two central diagonals must be taken by other queens, and everything else these queens use must come in opposite pairs. The conditions are linear, so a solution can be scaled to any board. `zamena.cpp` lists the types: none with five queens, one family with seven, for any a and b:
+   (-a-b, a-b), (-b, a), (-a, -b), (0, b-a), (a, -a), (b, b), (a+b, 0).
+   On large boards its queens stand in bad places, so we use stand-ins of eleven queens, of which there are hundreds of families (`zamena.txt`).
+3. **Natural places.** The fractional solution for the lines alone (`linii.cpp`) gives the odds of a queen on every square. Each core for the four extra diagonals (all with 4, 6 and 8 queens and a sample with 10, `uzly.cpp`) and each stand-in (`mesta.cpp`) is scored by the sum over its queens, and the best ones are joined.
+4. **Parity.** A large part of the starts (15 to 57% in our samples) can never be completed. The free odd rows and columns must equal, modulo 4, the sum of the remaining even diagonal numbers plus the number of odd pairs. On 800 starts this short test never rejected one that the full lattice test accepts, and it caught 195 of the 204 impossible ones.
+
+The gain is large. The span of the multipliers (small means roomy, see below) fell from 89 to 32 on board 761, from 98 to 38 on 793, from 95 to 36 on 853 and from 96 to 45 on 869. Board 265, the odd one out for the older rule, has starts with a span of 6.
+
+*What is not proved:* that such a start exists for every board below the bound, and that it can always be completed.
+
+### The older rule: cores by formula
 For n = 4k+1 with a centre queen the line set and the core can be written down from n (`src/pravilo.py`):
 
 1. Let the required difference diagonals be the even numbers up to 2p and the odd numbers up to 2q-1, with p + q = k. The sum diagonals then need the even numbers up to 2p-2 and the odd ones up to 2q-3. Take p close to k(1 - 1/√3)/2 ≈ 0.211k; one or two values are suitable.
@@ -69,7 +83,7 @@ Paired runs at the same time on the same instances, 6 threads each, our own chec
 
 In Gemini's paired runs from 601 to 901 the time doubled about every 79 steps of n, against 37 to 40 for the search in two parts.
 
-**Which boards are easy?** Look at the multipliers of the rows in the fractional solution. The five solved boards we looked at (785, 805, 861, 885, 905) each have a start whose multipliers span 27 to 48 units; two boards that resisted, 769 and 781, had none below 78 among the starts tried. Cores of eight queens gave 781 a start with 62, and the board was solved; for 769 nothing below 225 was found. `pravilo.py` now tries the starts with the smallest span first. The span is a guide, not a guarantee: 813 has a start with 23 and still resisted 24 runs of `chasti_peel`, while 821 (67), 837 (73) and 873 (73) were solved on the graphics card, as was 813 in the end. Starts of 89 and more (761, 769, 793, 853) have failed so far.
+**Which boards are easy?** Look at the multipliers of the rows in the fractional solution. The five solved boards we looked at (785, 805, 861, 885, 905) each have a start whose multipliers span 27 to 48 units; two boards that resisted, 769 and 781, had none below 78 among the starts tried. Cores of eight queens gave 781 a start with 62, and the board was solved; for 769 nothing below 225 was found. `pravilo.py` now tries the starts with the smallest span first. The span is a guide, not a guarantee: 813 has a start with 23 and still resisted 24 runs of `chasti_peel`, while 821 (67), 837 (73) and 873 (73) were solved on the graphics card, as was 813 in the end. The boards that still failed (761, 769, 793, 853) had no start below 89; the general recipe above gave them better ones.
 
 **Three stages on the graphics card** (`src/karta3.cpp`). The card runs stage 1 for 24 different splits at once and writes down every leftover without stopping. Processor threads test the leftovers and prepare new splits. The good ones go back to the card for stage 2, two chains each, 96 chains at once; a chain that is one exchange away from a solution takes it at once. The processor adds the even pairs and does stage 2 itself when leftovers pile up. The test (`src/ostatok.h`) solves the same entropy equations as before with fewer unknowns and a good start, and gives up a hopeless leftover at once: about twice as fast as the old one on our samples, and it lost none of the good ones. For every solution up to 20 different endings are made, because the pairs of a solution cannot always be turned into queens (with a core of eight queens, by our estimate, three times in four they cannot). Unlike the older card programs it is not limited to n <= 1021.
 
@@ -78,7 +92,7 @@ In Gemini's paired runs from 601 to 901 the time doubled about every 79 steps of
 | 801 | 9 s | not measured | 40 solutions | 68 |
 | 901 | 2 x 14 s | 11 in 22 s | 29 and 20 | 56 and 41 |
 
-Boards 821 and 873, which every earlier search had failed on, took 6 and 15 seconds; 813 and 837 followed. Build: `g++ -Ofast -march=native -std=c++17 -pthread -o build/karta3 src/karta3.cpp -lEGL -lOpenGL`; the fast estimate of the starts: `g++ -Ofast -march=native -std=c++17 -o build/ocenka2 src/ocenka2.cpp`. `pravilo.py` uses both by itself when they are built.
+Boards 821 and 873, which every earlier search had failed on, took 6 and 15 seconds; 813 and 837 followed. Build: `g++ -Ofast -march=native -std=c++17 -pthread -o build/karta3 src/karta3.cpp -lEGL -lOpenGL`; the fast estimate of the starts: `g++ -Ofast -march=native -std=c++17 -o build/ocenka2 src/ocenka2.cpp` and `g++ -Ofast -march=native -std=c++17 -pthread -o build/linii src/linii.cpp`. `pravilo.py` uses both by itself when they are built.
 
 **Graphics card** (`src/karta.cpp`, optional). The same search as an OpenGL 4.5 compute shader. One chain is served by a group of 256 invocations, and its price table lives in the card's fast shared memory. On an integrated Radeon 680M the card alone makes about 1.9 times as many moves per second as 12 processor threads (Ryzen 7 7735HS) at n = 401 and about the same number at 601 and 673. Card and processor together give about 1.7 times the processor alone at 673. If the program is built, `pravilo.py` uses it by itself (`CARD=0` turns it off). `src/karta2.cpp` (replaced by `karta3.cpp` above when both are built) does the same for the two-part search: the card places the odd pairs, the processor completes them. Alone it finished a placement in about 0.5 s on average at n = 601 and about 16 s at n = 801 (4 successes in 64 s), roughly the work of four to six processor threads. Build: `g++ -O3 -march=native -std=c++17 -o build/karta src/karta.cpp -lEGL -lOpenGL`, and the same for `karta2`. Both handle boards up to n = 1021.
 
@@ -141,14 +155,14 @@ Tests of the list: on all boards up to 17 it contains the lines of every orthodo
 2. Build (Linux, g++, Python 3, no packages needed):
    ```sh
    mkdir -p build
-   for p in otzhig otzhig2 otzhig90 uzly90 vstrecha detali sborka skachki90 skachki2 chasti chasti_peel ves ocenka ocenka4 uzly zapret zapret2 perebor proverka2; do g++ -O3 -march=native -std=c++17 -include array -include cmath -pthread -o build/$p src/$p.cpp; done
+   for p in otzhig otzhig2 otzhig90 uzly90 vstrecha zamena mesta detali sborka skachki90 skachki2 chasti chasti_peel ves ocenka ocenka4 uzly zapret zapret2 perebor proverka2; do g++ -O3 -march=native -std=c++17 -include array -include cmath -pthread -o build/$p src/$p.cpp; done
    ```
-3. Search: `python3 src/pravilo.py 761 60 8 12345 16` (board, seconds per search, processes, seed, number of searches). `python3 src/polovina.py` takes the first four and lists cores by search instead of by formula.
-4. Check: `python3 check.py rezultaty/q761_381.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
+3. Search: `python3 src/pravilo.py 981 60 8 12345 16` (board, seconds per search, processes, seed, number of searches). `python3 src/polovina.py` takes the first four and lists cores by search instead of by formula.
+4. Check: `python3 check.py rezultaty/q981_491.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
 5. No luck? The settings you tried are useful too. A failed search does not prove that no placement exists.
 
 **Open questions we would like help with**
-- Board 761 and beyond: the search time still grows quickly with n. What would make it grow more slowly? The folder [zamer](zamer) has fixed instances, a benchmark and the times to beat.
+- Board 981 and beyond: the search time still grows quickly with n. What would make it grow more slowly? The folder [zamer](zamer) has fixed instances, a benchmark and the times to beat.
 - Boards 1773 and 1829: is there a possible line set? And can the refutations for the boards above 1829 be turned into exact certificates?
 - Boards 79, 87, 95, 103, 111 and 119: can non-orthodox placements of (n+1)/2 queens be excluded without months of SAT solving?
 - Is there an independent proof of the lemma, or a formal one in Lean?

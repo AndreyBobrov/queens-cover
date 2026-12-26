@@ -152,12 +152,15 @@ Placements of (n+1)/2 queens found here for n = 4k+1. Boards not listed were not
 | 749 | 375 | [file](rezultaty/q749_375.json) |
 | 753 | 377 | [file](rezultaty/q753_377.json) |
 | 757 | 379 | [file](rezultaty/q757_379.json) |
+| 761 | 381 | [file](rezultaty/q761_381.json) |
 | 765 | 383 | [file](rezultaty/q765_383.json) |
+| 769 | 385 | [file](rezultaty/q769_385.json) |
 | 773 | 387 | [file](rezultaty/q773_387.json) |
 | 777 | 389 | [file](rezultaty/q777_389.json) |
 | 781 | 391 | [file](rezultaty/q781_391.json) |
 | 785 | 393 | [file](rezultaty/q785_393.json) |
 | 789 | 395 | [file](rezultaty/q789_395.json) |
+| 793 | 397 | [file](rezultaty/q793_397.json) |
 | 797 | 399 | [file](rezultaty/q797_399.json) |
 | 801 | 401 | [file](rezultaty/q801_401.json) |
 | 805 | 403 | [file](rezultaty/q805_403.json) |
@@ -172,22 +175,38 @@ Placements of (n+1)/2 queens found here for n = 4k+1. Boards not listed were not
 | 841 | 421 | [file](rezultaty/q841_421.json) |
 | 845 | 423 | [file](rezultaty/q845_423.json) |
 | 849 | 425 | [file](rezultaty/q849_425.json) |
+| 853 | 427 | [file](rezultaty/q853_427.json) |
 | 857 | 429 | [file](rezultaty/q857_429.json) |
 | 861 | 431 | [file](rezultaty/q861_431.json) |
 | 865 | 433 | [file](rezultaty/q865_433.json) |
+| 869 | 435 | [file](rezultaty/q869_435.json) |
 | 873 | 437 | [file](rezultaty/q873_437.json) |
 | 877 | 439 | [file](rezultaty/q877_439.json) |
 | 881 | 441 | [file](rezultaty/q881_441.json) |
 | 885 | 443 | [file](rezultaty/q885_443.json) |
+| 889 | 445 | [file](rezultaty/q889_445.json) |
+| 893 | 447 | [file](rezultaty/q893_447.json) |
 | 897 | 449 | [file](rezultaty/q897_449.json) |
 | 901 | 451 | [file](rezultaty/q901_451.json) |
 | 905 | 453 | [file](rezultaty/q905_453.json) |
+| 909 | 455 | [file](rezultaty/q909_455.json) |
 | 913 | 457 | [file](rezultaty/q913_457.json) |
+| 917 | 459 | [file](rezultaty/q917_459.json) |
 | 921 | 461 | [file](rezultaty/q921_461.json) |
 | 925 | 463 | [file](rezultaty/q925_463.json) |
+| 929 | 465 | [file](rezultaty/q929_465.json) |
+| 933 | 467 | [file](rezultaty/q933_467.json) |
 | 937 | 469 | [file](rezultaty/q937_469.json) |
 | 941 | 471 | [file](rezultaty/q941_471.json) |
+| 945 | 473 | [file](rezultaty/q945_473.json) |
+| 949 | 475 | [file](rezultaty/q949_475.json) |
+| 953 | 477 | [file](rezultaty/q953_477.json) |
 | 957 | 479 | [file](rezultaty/q957_479.json) |
+| 961 | 481 | [file](rezultaty/q961_481.json) |
+| 965 | 483 | [file](rezultaty/q965_483.json) |
+| 969 | 485 | [file](rezultaty/q969_485.json) |
+| 973 | 487 | [file](rezultaty/q973_487.json) |
+| 977 | 489 | [file](rezultaty/q977_489.json) |
 
 ## Boards n = 4k+3
 

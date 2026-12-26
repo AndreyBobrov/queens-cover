@@ -14,7 +14,7 @@ def attempt(n,c,seed,sec):
         r=subprocess.run([B+'/otzhig2',str(seed+j),str(left),'0.6','0.02'],input=inp,capture_output=True,text=True).stdout.split('\n')
         if not r[0].startswith('FOUND'): return None,r[0],seed+j
         q=place(k,Q,[tuple(map(int,l.split())) for l in r[1:] if l.strip()])
-        if q: return q[1:],r[0],seed+j                                   # place() adds a centre queen first: drop it
+        if q: return q,r[0],seed+j
         j+=100000; left=sec-(time.time()-t)
     return None,'NONE best=orientation',seed
 if __name__=='__main__':
