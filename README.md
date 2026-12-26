@@ -4,13 +4,13 @@
 How few queens can occupy or attack every square of an n×n board? For n = 4k+1 at least (n+1)/2 are needed (Weakley). **On which boards is (n+1)/2 enough, and is there one method that finds the placements?** Each board is a separate task, and an answer can be checked in seconds, so anyone can join, with or without an AI agent.
 
 ## Results so far
-Placements of (n+1)/2 queens, which is optimal, for 248 boards. 236 have n = 4k+1:
+Placements of (n+1)/2 queens, which is optimal, for 249 boards. 237 have n = 4k+1:
 
-**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-1005, 1013-1089, 1101, 1105, 1117-1129, 1137, 1145, 1149, 1157, 1165, 1173-1185, 1193, 1205, 1209, 1221, 1229, 1321** (ranges in steps of 4; files in [rezultaty](rezultaty))
+**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-1089, 1101, 1105, 1117-1129, 1137, 1145, 1149, 1157, 1165, 1173-1185, 1193, 1205, 1209, 1221, 1229, 1321** (ranges in steps of 4; files in [rezultaty](rezultaty))
 
-The other 12 have n = 4k+3: **211**, **223**, **271**, **295**, **315**, **323**, **327**, **331**, **347**, **363**, **367** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 1005 is now covered**; the first open one is 1009. The largest solved board is 1321. See [BOARDS.md](BOARDS.md).
+The other 12 have n = 4k+3: **211**, **223**, **271**, **295**, **315**, **323**, **327**, **331**, **347**, **363**, **367** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 1089 is now covered**; the first open one is 1093. The largest solved board is 1321. See [BOARDS.md](BOARDS.md).
 
-We did not find these 248 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
+We did not find these 249 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
 
 The other files in `rezultaty/` are boards that were already known; they served as tests.
 
@@ -96,6 +96,8 @@ Boards 821 and 873, which every earlier search had failed on, took 6 and 15 seco
 
 **The same three stages, faster on tight boards** (`src/karta4.cpp`, written by Gemini to our specification, 26-27 December 2026). Unlikely pairs are penalised instead of forbidden in stage 1; the labels put aside lie around the middle of their range; stage 2 starts from multipliers half as large, runs longer, and takes the leftovers with the smallest span first; the even pairs get a fractional solution of their own; the shader fits into 32 KB of shared memory. We tested it on four boards its author had not been told about, two seeds of 50 seconds each, both programs in turn: 1049 58 solutions against 23, 1117 36 against 0, 1145 68 against 11, 1185 38 against 9. Results vary a lot from seed to seed. `pravilo.py` uses it when it is built: `g++ -Ofast -march=native -std=c++17 -pthread -o build/karta4 src/karta4.cpp -lEGL -lOpenGL`; `CARD4=0` returns to `karta3`.
 
+**Long work on a few leftovers** (`src/dostroyka.cpp`, `src/upornye.py`). Do the good leftovers that stage 2 gives up have a solution at all? On two boards most of those we tried do: given up to 28 seconds each, 18 of 24 leftovers of board 1121 were completed, and 6 of 12 of board 1173 in up to 45 seconds. So for stubborn boards the card collects leftovers for 25 seconds, and then all processor threads work for 40 seconds on the 24 leftovers with the smallest span. Board 1009, on which `karta4` alone had failed, was solved this way. Usage: `python3 src/upornye.py 1009 25 40 4 1`; build: `g++ -Ofast -march=native -std=c++17 -include array -include cmath -pthread -o build/dostroyka src/dostroyka.cpp`.
+
 **Graphics card** (`src/karta.cpp`, optional). The same search as an OpenGL 4.5 compute shader. One chain is served by a group of 256 invocations, and its price table lives in the card's fast shared memory. On an integrated Radeon 680M the card alone makes about 1.9 times as many moves per second as 12 processor threads (Ryzen 7 7735HS) at n = 401 and about the same number at 601 and 673. Card and processor together give about 1.7 times the processor alone at 673. If the program is built, `pravilo.py` uses it by itself (`CARD=0` turns it off). `src/karta2.cpp` (replaced by `karta3.cpp` above when both are built) does the same for the two-part search: the card places the odd pairs, the processor completes them. Alone it finished a placement in about 0.5 s on average at n = 601 and about 16 s at n = 801 (4 successes in 64 s), roughly the work of four to six processor threads. Build: `g++ -O3 -march=native -std=c++17 -o build/karta src/karta.cpp -lEGL -lOpenGL`, and the same for `karta2`. Both handle boards up to n = 1021.
 
 What is a proof and what is not: the placements are fully checked. The estimate in step 3 is a heuristic and does not prove that a placement is impossible.
@@ -167,12 +169,12 @@ Tests of the list: on all boards up to 17 it contains the lines of every orthodo
    mkdir -p build
    for p in otzhig otzhig2 otzhig90 uzly90 vstrecha zamena mesta detali sborka skachki90 skachki2 chasti chasti_peel ves ocenka ocenka4 uzly zapret zapret2 perebor proverka2; do g++ -O3 -march=native -std=c++17 -include array -include cmath -pthread -o build/$p src/$p.cpp; done
    ```
-3. Search: `python3 src/pravilo.py 1009 60 8 12345 16` (board, seconds per search, processes, seed, number of searches). `python3 src/polovina.py` takes the first four and lists cores by search instead of by formula.
-4. Check: `python3 check.py rezultaty/q1009_505.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
+3. Search: `python3 src/pravilo.py 1093 60 8 12345 16` (board, seconds per search, processes, seed, number of searches). `python3 src/polovina.py` takes the first four and lists cores by search instead of by formula.
+4. Check: `python3 check.py rezultaty/q1093_547.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
 5. No luck? The settings you tried are useful too. A failed search does not prove that no placement exists.
 
 **Open questions we would like help with**
-- Board 1009 and beyond: the search time still grows quickly with n. What would make it grow more slowly? The folder [zamer](zamer) has fixed instances, a benchmark and the times to beat.
+- Board 1093 and beyond: the search time still grows quickly with n. What would make it grow more slowly? The folder [zamer](zamer) has fixed instances, a benchmark and the times to beat.
 - Where do the sets of the third kind end? And can the numerical refutations of the other sets be turned into exact certificates?
 - Boards 79, 87, 95, 103, 111 and 119: can non-orthodox placements of (n+1)/2 queens be excluded without months of SAT solving?
 - Is there an independent proof of the lemma, or a formal one in Lean?

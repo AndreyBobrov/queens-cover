@@ -278,6 +278,7 @@ void main(){
 
 struct Split{ Ostatok o; vector<int> Uh,Vh,Um,Vm,U2,V2; vector<float> g1; vector<vector<int>> nb; vector<int> want; vector<uint32_t> C; };
 struct Hit{ int c; long id; shared_ptr<Split> sp; vector<int> own; };
+static FILE* DMP=nullptr; static std::mutex DMX;   // DUMP=file: every good leftover is written there for dostroyka.cpp
 struct Job{
   Hit h; vector<int> rest; vector<vector<char>> may; vector<char> hard;
   vector<float> tau,kap,g; vector<vector<int>> nb; vector<int> want,own2; vector<uint32_t> C;
@@ -348,7 +349,7 @@ struct Part{
 };
 
 int main(int ac,char**av){
-  if(ac<3) return 2;
+  if(ac<3) return 2; if(getenv("DUMP")) DMP=fopen(getenv("DUMP"),"w");
   mallopt(M_MMAP_THRESHOLD,1<<30); mallopt(M_TRIM_THRESHOLD,1<<30);
   const uint64_t seed=strtoull(av[1],0,10); const double lim=atof(av[2]);
   auto arg=[&](int i,double d){ return ac>i?atof(av[i]):d; };
@@ -529,6 +530,8 @@ int main(int ac,char**av){
     for(int x:S.Uh) if(!du[x]) return nullptr;
     for(int y:S.Vh) if(!dv[y]) return nullptr;
     cGood++;
+    if(DMP){ lock_guard<mutex> q(DMX); fprintf(DMP,"R %d %.2f %zu",k,so.spread,S.U2.size()); for(int x:S.U2)fprintf(DMP," %d",x); for(int y:S.V2)fprintf(DMP," %d",y); for(int m=1;m<=k;m++)fprintf(DMP," %d",rest[m]);
+      fprintf(DMP," %d",H); for(int i=0;i<H;i++)fprintf(DMP," %d %d",S.Um[i],S.Vm[h.own[i]]); fputs("\n",DMP); fflush(DMP); }
     J->spread = so.spread; J->lnN = so.lnN; J->score = LNW * so.lnN - so.spread; J->bud = BUD;
     J->g.assign(N+1,0);
     { double mean=0; int cnt=0; for(int m=1;m<=k;m++) if(rest[m]>0){ mean+=so.lm[m]; cnt++; } mean/=max(1,cnt);

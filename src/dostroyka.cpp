@@ -1,0 +1,33 @@
+// Finishing the good leftovers of karta4 (DUMP=file) on the processor. Most of the leftovers that karta4 gives up do have a solution (1121: 18 of 24 were completed, given half a minute each),
+// so it pays to work long on the few with the smallest span of the multipliers. All threads go round the best ones, one attempt of BUD moves each, until time is up.
+// args: file seconds threads [leftovers=2*threads BUD=400000 g=0.35 T=0.72 eta=0.06 seed=1]     output as karta4; MORE=1 goes on after a solution (one per leftover)
+#define RG_KIND static thread_local
+#define main peel_main
+#include "chasti_peel.cpp"
+#undef main
+#include <atomic>
+#include <mutex>
+#include <memory>
+#include <thread>
+struct Rest{ int k,N; double sp; vector<int> U,V,rest,Uh,Vh,Us,Vs; vector<pair<int,int>> first; bool ready=false; std::atomic<bool> solved{false}; std::atomic<int> hits{0}; int learned=0; std::mutex mx; vector<char> h; vector<float> tau,kap,g; vector<vector<char>> may; };
+int main(int ac,char**av){
+  const double lim=atof(av[2]); const int T=atoi(av[3]); auto arg=[&](int i,double d){return ac>i?atof(av[i]):d;}; const int top=arg(4,2*T); const long BUD=arg(5,400000); const double GS=arg(6,.35),TT=arg(7,.72),ETA=arg(8,.06); const int seed=arg(9,1); const bool more=getenv("MORE"),tune=getenv("TUNE"); auto env=[](const char*q,double d){const char*v=getenv(q);return v?atof(v):d;}; const bool keep=env("KEEP",0); const int deep=env("DEEP",2),near=env("NEAR",2);
+  vector<std::unique_ptr<Rest>> R; FILE*f=fopen(av[1],"r"); if(!f){puts("NONE");return 1;} char c; auto rd=[&](int&x){return fscanf(f,"%d",&x)==1;};
+  while(fscanf(f," %c",&c)==1){ auto l=std::make_unique<Rest>(); int n,h; if(fscanf(f,"%d %lf %d",&l->k,&l->sp,&n)!=3)break; bool ok=true; l->U.resize(n);l->V.resize(n);l->N=l->k; for(int&x:l->U){ok&=rd(x);l->N=max(l->N,x);} for(int&x:l->V){ok&=rd(x);l->N=max(l->N,x);} l->rest.assign(l->N+1,0); for(int m=1;m<=l->k;m++)ok&=rd(l->rest[m]); ok&=rd(h); l->first.resize(ok?h:0); for(auto&p:l->first){ok&=rd(p.first);ok&=rd(p.second);} if(!ok)break; R.push_back(std::move(l)); }
+  fclose(f); const size_t all=R.size(); sort(R.begin(),R.end(),[](auto&a,auto&b){return a->sp<b->sp;}); if((int)R.size()>top)R.resize(top); if(R.empty()){puts("NONE");return 1;}
+  auto t0=chrono::steady_clock::now(); auto el=[&]{return chrono::duration<double>(chrono::steady_clock::now()-t0).count();}; std::atomic<long> turn{0},steps{0},tries{0},big_ok{0}; std::atomic<int> found{0}; std::atomic<bool> stop{false}; std::mutex out; const set<int> none;
+  auto prepare=[&](Rest&l){ std::lock_guard<std::mutex> q(l.mx); if(l.ready)return; const int k=l.k,N=l.N,b=l.U[0]&1; for(int x:l.U)((x&1)==b?l.Uh:l.Us).push_back(x); for(int x:l.V)((x&1)==b?l.Vh:l.Vs).push_back(x);
+    OcenkaOut o=run_ocenka(k,N,l.U,l.V,l.rest,none,none,true); vector<float> s(N+1,0); for(int u:l.Us)for(int v:l.Vs){ float p=o.pmat[u][v]; if(p>0){s[(u+v)/2]+=p;s[abs(u-v)/2]+=p;} }
+    l.h.assign(N+1,1);l.tau.assign(N+1,0);l.kap.assign(N+1,1.f);l.g.assign(N+1,0); for(int m=1;m<=k;m++){ const int r=l.rest[m]; if(s[m]>.05f&&r>0){ l.h[m]=0; double z=min<double>(s[m],r-.02),w=z*(1-z/r); l.kap[m]=min(2.,.2/(2*max(w,.02))); } l.tau[m]=r-(l.h[m]?0:s[m]); l.g[m]=max(-25.f,min(25.f,(float)(-GS*TT*o.g[m]))); }
+    l.may=std::move(o.may); l.ready=true; };
+  auto ending=[&](Rest&l,Eng&F,vector<pair<int,int>>&P){ const int k=l.k,N=l.N; vector<int> r(N+1,0); for(int m=1;m<=k;m++){ r[m]=l.rest[m]-F.c[m]; if(r[m]<0)return false; } OcenkaOut o=run_ocenka(k,N,l.Us,l.Vs,r,none,none,false); if(o.res>=.0005)return false; vector<char> all(N+1,1); vector<float> t(r.begin(),r.end()),one(N+1,1.f);
+    for(double Te:{.60,.75,.90}){ vector<float> g(N+1,0); for(int m=1;m<=k;m++)if(r[m])g[m]=max(-25.f,min(25.f,(float)(-.5*Te*o.g[m]))); Eng G; G.init(l.Us,l.Vs,N,r,all,t,g,one,Te,.05,&o.may); for(long q=0;q<200000&&G.bad;q++){ if((q&1023)==0&&(stop||el()>=lim))return false; G.step(); if(G.bad>0&&G.bad<=2&&G.try_finish_rec(1))break; }
+      if(!G.bad){ for(int i=0;i<G.h;i++)P.push_back({G.X[i],G.Y[i]}); return true; } } return false; };
+  auto work=[&](int w){ rg.seed(seed*1000003ull+w*7919ull+17); while(!stop&&el()<lim){ Rest&l=*R[turn++%R.size()]; if(l.solved){ bool any=false; for(auto&x:R)any|=!x->solved; if(!any)return; continue; } prepare(l); tries++; vector<float> g0; { std::lock_guard<std::mutex> q(l.mx); g0=l.g; } Eng F; F.init(l.Uh,l.Vh,l.N,l.rest,l.h,l.tau,g0,l.kap,TT,ETA,&l.may); long s=0; vector<double> sum(l.N+1,0); int cnt=0;
+      for(;s<BUD&&F.bad;s++){ if((s&1023)==0&&(stop||l.solved||el()>=lim))break; F.step(); if(F.bad>0&&F.bad<=4&&F.try_finish_rec(F.bad<=near?deep:F.bad<=2?2:1))break; if(keep&&s>BUD/4&&s%400==0){ for(int m=1;m<=l.k;m++)sum[m]+=F.g[m]; cnt++; } } steps+=s;
+      if(keep&&cnt>50){ std::lock_guard<std::mutex> q(l.mx); const double w=1./++l.learned; for(int m=1;m<=l.k;m++)l.g[m]=l.learned==1?sum[m]/cnt:(1-w)*l.g[m]+w*sum[m]/cnt; }   // KEEP: later attempts start from the multipliers learned on this leftover
+      if(F.bad)continue; big_ok++; l.hits++; if(tune)continue;                    // TUNE: only count, on all leftovers alike
+      vector<pair<int,int>> P=l.first; for(int i=0;i<F.h;i++)P.push_back({F.X[i],F.Y[i]}); if(!ending(l,F,P)||l.solved.exchange(true))continue; std::lock_guard<std::mutex> q(out); if(stop)return; found++; printf("FOUND sec=%.2f finished on the processor, span %.0f\n",el(),l.sp); for(auto&p:P)printf("%d %d\n",p.first,p.second); puts(""); fflush(stdout); if(!more)stop=true; } };
+  vector<std::thread> th; for(int i=0;i<T;i++)th.emplace_back(work,i); for(auto&t:th)t.join();
+  if(tune){ int d=0; for(auto&x:R)d+=x->hits>0; fprintf(stderr,"completed %ld on %d of %zu leftovers, %.1f million moves, %.2f M moves per s, M moves per completion %.1f\n",(long)big_ok,d,R.size(),steps/1e6,steps/1e6/el(),steps/1e6/max(1L,(long)big_ok)); return 0; }
+  fprintf(stderr,"dostroyka: leftovers %zu, used %zu (span %.0f-%.0f), attempts %ld, main class completed %ld, solutions %d, %.1f million moves in %.1f s, per solution %.1f\n",all,R.size(),R[0]->sp,R.back()->sp,(long)tries,(long)big_ok,(int)found,steps/1e6,el(),steps/1e6/max(1,(int)found)); if(!found)puts("NONE"); return found?0:1; }
