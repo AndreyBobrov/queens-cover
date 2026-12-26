@@ -231,6 +231,11 @@ Placements of (n+1)/2 queens found here for n = 4k+1. Boards not listed were not
 | 1081 | 541 | [file](rezultaty/q1081_541.json) |
 | 1089 | 545 | [file](rezultaty/q1089_545.json) |
 | 1101 | 551 | [file](rezultaty/q1101_551.json) |
+| 1121 | 561 | [file](rezultaty/q1121_561.json) |
+| 1125 | 563 | [file](rezultaty/q1125_563.json) |
+| 1149 | 575 | [file](rezultaty/q1149_575.json) |
+| 1177 | 589 | [file](rezultaty/q1177_589.json) |
+| 1205 | 603 | [file](rezultaty/q1205_603.json) |
 
 ## Boards n = 4k+3
 
