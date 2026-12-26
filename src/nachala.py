@@ -12,7 +12,8 @@ H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); B=H+'/../bui
 from vse_yadra import start, parity
 def turns(Q):
     """How often can the pairs be turned into queens? A magnitude used by the core only as a column (or only as a row) is the end of a path of pairs, and every path has to join
-    a column end to a row end. With m ends of each sort a random linking does it with probability m!/(1*3*...*(2m-1)): 0.40 for m=3, 0.13 for 5, 0.04 for 7."""
+    a column end to a row end. With m ends of each sort a random linking does it with probability m!/(1*3*...*(2m-1)): 0.40 for m=3, 0.13 for 5, 0.04 for 7.
+    Many endings of one solution help only partly: on board 1101 (m=7) 7 of 10 solutions had no usable ending at all. So few ends are worth a slightly larger span."""
     X={abs(x) for x,_ in Q if x}; Y={abs(y) for _,y in Q if y}; r=1.
     for i in range(1,len(X-Y)+1): r*=i/(2*i-1)
     return r
@@ -37,18 +38,18 @@ def starts(n,w,sets=4,sec=3,rate=60):
     with ThreadPoolExecutor(w) as ex:
         K=list(ex.map(cores,[(l,m) for l in L for m in (2,3,4,5)])); M=list(ex.map(middles,L))
         for i,l in enumerate(L):
-            C=sorted((c for r in K[4*i:4*i+4] for c in r),key=lambda c:-c[0]-log(turns(c[1])))[:80]; G=[(s,Q,box(Q)) for s,Q in M[i]]; mine=[]
+            C=sorted((c for r in K[4*i:4*i+4] for c in r),key=lambda c:-c[0]-2*log(turns(c[1])))[:80]; G=[(s,Q,box(Q)) for s,Q in M[i]]; mine=[]
             for s,Q in C:
                 b=box(Q)
                 for t,P,d in G:
                     if any(x&y for x,y in zip(b,d)): continue
                     c=start(k,l[2],l[3],Q+P)
-                    if c and parity(k,c): p=turns(Q+P); mine.append((s+t+log(1-(1-p)**20),len(mine),c))      # 20 endings are tried for every solution
+                    if c and parity(k,c): mine.append((s+t+2*log(turns(Q+P)),len(mine),c))
             out+=sorted(mine,reverse=True)[:rate]
         def span(z):
             c=z[2]; o=subprocess.run([B+'ocenka2','2'],input=f'0 {k} {f(c[4])} {f(c[5])} {f(c[6])}\n',capture_output=True,text=True).stdout.split(); g=[x for x in map(float,o[4:]) if x]
             return (max(g)-min(g),c) if g and max(g)-min(g)<1000 else None
-        return sorted((r for r in ex.map(span,out) if r),key=lambda r:r[0])
+        return sorted((r for r in ex.map(span,out) if r),key=lambda r:r[0]-2*log(turns(r[1][3])))
 if __name__=='__main__':
     for n in map(int,sys.argv[1].split(',')):
         t=time.time(); R=starts(n,int(sys.argv[2])); print(n,'starts',len(R),'spans',[round(r[0]) for r in R[:5]],*(['centre','empty' if any(x==0 for x,_ in R[0][1][3]) else 'queen','core of',len(R[0][1][3]),'turns %.2f'%turns(R[0][1][3]),'R/k2 %.2f'%R[0][1][1]] if R else []),'%.0fs'%(time.time()-t),flush=True)

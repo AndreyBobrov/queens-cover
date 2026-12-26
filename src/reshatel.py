@@ -17,7 +17,31 @@ def build_instance(k,o,q4,Q):
     for z in q4: rest.remove(z)
     V=[v for v in V if v not in {abs(z) for z in rest}]
     return U,V,[abs(x) for x,_ in Q if x>0]+[abs(y) for _,y in Q if y>0]
+def flips(Q):
+    """The core falls into groups of queens that share no opposite rows, columns, differences or sums. Transposing a group keeps its diagonals and the magnitudes it uses, so a solution
+    for the pairs stays valid, but rows and columns change places. -> all versions of the core that keep every row and column single"""
+    n=len(Q); g=list(range(n))
+    def top(i):
+        while g[i]!=i: i=g[i]
+        return i
+    zero=[i for i,(x,y) in enumerate(Q) if 0 in (x,y,y-x,x+y)]
+    for i in zero[1:]: g[top(i)]=top(zero[0])
+    for i in range(n):
+        for j in range(i):
+            (a,b),(c,d)=Q[i],Q[j]
+            if a==-c or b==-d or b-a==c-d or a+b==-c-d: g[top(i)]=top(j)
+    P=sorted({top(i) for i in range(n)}); out=[]
+    for m in range(1<<max(0,len(P)-1)):
+        R=[(y,x) if m>>P.index(top(i))&1 else (x,y) for i,(x,y) in enumerate(Q)]
+        if len({x for x,_ in R})==n==len({y for _,y in R}): out.append(R)
+    return out or [list(Q)]
 def place(k,Q,pairs):
+    """the queens for a solution of the pairs, with some version of the core; None if no version fits"""
+    for R in flips(Q):
+        q=place1(k,R,pairs)
+        if q: return q
+    return None
+def place1(k,Q,pairs):
     """Orient the pairs so that every magnitude is a column once and a row once; None if the paths do not fit."""
     nx={m:1 for m in range(1,k+1)}; ny=dict(nx); adj={}
     for x,y in Q:
