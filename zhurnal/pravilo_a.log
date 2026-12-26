@@ -1,0 +1,4 @@
+541 choices 68 (no core 0, 4 queens 68, 6 queens 0) FOUND choice 4 excess (158, 112, -123, -147) min 0.83 R/k2 2.0 FOUND it=2701805 sec=14.90 low=7378 total 14.9s attempts 1 seed 3542 both checks True 15s
+557 choices 14 (no core 0, 4 queens 0, 6 queens 14) not found NONE best=4 it8 -6.5 low states 9949 NONE best=4 it3 -5.6 low states 6718 NONE best=4 it0 -6.8 low states 2612 NONE best=4 it5 -6.0 low states 9328 25s
+573 choices 10 (no core 2, 4 queens 8, 6 queens 0) FOUND choice 5 excess (224, 146, -155, -215) min 1.02 R/k2 3.5 FOUND it=2405084 sec=14.06 low=3072 total 14.1s attempts 1 seed 4574 both checks True 14s
+577 choices 10 (no core 0, 4 queens 0, 6 queens 10) FOUND choice 5 excess (199, -127, 114, -186) min 0.79 R/k2 2.5 FOUND it=2197136 sec=12.13 low=2068 total 12.1s attempts 1 seed 4578 both checks True 12s

@@ -1,0 +1,7 @@
+429 choices 34 (no core 2, 4 queens 32, 6 queens 0) FOUND choice 4 excess (59, 31, 76, -166) min 0.29 R/k2 1.6 FOUND it=319597 sec=1.12 low=3062 total 1.1s attempts 1 seed 3438 both checks True 1s
+441 choices 4 (no core 0, 4 queens 4, 6 queens 0) FOUND choice 2 excess (163, 115, -104, -174) min 0.95 R/k2 3.3 FOUND it=1501296 sec=6.05 low=10311 total 6.1s attempts 1 seed 1450 both checks True 6s
+449 choices 72 (no core 0, 4 queens 72, 6 queens 0) FOUND choice 1 excess (97, 89, -84, -102) min 0.75 R/k2 1.4 FOUND it=2066079 sec=7.39 low=13996 total 7.4s attempts 1 seed 458 both checks True 7s
+457 choices 1 (no core 1, 4 queens 0, 6 queens 0) FOUND choice 1 excess (32, -32, 148, -148) min 0.28 R/k2 1.8 FOUND it=610849 sec=2.01 low=1362 total 2.0s attempts 1 seed 4466 both checks True 2s
+465 choices 10 (no core 0, 4 queens 0, 6 queens 10) FOUND choice 5 excess (73, 23, 104, -200) min 0.20 R/k2 2.1 FOUND it=848461 sec=3.20 low=3079 total 3.2s attempts 1 seed 4474 both checks True 3s
+473 choices 1 (no core 1, 4 queens 0, 6 queens 0) not found NONE best=6 it.5 -6.2 low states 531 NONE best=6 it.7 -6.4 low states 856 NONE best=6 it.7 -6.3 low states 648 NONE best=6 it.4 -5.9 low states 733 20s
+481 choices 16 (no core 0, 4 queens 16, 6 queens 0) not found NONE best=6 it0 -7.8 low states 3392 NONE best=4 it9 -7.7 low states 5501 NONE best=4 it -7.0 low states 10616 NONE best=4 it6 -5.7 low states 3327 20s

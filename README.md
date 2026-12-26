@@ -4,13 +4,13 @@
 How few queens can occupy or attack every square of an n×n board? For n = 4k+1 at least (n+1)/2 are needed (Weakley). **On which boards is (n+1)/2 enough, and is there one method that finds the placements?** Each board is a separate task, and an answer can be checked in seconds, so anyone can join, with or without an AI agent.
 
 ## Results so far
-Placements of (n+1)/2 queens, which is optimal, for 99 boards. 87 have n = 4k+1:
+Placements of (n+1)/2 queens, which is optimal, for 106 boards. 94 have n = 4k+1:
 
-**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-509, 517-525, 537, 549, 561-569, 589, 593, 617, 629, 633, 669, 681, 721** (ranges in steps of 4; files in [rezultaty](rezultaty))
+**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-509, 517-541, 549, 553, 561-577, 589-597, 617, 629, 633, 669, 681, 721** (ranges in steps of 4; files in [rezultaty](rezultaty))
 
 The other 12 have n = 4k+3: **211**, **223**, **271**, **295**, **315**, **323**, **327**, **331**, **347**, **363**, **367** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 509 is now covered**; the first open one is 513. The largest solved board is 721. See [BOARDS.md](BOARDS.md).
 
-We did not find these 99 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
+We did not find these 106 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
 
 The other files in `rezultaty/` are boards that were already known; they served as tests.
 
@@ -24,6 +24,20 @@ Use coordinates centred on the board and halved, so rows and columns run from -k
 4. **Search without rejected moves** (`skachki2.cpp`). The remaining task is a bijection between difference diagonals and sum diagonals. Near the end of a search 99.9% of random exchanges are rejected, and this was the real obstacle. The program keeps the price of every exchange in a table, updates it after each move and always moves, choosing cheap exchanges more often. It also learns a correction for each row that is hard to fill. On board 305 a success took 0.07 to 0.7 s in all 12 runs; the previous search (`otzhig2.cpp`) needed about 140 s on average (small samples).
 
 `polovina.py` does all of this: symmetric line sets first, then cores of 4, 6 and 8 queens. **Every board it was given from 301 to 509 was solved, most in under two seconds of search on one core.** Finding the cores now takes longer than the search.
+
+### A rule instead of a search for cores
+For n = 4k+1 with a centre queen the line set and the core can be written down from n (`src/pravilo.py`):
+
+1. Let the required difference diagonals be the even numbers up to 2p and the odd numbers up to 2q-1, with p + q = k. The sum diagonals then need the even numbers up to 2p-2 and the odd ones up to 2q-3. Take p close to k(1 - 1/√3)/2 ≈ 0.211k; one or two values are suitable.
+2. The sum of squares gives R = (-4k³ + 24kpq + 6k² + 2k + 12q² - 4p - 10q + 3)/3, and R = 2q+1 mod 4. The four excess sums are P+t, P-t, -P+u, -P-u with **2P² + t² + u² = R**. P has the parity of q. Such P, t, u always exist, because R is odd and x² + y² + 2z² misses only the numbers 4^a(16b+14).
+3. The core: none if P = 0; four queens with differences ±t, ±u if P is odd; six queens with differences ±P/2, ±(P/2+t-u), ±(P/2-t+u) if P is even.
+4. Prefer solutions without short excess diagonals.
+
+The formulas for R and the parities hold on all 3557 line sets we listed for n = 205 to 501, and the rule reproduces all 64 stored four-queen cores in its range. There is also a second symmetric kind of line set, described in the program.
+
+*Test.* Given only n, the rule followed by the search in step 4 solved 39 of the 50 boards from 305 to 501, with a median search time of about 1.5 s. Its first choice passed the numerical feasibility test on 13 of 15 larger boards that played no part in finding the rule (609 to 1001).
+
+*What is not proved.* The solutions of the equation may use diagonals or rows that the board does not have, and the last step is still a search. So this is a recipe that usually works, not a theorem that placements exist. On 11 of the 50 boards it had no usable choice or the search failed; those need larger cores.
 
 **An extra symmetry** (`povorot.py`, `sborka.cpp`, `skachki90.cpp`). Outside a knot the placement can also be symmetric under a turn by 90°, which halves the number of objects. This gave 17 of the boards, up to 721, before the search in step 4 existed. It may still help on large boards. It needs a special knot; a chain of odd diagonal numbers from A to B can close on its own only if A² + B² = 2 mod 16.
 
