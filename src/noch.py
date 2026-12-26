@@ -1,0 +1,69 @@
+"""A long unattended run over many boards n = 4k+1. The graphics card (karta4) collects good leftovers all the time, dostroyka completes the best of those seen so far on the other threads.
+First every board gets one short visit, in the order given; then the boards that came nearest to a solution are visited again, with other starts and seeds, until the time is up.
+usage: noch.py n,n,... hours [first visit, seconds=70] [later visits=150] [seed=1] [threads for karta4=5] [threads for dostroyka=7]
+One line per visit: good leftovers, main class completed (on how many leftovers), full solutions, and whether one of them gave queens. Every placement is checked twice before it is saved."""
+import json, os, re, subprocess, sys, tempfile, threading, time, traceback
+H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); B=H+'/../build/'
+from nachala import starts, turns
+from reshatel import place
+from poisk import covers
+from obzor import second, name
+def visit(n,c,sec,seed,w4,wd):
+    """-> (solved, good leftovers, main class completed, full solutions)"""
+    k=(n-1)//4; _,_,ex,Q,U,V,A=c; inp=' '.join(map(str,[len(U)]+U+V+[len(A)]+A)); lock=threading.Lock(); st={'ok':False,'sol':0}; t=time.time()
+    def save(P,how):
+        with lock:
+            if st['ok']: return
+            st['sol']+=1; q=place(k,Q,P)
+            if not q or len(set(q))!=(n+1)//2 or not covers(n,q) or not second(n,q): return
+            if not os.path.exists(name(n)):
+                f=name(n)+'.tmp'; json.dump({'n':n,'size':len(q),'seed':seed,'method':how,'excess':list(ex),'core':Q,'queens':sorted(q)},open(f,'w')); os.rename(f,name(n))
+            st['ok']=True
+    def follow(p,how):
+        P=None
+        for l in p.stdout:
+            l=l.strip()
+            if l.startswith('FOUND'): P=[]
+            elif l and P is not None:
+                try: P.append(tuple(map(int,l.split())))
+                except ValueError: P=None
+            elif P: save(P,how); P=None
+            if st['ok']: break
+    with tempfile.TemporaryDirectory() as d:
+        f=d+'/leftovers'; a=dict(stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+        with open(d+'/in','w') as z: z.write(inp)
+        g=subprocess.Popen([B+'karta4',str(seed),str(sec),'24','800',str(w4)],stdin=open(d+'/in'),env=dict(os.environ,DUMP=f,MORE='1',VAR='12'),**a)
+        p=subprocess.Popen([B+'dostroyka',f,str(sec),str(wd),'24','400000','0.45','0.80','0.025',str(seed)],env=dict(os.environ,MORE='1',FOLLOW='1'),**a)
+        T=[threading.Thread(target=follow,args=(g,'karta4: three stages on the graphics card')),threading.Thread(target=follow,args=(p,'karta4 for the leftovers, dostroyka: long work on the best of them'))]
+        for x in T: x.start()
+        while any(x.is_alive() for x in T) and time.time()-t<sec+20:
+            time.sleep(.3)
+            if st['ok'] or (g.poll() is not None and time.time()-t<sec-5 and not (os.path.exists(f) and os.path.getsize(f))): break       # solved, or no leftovers will ever come
+        for x in (g,p):
+            if x.poll() is None: x.terminate()
+        for x in T: x.join(10)
+        good=sum(1 for _ in open(f)) if os.path.exists(f) else 0
+        try: e=p.communicate(timeout=10)[1] or ''
+        except Exception: p.kill(); e=''
+        try: g.communicate(timeout=10)
+        except Exception: g.kill()
+    m=re.search(r'main class completed (\d+)',e); return st['ok'],good,int(m[1]) if m else 0,st['sol']
+if __name__=='__main__':
+    a=sys.argv; end=time.time()+3600*float(a[2]); T1=float(a[3]) if len(a)>3 else 70; T2=float(a[4]) if len(a)>4 else 150; seed=int(a[5]) if len(a)>5 else 1; w4=int(a[6]) if len(a)>6 else 5; wd=int(a[7]) if len(a)>7 else 7; again=os.environ.get('ALL')
+    B_={n:{'S':None,'visits':0,'time':0.,'good':0,'done':0,'sol':0} for n in map(int,a[1].split(',')) if again or not os.path.exists(name(n))}; found=[]
+    def go(n,sec):
+        s=B_[n]; t=time.time()
+        try:
+            if s['S'] is None: s['S']=starts(n,12)[:6]
+            if not s['S']: print(n,'no starts',flush=True); del B_[n]; return
+            t1=time.time()-t; i=s['visits']%len(s['S']); r,c=s['S'][i]; sd=seed+1000*s['visits']+n; ok,good,done,sol=visit(n,c,sec,sd,w4,wd)
+            s['visits']+=1; s['time']+=sec; s['good']+=good; s['done']+=done; s['sol']+=sol
+            print(time.strftime('%H:%M'),n,'FOUND' if ok else 'no',f"visit {s['visits']} start {i+1} span {r:.0f} turns {turns(c[3]):.2f} good {good} completed {done} solutions {sol} | starts {t1:.0f}s, all {time.time()-t:.0f}s",flush=True)
+            if ok: found.append(n); del B_[n]
+        except Exception: print(n,'ERROR',traceback.format_exc().replace('\n',' | ')[-600:],flush=True); s['visits']+=1; s['time']+=1e4
+    for n in list(B_):
+        if time.time()>end-T1: break
+        go(n,T1)
+    while B_ and time.time()<end-T2:                                            # what came nearest: full solutions that did not give queens, completed main classes, good leftovers
+        n=max(B_,key=lambda n:(5*B_[n]['sol']+3*B_[n]['done']+.03*B_[n]['good']+.05)/(B_[n]['time']+60)); go(n,T2)
+    print('found',len(found),sorted(found),'open',sorted(B_),flush=True)
