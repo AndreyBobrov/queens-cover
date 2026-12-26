@@ -3,7 +3,7 @@
    split of the lines to the next, and the second family lies half a step from the first, so one of the two is nearly always good. linii rates every set of excess diagonals.
 2. Places. The fractional solution for the lines gives the log-odds of a queen on every square. Every core for the excess diagonals (uzly) and every stand-in for the centre queen
    (zamena.txt, mesta) gets the sum over its queens, and the most natural ones are joined.
-   Besides, some boards have a third kind of lines (third), which needs no core and leaves most room.
+   Besides, some boards have a third kind of lines (third), which needs only four queens on its two far lines and leaves most room.
 3. The parity test (vse_yadra.parity), then the span of the multipliers for the finished start (ocenka2).
 usage: nachala.py n,n,... threads"""
 import json, os, subprocess, sys, time
@@ -18,9 +18,18 @@ def turns(Q):
     X={abs(x) for x,_ in Q if x}; Y={abs(y) for _,y in Q if y}; r=1.
     for i in range(1,len(X-Y)+1): r*=i/(2*i-1)
     return r
-def third(n,lo=2.2,hi=6.5):
+def lp(k,items,show):
+    """the fractional solution (ocenka2) of every start (U, V, A) -> {number: (span of the multipliers, [(u, v, weight)])}"""
+    f=lambda z:f"{len(z)} {' '.join(map(str,z))}"; R={}
+    for z in (l.split() for l in subprocess.run([B+'ocenka2',str(show)],input=''.join(f'{i} {k} {f(U)} {f(V)} {f(A)}\n' for i,(U,V,A) in enumerate(items)),capture_output=True,text=True).stdout.split('\n') if l):
+        j=z.index('-1',3); g=[x for x in map(float,z[j+1:]) if x]
+        if g and max(g)-min(g)<1000: R[int(z[0])]=(max(g)-min(g),[(int(z[q]),int(z[q+1]),float(z[q+2])) for q in range(3,j,3)])
+    return R
+def third(n,lo=2.2,hi=6.5,ways=40,keep=6):
     """The third kind of lines: p+q=k-1 for the differences and for the sums, one extra pair +-t among the differences and one +-u among the sums, t^2+u^2=R'. Possible only if t and u are
-    new lines. With few even lines (t, u even) everything is symmetric about the centre: no core, no loose ends, and much room. About one board in ten has it.
+    new lines. With few even lines (t, u even) everything is symmetric about the centre and there is much room. About one board in ten has it.
+    The queens on the lines t and u are placed here, as a core of four. They need two free rows each that fit together (a+b=t), and the search, which first fills the far rows with odd pairs, leaves
+    free rows that are right only on average: on board 885 the even pairs then failed 10 times of 10. With the four queens in place first nearly every good leftover is completed.
     -> choices; the sets with few odd lines (t, u odd, empty centre) exist too but are not used yet"""
     k=(n-1)//4; out=[]
     for p in range(1,(k-1)//2+1):
@@ -29,7 +38,20 @@ def third(n,lo=2.2,hi=6.5):
         R=N//3; L=[2*i for i in range(1,p+1)]+[2*i-1 for i in range(1,q+1)]
         for t in range(2*p+2,isqrt(R//2)+1,2):
             u=isqrt(R-t*t)
-            if u*u==R-t*t and u%2==0 and u<=2*k: out.append((t/k,R/k/k,(t,-t,u,-u),[],L+[t],L+[u],[]))
+            if u*u!=R-t*t or u%2 or u>2*k: continue
+            U,V=L+[t],L+[u]
+            if not parity(k,(0,0,0,0,U,V,[])): continue
+            W=lp(k,[(U,V,[])],.0005)
+            if not W: continue
+            C=[]
+            for x,y,w in W[0][1]:
+                if x!=t: continue
+                for X,Y,z in W[0][1]:
+                    if Y!=u or X==x or Y==y: continue
+                    Q=[((y-x)//2,(x+y)//2),((Y-X)//2,(X+Y)//2)]; A=[abs(a) for r in Q for a in r]
+                    if len(set(A))==4: C.append((w*z,(t/k,R/k/k,(t,-t,u,-u),Q+[(-a,-b) for a,b in Q],[a for a in U if a not in (x,X)],[a for a in V if a not in (y,Y)],A)))
+            C=[c for _,c in sorted(C,key=lambda c:-c[0])[:ways]]; W=lp(k,[c[4:7] for c in C],2)
+            out+=[C[i] for i in sorted(W,key=lambda i:W[i][0])[:keep]]
     return [c for c in out if parity(k,c)]
 READY=all(os.path.exists(B+x) for x in ('linii','mesta','uzly','ocenka2'))
 def lines(n,w,kind,m,window=('0.3','7')):
