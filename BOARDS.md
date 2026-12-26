@@ -30,56 +30,56 @@ Do (n+1)/2 queens suffice?
 | 289 | 145 | 17 | **found here**: [placement](rezultaty/q289_145.json) |
 | 293 | 147 | 20 | **found here**: [placement](rezultaty/q293_147.json) |
 | 297 | 149 | 17 | **found here**: [placement](rezultaty/q297_149.json) |
-| 301 | 151 | 4 | open, free to take |
+| 301 | 151 | 4 | **found here**: [placement](rezultaty/q301_151.json) |
 | 305 | 153 | 14 | **found here**: [placement](rezultaty/q305_153.json) |
-| 309 | 155 | 31 | open, free to take |
-| 313 | 157 | 21 | open, free to take |
+| 309 | 155 | 31 | **found here**: [placement](rezultaty/q309_155.json) |
+| 313 | 157 | 21 | **found here**: [placement](rezultaty/q313_157.json) |
 | 317 | 159 | 10 | **found here**: [placement](rezultaty/q317_159.json) |
-| 321 | 161 | 6 | open, free to take |
-| 325 | 163 | 9 | open, free to take |
-| 329 | 165 | 21 | open, free to take |
-| 333 | 167 | 21 | open, free to take |
+| 321 | 161 | 6 | **found here**: [placement](rezultaty/q321_161.json) |
+| 325 | 163 | 9 | **found here**: [placement](rezultaty/q325_163.json) |
+| 329 | 165 | 21 | **found here**: [placement](rezultaty/q329_165.json) |
+| 333 | 167 | 21 | **found here**: [placement](rezultaty/q333_167.json) |
 | 337 | 169 | 21 | **found here**: [placement](rezultaty/q337_169.json) |
-| 341 | 171 | 13 | open, free to take |
-| 345 | 173 | 19 | open, free to take |
+| 341 | 171 | 13 | **found here**: [placement](rezultaty/q341_171.json) |
+| 345 | 173 | 19 | **found here**: [placement](rezultaty/q345_173.json) |
 | 349 | 175 | 29 | **found here**: [placement](rezultaty/q349_175.json) |
-| 353 | 177 | 12 | open, free to take |
-| 357 | 179 | 8 | open, free to take |
-| 361 | 181 | 13 | open, free to take |
+| 353 | 177 | 12 | **found here**: [placement](rezultaty/q353_177.json) |
+| 357 | 179 | 8 | **found here**: [placement](rezultaty/q357_179.json) |
+| 361 | 181 | 13 | **found here**: [placement](rezultaty/q361_181.json) |
 | 365 | 183 | 32 | **found here**: [placement](rezultaty/q365_183.json) |
 | 369 | 185 | 27 | **found here**: [placement](rezultaty/q369_185.json) |
-| 373 | 187 | 9 | open, free to take |
+| 373 | 187 | 9 | **found here**: [placement](rezultaty/q373_187.json) |
 | 377 | 189 | 19 | **found here**: [placement](rezultaty/q377_189.json) |
-| 381 | 191 | 11 | open, free to take |
-| 385 | 193 | 18 | open, free to take |
+| 381 | 191 | 11 | **found here**: [placement](rezultaty/q381_191.json) |
+| 385 | 193 | 18 | **found here**: [placement](rezultaty/q385_193.json) |
 | 389 | 195 | 20 | **found here**: [placement](rezultaty/q389_195.json) |
-| 393 | 197 | 14 | open, free to take |
-| 397 | 199 | 18 | open, free to take |
+| 393 | 197 | 14 | **found here**: [placement](rezultaty/q393_197.json) |
+| 397 | 199 | 18 | **found here**: [placement](rezultaty/q397_199.json) |
 | 401 | 201 | 16 | **found here**: [placement](rezultaty/q401_201.json) |
-| 405 | 203 | 19 | open, free to take |
-| 409 | 205 | 21 | open, free to take |
-| 413 | 207 | 19 | open, free to take |
+| 405 | 203 | 19 | **found here**: [placement](rezultaty/q405_203.json) |
+| 409 | 205 | 21 | **found here**: [placement](rezultaty/q409_205.json) |
+| 413 | 207 | 19 | **found here**: [placement](rezultaty/q413_207.json) |
 | 417 | 209 | 20 | **found here**: [placement](rezultaty/q417_209.json) |
 | 421 | 211 | 24 | **found here**: [placement](rezultaty/q421_211.json) |
-| 425 | 213 | 20 | open, free to take |
+| 425 | 213 | 20 | **found here**: [placement](rezultaty/q425_213.json) |
 | 429 | 215 | 28 | **found here**: [placement](rezultaty/q429_215.json) |
-| 433 | 217 | 21 | open, free to take |
-| 437 | 219 | 15 | open, free to take |
-| 441 | 221 | 19 | open, free to take |
-| 445 | 223 | 52 | open, free to take |
-| 449 | 225 | 47 | open, free to take |
+| 433 | 217 | 21 | **found here**: [placement](rezultaty/q433_217.json) |
+| 437 | 219 | 15 | **found here**: [placement](rezultaty/q437_219.json) |
+| 441 | 221 | 19 | **found here**: [placement](rezultaty/q441_221.json) |
+| 445 | 223 | 52 | **found here**: [placement](rezultaty/q445_223.json) |
+| 449 | 225 | 47 | **found here**: [placement](rezultaty/q449_225.json) |
 | 453 | 227 | 21 | open, free to take |
-| 457 | 229 | 12 | open, free to take |
+| 457 | 229 | 12 | **found here**: [placement](rezultaty/q457_229.json) |
 | 461 | 231 | 16 | open, free to take |
 | 465 | 233 | 27 | open, free to take |
 | 469 | 235 | 30 | open, free to take |
 | 473 | 237 | 6 | open, free to take |
 | 477 | 239 | 14 | open, free to take |
 | 481 | 241 | 26 | open, free to take |
-| 485 | 243 | 27 | open, free to take |
-| 489 | 245 | 37 | open, free to take |
+| 485 | 243 | 27 | **found here**: [placement](rezultaty/q485_243.json) |
+| 489 | 245 | 37 | **found here**: [placement](rezultaty/q489_245.json) |
 | 493 | 247 | 8 | open, free to take |
-| 497 | 249 | 17 | open, free to take |
+| 497 | 249 | 17 | **found here**: [placement](rezultaty/q497_249.json) |
 
 ## Beyond 500
 
@@ -87,6 +87,7 @@ Placements of (n+1)/2 queens found here. Boards not listed were not solved or no
 
 | n | queens | placement |
 |---:|---:|---|
+| 505 | 253 | [file](rezultaty/q505_253.json) |
 | 509 | 255 | [file](rezultaty/q509_255.json) |
 | 521 | 261 | [file](rezultaty/q521_261.json) |
 | 561 | 281 | [file](rezultaty/q561_281.json) |

@@ -1,0 +1,10 @@
+313 FOUND core 6 excess (-124, -25, 65, 84) FOUND it=134819 sec=0.50 low=2948 total 0.5s attempts 1 seed 10314 both checks True starts 0:0 4:0 6:6 7s
+321 FOUND core 8 excess (-146, -100, 101, 145) FOUND it=425469 sec=0.95 low=11715 total 1.0s attempts 1 seed 3322 both checks True starts 0:0 4:0 6:0 8:38 16s
+325 FOUND symmetric ([61], [149]) FOUND it=1290779 sec=3.54 low=26984 total 3.6s attempts 1 seed 326 both checks True starts 0:1 4s
+329 FOUND symmetric ([95], [105]) FOUND it=26575 sec=0.06 low=210 total 0.1s attempts 1 seed 4330 both checks True starts 0:1 0s
+333 FOUND core 6 excess (-116, -35, 51, 100) FOUND it=42031 sec=0.17 low=727 total 1.4s attempts 2 seed 108334 both checks True starts 0:0 4:0 6:8 7s
+341 FOUND core 4 excess [-139, -119, 120, 138] FOUND it=101779 sec=0.44 low=1874 total 0.4s attempts 1 seed 8342 both checks True starts 0:0 4:2 1s
+345 FOUND core 6 excess (-134, -97, 105, 126) FOUND it=81168 sec=0.34 low=1309 total 0.3s attempts 1 seed 3346 both checks True starts 0:0 4:0 6:6 15s
+353 FOUND core 6 excess (-134, 17, 31, 86) FOUND it=26231 sec=0.11 low=783 total 0.1s attempts 1 seed 6354 both checks True starts 0:0 4:0 6:4 5s
+357 FOUND core 4 excess [-88, 13, 17, 58] FOUND it=214077 sec=0.95 low=4676 total 1.0s attempts 1 seed 9358 both checks True starts 0:0 4:6 1s
+361 FOUND core 4 excess [-141, -125, 132, 134] FOUND it=259542 sec=0.73 low=4599 total 0.7s attempts 1 seed 10362 both checks True starts 0:0 4:6 1s

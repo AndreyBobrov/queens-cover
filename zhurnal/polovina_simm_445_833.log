@@ -1,0 +1,14 @@
+445 FOUND symmetric ([102, 137], []) FOUND it=336066 sec=1.61 low=1135 total 1.6s attempts 1 seed 5446 both checks True starts 0:1 2s
+453
+   not found, starts
+   0:1
+   20s
+   symmetric ([24, 185], []): NONE best=4 it=5850112 T=0.60 ln p(cost 4,6,..): -5.0 -2.7 -1.5 -1.2 -1.5 -2.1 -3.1 -4.5 -6.1 -7.9 low states 18054
+   symmetric ([24, 185], []): NONE best=4 it=6547456 T=0.60 ln p(cost 4,6,..): -4.8 -2.7 -1.6 -1.2 -1.4 -2.0 -3.0 -4.2 -5.7 -7.6 low states 19347
+   symmetric ([24, 185], []): NONE best=4 it=5920768 T=0.60 ln p(cost 4,6,..): -4.6 -2.7 -1.5 -1.2 -1.5 -2.1 -3.0 -4.3 -5.8 -7.5 low states 18284
+   symmetric ([24, 185], []): NONE best=4 it=6495232 T=0.60 ln p(cost 4,6,..): -4.7 -2.6 -1.5 -1.3 -1.5 -2.1 -3.1 -4.3 -5.9 -7.8 low states 22952
+457 FOUND symmetric ([32], [148]) FOUND it=1343731 sec=4.33 low=6196 total 4.3s attempts 1 seed 458 both checks True starts 0:1 5s
+485 FOUND symmetric ([103, 128], []) FOUND it=2728522 sec=15.98 low=10220 total 16.0s attempts 1 seed 486 both checks True starts 0:2 17s
+489 FOUND symmetric ([179, 222], []) FOUND it=623231 sec=3.82 low=1273 total 3.8s attempts 1 seed 3490 both checks True starts 0:2 5s
+497 FOUND symmetric ([154, 175], []) FOUND it=1095720 sec=3.65 low=2553 total 3.7s attempts 1 seed 2498 both checks True starts 0:2 4s
+505 FOUND symmetric ([51, 150], []) FOUND it=992695 sec=7.19 low=2294 total 7.2s attempts 1 seed 3506 both checks True starts 0:1 8s

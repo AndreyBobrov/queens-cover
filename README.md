@@ -4,13 +4,13 @@
 How few queens can occupy or attack every square of an n×n board? For n = 4k+1 at least (n+1)/2 are needed (Weakley). **On which boards is (n+1)/2 enough, and is there one method that finds the placements?** Each board is a separate task, and an answer can be checked in seconds, so anyone can join, with or without an AI agent.
 
 ## Results so far
-Placements of (n+1)/2 queens, which is optimal, for 39 boards. Thirty-six have n = 4k+1:
+Placements of (n+1)/2 queens, which is optimal, for 70 boards. 67 have n = 4k+1:
 
-**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 305, 317, 337, 349, 365, 369, 377, 389, 401, 417, 421, 429, 509, 521, 561, 569, 593, 721** (files in [rezultaty](rezultaty))
+**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-449, 457, 485, 489, 497, 505, 509, 521, 561, 569, 593, 721** (ranges in steps of 4; files in [rezultaty](rezultaty))
 
-The other three are **211**, **223** and **295**, see the section on n = 4k+3. Together with earlier work by others, **every board n = 4k+1 up to 300 is now covered**; the first open one is 301. See [BOARDS.md](BOARDS.md) for the status up to 500 and the larger boards.
+The other three are **211**, **223** and **295**, see the section on n = 4k+3. Together with earlier work by others, **every board n = 4k+1 up to 449 is now covered**; the first open one is 453. The largest solved board is 721. See [BOARDS.md](BOARDS.md).
 
-We did not find these 39 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
+We did not find these 70 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
 
 The other files in `rezultaty/` are boards that were already known; they served as tests.
 
@@ -21,16 +21,13 @@ Use coordinates centred on the board and halved, so rows and columns run from -k
 2. **Knots.** Let a few queens break the symmetry. With four queens at (p,a), (q,b), (-p,-b), (-q,-a), where a+b = p+q = P, the condition relaxes to R = 2P² + (a-q)² + (a-p)². Some boards, such as 217 and 241, still have no suitable knot of four, but have knots of six or eight. Each type of knot is a small system of linear equations, so `uzly.cpp` lists them all in under a second per board.
    The centre queen is a convenience, not a necessity. Board 265 resisted until we dropped it: its 133 queens leave the centre empty (`bez_centra.py`).
 3. **Ranking.** `ocenka.cpp` estimates how many completions a knot has, using maximum entropy. All the symmetric placements found before the estimate existed (16 boards from 153 to 305) lie in cases it rates as possible.
-4. **Search.** `otzhig2.cpp` fills in the symmetric pairs at a constant temperature and learns a correction for each row that is hard to fill.
+4. **Search without rejected moves** (`skachki2.cpp`). The remaining task is a bijection between difference diagonals and sum diagonals. Near the end of a search 99.9% of random exchanges are rejected, and this was the real obstacle. The program keeps the price of every exchange in a table, updates it after each move and always moves, choosing cheap exchanges more often. It also learns a correction for each row that is hard to fill. On board 305 a success took 0.07 to 0.7 s in all 12 runs; the previous search (`otzhig2.cpp`) needed about 140 s on average (small samples).
 
-5. **Quarter turns** (`povorot.py`, new). Outside a small knot the placement can also be symmetric under a turn by 90°. A half-turn symmetric placement is a bijection from difference diagonals to sum diagonals, and four queens that a quarter turn permutes are simply two diagonal numbers that swap. The rest of the board becomes a pairing problem with half as many objects. On board 305 a success took about 6 s instead of about 140 s (small samples).
-6. **Assembling the knot** (`sborka.cpp`, new). The knot is a core of four queens that carries the four excess diagonals (not needed if the line set is symmetric), short chains of diagonal numbers and closing cycles. Even and odd numbers meet only through the rows they use, so we list half-knots of each parity with at most four loose ends and join halves whose loose ends agree. A chain of odd numbers from A to B can close without the other half only if A² + B² = 2 mod 16; on many boards this fails, which is why joining is needed.
+`polovina.py` does all of this: symmetric line sets first, then cores of 4, 6 and 8 queens. **Every board it was given from 301 to 449 was solved, most in under two seconds of search on one core.** Finding the cores now takes longer than the search.
 
-7. **Search without rejected moves** (`skachki90.cpp`, new). Near the end 99.9% of random exchanges are rejected. This version keeps the price of every exchange in a table and always moves. It visits 8 to 30 times as many different near-solutions per second as the previous search. The larger the board, the lower the temperature it needs (0.7 near 500, 0.6 near 720).
+**An extra symmetry** (`povorot.py`, `sborka.cpp`, `skachki90.cpp`). Outside a knot the placement can also be symmetric under a turn by 90°, which halves the number of objects. This gave 17 of the boards, up to 721, before the search in step 4 existed. It may still help on large boards. It needs a special knot; a chain of odd diagonal numbers from A to B can close on its own only if A² + B² = 2 mod 16.
 
-Steps 5 to 7 gave boards **317, 337, 349, 365, 369, 377, 389, 401, 417, 421, 429, 509, 521, 561, 569, 593 and 721**. Once a good knot was known, each took under a minute on one core, some under two seconds. Size matters less than room: the estimated entropy per remaining object. In our runs boards with at least about 0.6 were usually solved quickly, while 309, smaller but tighter, is still open.
-
-**How far does this reach?** The largest board solved so far is 721. Symmetric line sets with room to spare exist well beyond it (965, 1029, 1129, 1229 and others), and usable knots were found for 773, 813 and 833. There the search is the limit: 12 cores for five to seven minutes per board brought no placement. The number of near-solutions that must be visited seems to grow quickly with the size. This is a limit of our search, not evidence that placements do not exist.
+**How far does this reach?** We do not know yet. Symmetric line sets with room to spare exist up to at least n = 1229.
 
 What is a proof and what is not: the placements are fully checked. The estimate in step 3 is a heuristic and does not prove that a placement is impossible.
 
@@ -77,14 +74,14 @@ Tests of the list: on all boards up to 17 it contains the lines of every orthodo
 2. Build (Linux, g++, Python 3, no packages needed):
    ```sh
    mkdir -p build
-   for p in otzhig otzhig2 otzhig90 uzly90 vstrecha detali sborka skachki90 ocenka ocenka4 uzly zapret zapret2 perebor proverka2; do g++ -O3 -march=native -std=c++17 -include array -include cmath -pthread -o build/$p src/$p.cpp; done
+   for p in otzhig otzhig2 otzhig90 uzly90 vstrecha detali sborka skachki90 skachki2 ves ocenka ocenka4 uzly zapret zapret2 perebor proverka2; do g++ -O3 -march=native -std=c++17 -include array -include cmath -pthread -o build/$p src/$p.cpp; done
    ```
-3. Search: `python3 src/yadra90.py 361 8`, then `CORE=4 PAIRS=9 python3 src/povorot.py 361 20 60 8 12345 0.7 16` (board, seconds for knots, seconds per search, processes, seed, temperature, number of searches). For line sets that are already symmetric use `PARTS=240` instead of `CORE=4`. The older method: `python3 src/reshatel.py 301 301 120 8 12345 16`.
-4. Check: `python3 check.py rezultaty/q301_151.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
+3. Search: `python3 src/polovina.py 453 60 8 12345` (board, seconds per search, processes, seed).
+4. Check: `python3 check.py rezultaty/q453_227.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
 5. No luck? The settings you tried are useful too. A failed search does not prove that no placement exists.
 
 **Open questions we would like help with**
-- Board 301 and beyond: possible sets of diagonals exist. The quarter-turn method is fast when a roomy knot exists. Tight boards (301, 309, 325, 329, 361) are now the obstacle. How can one choose or construct knots that leave the most room?
+- Board 453 and beyond: the search is fast now. How far can it go, and how can cores be listed faster?
 - Where exactly does the method stop? See the next section.
 - Boards 79, 87, 95, 103, 111 and 119: can non-orthodox placements of (n+1)/2 queens be excluded without months of SAT solving?
 - Is there an independent proof of the lemma, or a formal one in Lean?

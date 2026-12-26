@@ -1,0 +1,47 @@
+"""Boards n=4k+1 with half-turn symmetry outside a small core, search without rejected moves (skachki2).
+Starts: symmetric line sets (no core) and cores of 4, 6, 8 queens with the centre queen (reshatel.candidates).
+usage: polovina.py n,n,... seconds workers seed [T] [eta] [searches per board] [core sizes, default 0,4,6,8; 0 = symmetric set]     ALL=1 repeats solved boards"""
+import json, os, subprocess, sys, time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); B=H+'/../build'
+from reshatel import place, candidates
+from povorot import turnsets, CORES
+from poisk import covers
+from obzor import second, name
+def starts(n,m,w,cap):
+    """symmetric sets (m=0) or usable cores of 2m queens: [(label, core queens, U, V, A)]"""
+    if m==0: return [(f'symmetric {s[2]}',[],s[0],s[1],[]) for s in turnsets(n)]
+    if m==2 and str(n) in CORES: return [(f'core 4 excess {q}',[tuple(x) for x in Q],U,V,A) for e,o,q,Q,U,V,A in CORES[str(n)]]
+    return [(f'core {2*m} excess {q}',Q,U,V,A) for e,(o,q,Q,U,V,A) in candidates(n,(m,),w,cap)]
+def attempt(n,s,seed,sec,T,eta):
+    k=(n-1)//4; _,Q,U,V,A=s; t=time.time(); j=0; last=None; inp=' '.join(map(str,[len(U)]+U+V+[len(A)]+A))
+    while (left:=sec-(time.time()-t))>.05:
+        r=subprocess.run([B+'/skachki2',str(seed+j),str(left),T,eta],input=inp,capture_output=True,text=True).stdout.split('\n'); last=r[0]
+        if not last.startswith('FOUND'): return None,last
+        q=place(k,Q,[tuple(map(int,l.split())) for l in r[1:] if l.strip()])
+        if q: return q,f'{last} total {time.time()-t:.1f}s attempts {j//100000+1} seed {seed+j}'
+        j+=100000                                                       # rows and columns could not be told apart: another solution
+    return None,'orientation: '+str(last)
+if __name__=='__main__':
+    a=sys.argv; Ns=[n for n in map(int,a[1].split(',')) if os.environ.get('ALL') or not os.path.exists(name(n))]; sec,w,seed=float(a[2]),int(a[3]),int(a[4]); T=a[5] if len(a)>5 else '0.6'; eta=a[6] if len(a)>6 else '0.05'; per=int(a[7]) if len(a)>7 else 12; ms=[int(x)//2 for x in (a[8] if len(a)>8 else '0,4,6,8').split(',')]; done=0
+    for n in Ns:
+        t=time.time(); ok=False; best=[]; log=[]
+        for m in ms:                                                        # simple starts first; the next kind only if they fail
+            S=starts(n,m,w,int(os.environ.get('CAP','150'))); log.append(f'{2*m}:{len(S)}')
+            if not S: continue
+            with ThreadPoolExecutor(w) as ex:
+                def one(i): return i,((None,'skip') if ok else attempt(n,S[i%len(S)],seed+1000*i+n,sec,T,eta))
+                for f in as_completed([ex.submit(one,i) for i in range(per)]):
+                    i,(q,r)=f.result()
+                    if q is None:
+                        if r!='skip': best.append(S[i%len(S)][0]+': '+r)
+                        continue
+                    good=len(set(q))==(n+1)//2 and covers(n,q) and second(n,q)
+                    if not ok: print(n,'FOUND',S[i%len(S)][0],r,'both checks',good,'starts',*log,'%.0fs'%(time.time()-t),flush=True)
+                    if good:
+                        ok=True
+                        if not os.path.exists(name(n)): json.dump({'n':n,'size':len(q),'seed':seed+1000*i+n,'method':'half turn, search without rejected moves','start':S[i%len(S)][0],'core':S[i%len(S)][1],'queens':sorted(q)},open(name(n),'w'))
+            if ok: break
+        done+=ok
+        if not ok: print(n,'not found, starts',*log,'%.0fs'%(time.time()-t),*best[:4],sep='\n   ',flush=True)
+    print('found',done,'of',len(Ns))
