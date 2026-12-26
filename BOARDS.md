@@ -235,6 +235,7 @@ Placements of (n+1)/2 queens found here for n = 4k+1. Boards not listed were not
 | 1081 | 541 | [file](rezultaty/q1081_541.json) |
 | 1085 | 543 | [file](rezultaty/q1085_543.json) |
 | 1089 | 545 | [file](rezultaty/q1089_545.json) |
+| 1093 | 547 | [file](rezultaty/q1093_547.json) |
 | 1101 | 551 | [file](rezultaty/q1101_551.json) |
 | 1105 | 553 | [file](rezultaty/q1105_553.json) |
 | 1117 | 559 | [file](rezultaty/q1117_559.json) |
@@ -242,6 +243,7 @@ Placements of (n+1)/2 queens found here for n = 4k+1. Boards not listed were not
 | 1125 | 563 | [file](rezultaty/q1125_563.json) |
 | 1129 | 565 | [file](rezultaty/q1129_565.json) |
 | 1137 | 569 | [file](rezultaty/q1137_569.json) |
+| 1141 | 571 | [file](rezultaty/q1141_571.json) |
 | 1145 | 573 | [file](rezultaty/q1145_573.json) |
 | 1149 | 575 | [file](rezultaty/q1149_575.json) |
 | 1157 | 579 | [file](rezultaty/q1157_579.json) |
@@ -251,6 +253,7 @@ Placements of (n+1)/2 queens found here for n = 4k+1. Boards not listed were not
 | 1181 | 591 | [file](rezultaty/q1181_591.json) |
 | 1185 | 593 | [file](rezultaty/q1185_593.json) |
 | 1193 | 597 | [file](rezultaty/q1193_597.json) |
+| 1197 | 599 | [file](rezultaty/q1197_599.json) |
 | 1205 | 603 | [file](rezultaty/q1205_603.json) |
 | 1209 | 605 | [file](rezultaty/q1209_605.json) |
 | 1221 | 611 | [file](rezultaty/q1221_611.json) |
