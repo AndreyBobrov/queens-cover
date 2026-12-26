@@ -26,7 +26,7 @@ if __name__=='__main__':
                 got=any(save(P,'karta4: three stages on the graphics card') for P in solutions(o.stdout)); g=re.search(r'good (\d+)',o.stderr); log.append(f"span {r:.0f} good {g[1] if g else '?'}"+(' card' if got else ''))
                 if not got and os.path.exists(f):
                     # one solution in 1/turns gives queens (nachala.turns), so take them one after another until one does
-                    p=subprocess.Popen([B+'dostroyka',f,str(cpu),w,str(2*int(w)),'400000','0.35','0.72','0.06',str(sd)],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,env=dict(os.environ,MORE='1')); m=0; P=None
+                    p=subprocess.Popen([B+'dostroyka',f,str(cpu),w,str(2*int(w)),'400000','0.45','0.80','0.025',str(sd)],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,env=dict(os.environ,MORE='1')); m=0; P=None
                     for l in p.stdout:
                         l=l.strip()
                         if l.startswith('FOUND'): P=[]

@@ -1,6 +1,6 @@
 // Finishing the good leftovers of karta4 (DUMP=file) on the processor. Most of the leftovers that karta4 gives up do have a solution (1121: 18 of 24 were completed, given half a minute each),
 // so it pays to work long on the few with the smallest span of the multipliers. All threads go round the best ones, one attempt of BUD moves each, until time is up.
-// args: file seconds threads [leftovers=2*threads BUD=400000 g=0.35 T=0.72 eta=0.06 seed=1]     output as karta4; MORE=1 goes on after a solution, on the same leftover too, with VAR endings each
+// args: file seconds threads [leftovers=2*threads BUD=400000 g=0.45 T=0.80 eta=0.025 seed=1]     output as karta4; MORE=1 goes on after a solution, on the same leftover too, with VAR endings each
 #define RG_KIND static thread_local
 #define main peel_main
 #include "chasti_peel.cpp"
@@ -11,7 +11,7 @@
 #include <thread>
 struct Rest{ int k,N; double sp; vector<int> U,V,rest,Uh,Vh,Us,Vs; vector<pair<int,int>> first; bool ready=false; std::atomic<int> hits{0}; int learned=0; std::mutex mx; vector<char> h; vector<float> tau,kap,g; vector<vector<char>> may; };
 int main(int ac,char**av){
-  const double lim=atof(av[2]); const int T=atoi(av[3]); auto arg=[&](int i,double d){return ac>i?atof(av[i]):d;}; const int top=arg(4,2*T); const long BUD=arg(5,400000); const double GS=arg(6,.35),TT=arg(7,.72),ETA=arg(8,.06); const int seed=arg(9,1); const bool more=getenv("MORE"),tune=getenv("TUNE"); auto env=[](const char*q,double d){const char*v=getenv(q);return v?atof(v):d;}; const bool keep=env("KEEP",0); const int deep=env("DEEP",2),near=env("NEAR",2);
+  const double lim=atof(av[2]); const int T=atoi(av[3]); auto arg=[&](int i,double d){return ac>i?atof(av[i]):d;}; const int top=arg(4,2*T); const long BUD=arg(5,400000); const double GS=arg(6,.45),TT=arg(7,.80),ETA=arg(8,.025); const int seed=arg(9,1); const bool more=getenv("MORE"),tune=getenv("TUNE"); auto env=[](const char*q,double d){const char*v=getenv(q);return v?atof(v):d;}; const bool keep=env("KEEP",0); const int deep=env("DEEP",3),near=env("NEAR",2);
   vector<std::unique_ptr<Rest>> R; FILE*f=fopen(av[1],"r"); if(!f){puts("NONE");return 1;} char c; auto rd=[&](int&x){return fscanf(f,"%d",&x)==1;};
   while(fscanf(f," %c",&c)==1){ auto l=std::make_unique<Rest>(); int n,h; if(fscanf(f,"%d %lf %d",&l->k,&l->sp,&n)!=3)break; bool ok=true; l->U.resize(n);l->V.resize(n);l->N=l->k; for(int&x:l->U){ok&=rd(x);l->N=max(l->N,x);} for(int&x:l->V){ok&=rd(x);l->N=max(l->N,x);} l->rest.assign(l->N+1,0); for(int m=1;m<=l->k;m++)ok&=rd(l->rest[m]); ok&=rd(h); l->first.resize(ok?h:0); for(auto&p:l->first){ok&=rd(p.first);ok&=rd(p.second);} if(!ok)break; R.push_back(std::move(l)); }
   fclose(f); const size_t all=R.size(); sort(R.begin(),R.end(),[](auto&a,auto&b){return a->sp<b->sp;}); if((int)R.size()>top)R.resize(top); if(R.empty()){puts("NONE");return 1;}
