@@ -1,0 +1,1 @@
+697 choices 20, possible 5 (no core 0, 4 queens 0, 6 queens 5, 8 queens 0) FOUND choice 2 excess (55, 41, 104, -200) min 0.24 R/k2 0.9 FOUND it=432053 sec=26.37 low=2421 total 26.4s attempts 1 seed 16748 both checks True 88s
