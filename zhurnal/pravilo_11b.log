@@ -1,0 +1,4 @@
+357 choices 22 (no core 2, 4 queens 20, 6 queens 0) FOUND choice 12 excess (17, 13, 58, -88) min 0.15 R/k2 0.7 FOUND it=31043 sec=0.10 low=462 total 0.1s attempts 1 seed 11366 both checks True 9s
+453 choices 30 (no core 2, 4 queens 0, 6 queens 28) FOUND choice 6 excess (39, -31, 58, -66) min 0.27 R/k2 0.4 FOUND it=1877582 sec=8.37 low=14989 total 8.4s attempts 1 seed 5462 both checks True 8s
+481 choices 16 (no core 0, 4 queens 16, 6 queens 0) not found NONE best=4 it2 -6.8 low states 4360 NONE best=4 it0 -7.8 low states 7977 NONE best=6 it.4 -6.9 low states 477 NONE best=4 it6 -5.7 low states 3888 27s
+found 2 of 3

@@ -13,10 +13,23 @@ def starts(n,m,w,cap):
     if m==0: return [(f'symmetric {s[2]}',[],s[0],s[1],[]) for s in turnsets(n)]
     if m==2 and str(n) in CORES: return [(f'core 4 excess {q}',[tuple(x) for x in Q],U,V,A) for e,o,q,Q,U,V,A in CORES[str(n)]]
     return [(f'core {2*m} excess {q}',Q,U,V,A) for e,(o,q,Q,U,V,A) in candidates(n,(m,),w,cap)]
+LIVE=set(); STOP=set()
+def finish(n):
+    """a placement for board n is known: end its other searches"""
+    STOP.add(n)
+    for m,p in list(LIVE):
+        if m==n: p.terminate()
+def search(n,args,inp):
+    p=subprocess.Popen(args,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True); LIVE.add((n,p))
+    if n in STOP: p.terminate()
+    try: return p.communicate(inp)[0].split('\n')
+    except BrokenPipeError: return ['']
+    finally: LIVE.discard((n,p))
 def attempt(n,s,seed,sec,T,eta):
     k=(n-1)//4; _,Q,U,V,A=s; t=time.time(); j=0; last=None; inp=' '.join(map(str,[len(U)]+U+V+[len(A)]+A))
     while (left:=sec-(time.time()-t))>.05:
-        r=subprocess.run([B+'/skachki2',str(seed+j),str(left),T,eta],input=inp,capture_output=True,text=True).stdout.split('\n'); last=r[0]
+        r=search(n,[B+'/skachki2',str(seed+j),str(left),T,eta],inp); last=r[0]
+        if n in STOP: return None,'skip'
         if not last.startswith('FOUND'): return None,last
         q=place(k,Q,[tuple(map(int,l.split())) for l in r[1:] if l.strip()])
         if q: return q,f'{last} total {time.time()-t:.1f}s attempts {j//100000+1} seed {seed+j}'
@@ -39,7 +52,7 @@ if __name__=='__main__':
                     good=len(set(q))==(n+1)//2 and covers(n,q) and second(n,q)
                     if not ok: print(n,'FOUND',S[i%len(S)][0],r,'both checks',good,'starts',*log,'%.0fs'%(time.time()-t),flush=True)
                     if good:
-                        ok=True
+                        ok=True; finish(n)
                         if not os.path.exists(name(n)): json.dump({'n':n,'size':len(q),'seed':seed+1000*i+n,'method':'half turn, search without rejected moves','start':S[i%len(S)][0],'core':S[i%len(S)][1],'queens':sorted(q)},open(name(n),'w'))
             if ok: break
         done+=ok

@@ -5,6 +5,7 @@ Halved coordinates, centre queen, all rows and columns -k..k used once.
 2. The identity of the squares gives R=(-4k^3+24kpq+6k^2+2k+12q^2-4p-10q+3)/3; R = 2q+1 mod 4. The excess sums are P+t, P-t, -P+u, -P-u with 2P^2+t^2+u^2=R.
    P has the parity of q; P=0 is allowed and gives a half-turn symmetric set. An odd R always has such representations (x^2+y^2+2z^2 misses only the numbers 4^a(16b+14)).
 3. Core. P=0: none. P odd: four queens with differences t, u. P even: six queens with differences P/2, P/2+-(t-u); then the pair P+-t must be odd if 4 | P and even if not.
+   If none of these fits the board: eight queens, a family with one free parameter (core8).
    One step of p changes R/k^2 by about 8/sqrt 3 = 4.62, so every board has one or two suitable p.
    A second symmetric kind has p+q=k-1 on both sides, one excess pair +-t among the differences and +-u among the sums, t^2+u^2=R'.
 4. Preference: no short excess diagonal (large min |e|).
@@ -13,7 +14,7 @@ import json, os, sys, time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from math import isqrt
 H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H)
-WIN=(float(os.environ.get('RMIN','1.2')),float(os.environ.get('RMAX','7')))
+WIN=(float(os.environ.get('RMIN','0.3')),float(os.environ.get('RMAX','7')))
 def options(k):
     """-> [(p,q,R)] with R/k^2 in the window"""
     out=[]
@@ -21,18 +22,33 @@ def options(k):
         q=k-p; N=-4*k**3+24*k*p*q+6*k*k+2*k+12*q*q-4*p-10*q+3
         if WIN[0]*k*k*3<=N<=WIN[1]*k*k*3: assert N%3==0; out.append((p,q,N//3))
     return out
+def rated(n,C,w):
+    """choices with a fractional solution, the roomiest first (NOCHECK=1 keeps the order of the formula)"""
+    from povorot import estimate
+    if os.environ.get('NOCHECK') or not C: return C
+    k=(n-1)//4; part=lambda j:list(zip(C[j::w],estimate(k,[(c[4],c[5],c[6]) for c in C[j::w]]))) if C[j::w] else []
+    with ThreadPoolExecutor(w) as ex: E=[x for y in ex.map(part,range(w)) for x in y]
+    return [c for c,(e,r) in sorted(E,key=lambda z:-z[1][0]/len(z[0][4])) if r<.0005]
 def core(P,t,u):
     """queens (x,y) of the core for the excess sums P+t, P-t, -P+u, -P-u"""
     if P%2: D=[(P+t,u),(P-t,-u),(-P+u,t),(-P-u,-t)]                                                     # (sum, difference)
     else: h=P//2; w=t-u; D=[(P+t,h-w),(P-t,-h-w),(-P+u,h),(-P-u,-h),(-t,h+w),(t,-h+w)]
     return [((s-d)//2,(s+d)//2) for s,d in D] if all((s-d)%2==0 for s,d in D) else None
+def core8(P,t,u,al):
+    """eight queens for the same excess sums; al is a free parameter with the parity of P+t -> two cores"""
+    w=t-u; be=w-al; base=[(P+t,-al),(P-t,al),(-P+u,be),(-P-u,-be)]
+    if P%2:
+        if (u+al)%2: return []
+        c=(u+al)//2; E=[[(c-w,-P-c),(-c+w,-P+c),(c+w,P-c),(-c-w,P+c)],[(P-c,c-w),(-P+c,-c-w),(P+c,-c+w),(-P-c,c+w)]]
+    else: h=P//2; f=lambda v,w:[(h-w,-h-v),(-h+w,h-v),(h+w,-h+v),(-h-w,h+v)]; E=[f(u+al,w),f(w,u+al)]
+    return [[((s-d)//2,(s+d)//2) for s,d in base+x] for x in E if all((s-d)%2==0 for s,d in base+x)]
 def good(k,p,q,Q,e):
     """do rows, columns and differences of the core come in opposite pairs, and are all its lines available?"""
     X=[x for x,_ in Q]; Y=[y for _,y in Q]; D=[y-x for x,y in Q]; S=[x+y for x,y in Q if x+y not in e]
     pm=lambda L:len(set(L))==len(L) and 0 not in L and all(-z in L for z in L); inn=lambda z,a,b:abs(z)<=(2*b-1 if z%2 else 2*a)
     return pm(X) and pm(Y) and pm(D) and (not S or pm(S)) and max(map(abs,X+Y))<=k and all(inn(d,p,q) for d in D) and all(inn(s,p-1,q-1) for s in S)
-def choices(n):
-    """-> [(min|e|/k, R/k^2, excess, core, U, V, A)], best first"""
+def choices(n,big=False):
+    """big: also cores of 8 queens -> [(min|e|/k, R/k^2, excess, core, U, V, A)], best first"""
     k=(n-1)//4; out={}
     for p,q,R in options(k):
         U0=[2*i for i in range(1,p+1)]+[2*i-1 for i in range(1,q+1)]; V0=[2*i for i in range(1,p)]+[2*i-1 for i in range(1,q)]
@@ -45,12 +61,11 @@ def choices(n):
                 if u*u!=r or u==0: continue
                 e=(P+t,P-t,-P+u,-P-u)
                 if len({abs(z) for z in e})<4 or 0 in e or max(map(abs,e))>2*k: continue
-                for uu in (u,-u):
-                    Q=core(P,t,uu)
+                for Q in [core(P,t,x) for x in (u,-u)]+([Q for x in (u,-u) for al in range(-2*k,2*k+1) if (al-P-t)%2==0 and al for Q in core8(P,t,x,al)] if big else []):
                     if not Q or not good(k,p,q,Q,e): continue
                     d={abs(y-x) for x,y in Q}; s={abs(x+y) for x,y in Q if x+y not in e}; U=[z for z in U0 if z not in d]; V=[z for z in V0 if z not in s]
                     if len(U)!=len(V): continue
-                    out.setdefault(tuple(sorted(Q)),(min(map(abs,e))/k,R/k/k,e,Q,U,V,[abs(x) for x,_ in Q if x>0]+[abs(y) for _,y in Q if y>0]))
+                    out.setdefault(min(tuple(sorted(z)) for z in (Q,[(-x,-y) for x,y in Q],[(y,x) for x,y in Q],[(-y,-x) for x,y in Q])),(min(map(abs,e))/k,R/k/k,e,Q,U,V,[abs(x) for x,_ in Q if x>0]+[abs(y) for _,y in Q if y>0]))
     for p in range(1,k-1):                                                  # the other symmetric kind: one excess pair among the differences, one among the sums
         q=k-1-p; N=4*k**3+6*k*k+2*k-4*p*(p+1)*(2*p+1)-2*q*(4*q*q-1)
         if not 0<N<=3*8*k*k or N%3: continue
@@ -60,12 +75,14 @@ def choices(n):
             if u*u==R-t*t and t<u<=2*k and (t-u)%2==0: out[('b',t,u,p)]=(min(t,u)/k,R/k/k,(t,-t,u,-u),[],L+[t],L+[u],[])
     return sorted(out.values(),key=lambda z:-z[0])
 if __name__=='__main__':
-    from polovina import attempt
+    from polovina import attempt, finish
     from poisk import covers
     from obzor import second, name
     a=sys.argv; sec,w,seed=float(a[2]),int(a[3]),int(a[4]); per=int(a[5]) if len(a)>5 else w; T=a[6] if len(a)>6 else '0.6'; eta=a[7] if len(a)>7 else '0.05'; done=0; Ns=[n for n in map(int,a[1].split(',')) if os.environ.get('ALL') or not os.path.exists(name(n))]
     for n in Ns:
-        t=time.time(); C=choices(n); head=f'{n} choices {len(C)} (no core {sum(not c[3] for c in C)}, 4 queens {sum(len(c[3])==4 for c in C)}, 6 queens {sum(len(c[3])==6 for c in C)})'
+        t=time.time(); C0=choices(n); C=C0 if os.environ.get('LIST') else rated(n,C0,w)
+        if len(C)<3: C0=choices(n,True); C=C0 if os.environ.get('LIST') else rated(n,C0[:400],w)
+        head=f'{n} choices {len(C0)}, possible {len(C)} (no core {sum(not c[3] for c in C)}, 4 queens {sum(len(c[3])==4 for c in C)}, 6 queens {sum(len(c[3])==6 for c in C)}, 8 queens {sum(len(c[3])==8 for c in C)})'
         if os.environ.get('LIST') or not C: print(head,[(round(c[0],2),round(c[1],1),c[2]) for c in C[:3]],flush=True); continue
         ok=False; best=[]
         def one(i): c=C[i%len(C)]; return i,((None,'skip') if ok else attempt(n,('',c[3],c[4],c[5],c[6]),seed+1000*i+n,sec,T,eta))
@@ -78,7 +95,7 @@ if __name__=='__main__':
                 g=len(set(q))==(n+1)//2 and covers(n,q) and second(n,q)
                 if not ok: print(head,'FOUND choice',i%len(C)+1,'excess',c[2],'min %.2f R/k2 %.1f'%c[:2],r,'both checks',g,'%.0fs'%(time.time()-t),flush=True)
                 if g:
-                    ok=True
+                    ok=True; finish(n)
                     if not os.path.exists(name(n)): json.dump({'n':n,'size':len(q),'seed':seed+1000*i+n,'method':'pravilo: line set and core by formula','excess':c[2],'core':c[3],'queens':sorted(q)},open(name(n),'w'))
         done+=ok
         if not ok: print(head,'not found',*[b[:14]+b[-22:] for b in best[:4]],'%.0fs'%(time.time()-t),flush=True)
