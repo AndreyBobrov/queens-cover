@@ -25,8 +25,18 @@ def search(n,args,inp):
     try: return p.communicate(inp)[0].split('\n')
     except BrokenPipeError: return ['']
     finally: LIVE.discard((n,p))
+HINT={}; LOCK=__import__('threading').Lock()
+def hint(k,U,V,A):
+    """allowed pairs and starting multipliers for skachki2, from the fractional solution; kept for every start"""
+    key=(k,tuple(U),tuple(V),tuple(A))
+    with LOCK: lock=HINT.setdefault(key,[__import__('threading').Lock(),None])
+    with lock[0]:
+        if lock[1] is None:
+            al=subprocess.run([B+'/ocenka','1','0.001','m'],input=f"0 {k} {len(U)} {' '.join(map(str,U))} {len(V)} {' '.join(map(str,V))} {len(A)} {' '.join(map(str,A))}",capture_output=True,text=True).stdout.split()[3:]; i=al.index('-1')
+            lock[1]=f"{i//3} "+' '.join(f'{al[j]} {al[j+1]}' for j in range(0,i,3))+' '+' '.join(al[i+1:])
+    return lock[1]
 def attempt(n,s,seed,sec,T,eta):
-    k=(n-1)//4; _,Q,U,V,A=s; t=time.time(); j=0; last=None; inp=' '.join(map(str,[len(U)]+U+V+[len(A)]+A))
+    k=(n-1)//4; _,Q,U,V,A=s; t=time.time(); j=0; last=None; inp=' '.join(map(str,[len(U)]+U+V+[len(A)]+A))+' '+hint(k,U,V,A); T=str(round(min(.65,max(.42,.65-(n-400)*.0008)),3)) if T=='auto' else T
     while (left:=sec-(time.time()-t))>.05:
         r=search(n,[B+'/skachki2',str(seed+j),str(left),T,eta],inp); last=r[0]
         if n in STOP: return None,'skip'
@@ -36,7 +46,7 @@ def attempt(n,s,seed,sec,T,eta):
         j+=100000                                                       # rows and columns could not be told apart: another solution
     return None,'orientation: '+str(last)
 if __name__=='__main__':
-    a=sys.argv; Ns=[n for n in map(int,a[1].split(',')) if os.environ.get('ALL') or not os.path.exists(name(n))]; sec,w,seed=float(a[2]),int(a[3]),int(a[4]); T=a[5] if len(a)>5 else '0.6'; eta=a[6] if len(a)>6 else '0.05'; per=int(a[7]) if len(a)>7 else 12; ms=[int(x)//2 for x in (a[8] if len(a)>8 else '0,4,6,8').split(',')]; done=0
+    a=sys.argv; Ns=[n for n in map(int,a[1].split(',')) if os.environ.get('ALL') or not os.path.exists(name(n))]; sec,w,seed=float(a[2]),int(a[3]),int(a[4]); T=a[5] if len(a)>5 else 'auto'; eta=a[6] if len(a)>6 else '0.03'; per=int(a[7]) if len(a)>7 else 12; ms=[int(x)//2 for x in (a[8] if len(a)>8 else '0,4,6,8').split(',')]; done=0
     for n in Ns:
         t=time.time(); ok=False; best=[]; log=[]
         for m in ms:                                                        # simple starts first; the next kind only if they fail

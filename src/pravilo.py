@@ -78,7 +78,7 @@ if __name__=='__main__':
     from polovina import attempt, finish
     from poisk import covers
     from obzor import second, name
-    a=sys.argv; sec,w,seed=float(a[2]),int(a[3]),int(a[4]); per=int(a[5]) if len(a)>5 else w; T=a[6] if len(a)>6 else '0.6'; eta=a[7] if len(a)>7 else '0.05'; done=0; Ns=[n for n in map(int,a[1].split(',')) if os.environ.get('ALL') or not os.path.exists(name(n))]
+    a=sys.argv; sec,w,seed=float(a[2]),int(a[3]),int(a[4]); per=int(a[5]) if len(a)>5 else w; T=a[6] if len(a)>6 else 'auto'; eta=a[7] if len(a)>7 else '0.03'; done=0; Ns=[n for n in map(int,a[1].split(',')) if os.environ.get('ALL') or not os.path.exists(name(n))]
     for n in Ns:
         t=time.time(); C0=choices(n); C=C0 if os.environ.get('LIST') else rated(n,C0,w)
         if len(C)<3: C0=choices(n,True); C=C0 if os.environ.get('LIST') else rated(n,C0[:400],w)
