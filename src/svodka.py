@@ -20,7 +20,7 @@ s=s[:a]+f"""Placements of (n+1)/2 queens, which is optimal, for {N} boards. {len
 The other {len(C)} have n = 4k+3: {words(C,'and')}, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to {op-4} is now covered**; the first open one is {op}. The largest solved board is {max(A)}. See [BOARDS.md](BOARDS.md).
 
 """+s[b:]
-s=re.sub(r"We did not find these \d+ orders",f"We did not find these {N} orders",s); s=re.sub(r"python3 src/pravilo.py \d+ 60",f"python3 src/pravilo.py {op} 60",s); s=re.sub(r"check.py rezultaty/q\d+_\d+.json",f"check.py rezultaty/q{op}_{(op+1)//2}.json",s); s=re.sub(r"- Board \d+ and beyond:",f"- Board {op} and beyond:",s); s=re.sub(r"from 301 to \d+ was solved",f"from 301 to {op-4} was solved",s); open('README.md','w').write(s)
+s=re.sub(r"We did not find these \d+ orders",f"We did not find these {N} orders",s); s=re.sub(r"python3 src/pravilo.py \d+ 60",f"python3 src/pravilo.py {op} 60",s); s=re.sub(r"check.py rezultaty/q\d+_\d+.json",f"check.py rezultaty/q{op}_{(op+1)//2}.json",s); s=re.sub(r"- Board \d+ and beyond:",f"- Board {op} and beyond:",s); open('README.md','w').write(s)
 s=open('README.ru.md').read(); a=s.index("Расстановки из (n+1)/2 ферзей, лучше которых не бывает, для"); b=s.index("В источниках из списка")
 s=s[:a]+f"""Расстановки из (n+1)/2 ферзей, лучше которых не бывает, для {N} досок. Из них {len(A)} вида n = 4k+1:
 
@@ -29,7 +29,7 @@ s=s[:a]+f"""Расстановки из (n+1)/2 ферзей, лучше кот�
 Ещё {len(C)} вида n = 4k+3: {words(C,'и')}, о них отдельный раздел. Вместе с работами других авторов **закрыты все доски n = 4k+1 до {op-4}**, первая открытая {op}. Самая большая решённая доска {max(A)}. Состояние смотрите в [BOARDS.md](BOARDS.md).
 
 """+s[b:]
-s=re.sub(r"python3 src/pravilo.py \d+ 60",f"python3 src/pravilo.py {op} 60",s); s=re.sub(r"check.py rezultaty/q\d+_\d+.json",f"check.py rezultaty/q{op}_{(op+1)//2}.json",s); s=re.sub(r"от 301 до \d+, которые",f"от 301 до {op-4}, которые",s); open('README.ru.md','w').write(s)
+s=re.sub(r"python3 src/pravilo.py \d+ 60",f"python3 src/pravilo.py {op} 60",s); s=re.sub(r"check.py rezultaty/q\d+_\d+.json",f"check.py rezultaty/q{op}_{(op+1)//2}.json",s); open('README.ru.md','w').write(s)
 t=open('BOARDS.md').read().split('\n## Beyond 500')[0].split('\n## Boards n = 4k+3')[0]
 for n in A:
     if 300<n<=500: q=(n+1)//2; t=re.sub(rf'(\| {n} \| {q} \| \d+ \| )open[^|]*\|',rf'\1**found here**: [placement](rezultaty/q{n}_{q}.json) |',t)

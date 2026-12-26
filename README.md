@@ -23,7 +23,7 @@ Use coordinates centred on the board and halved, so rows and columns run from -k
 3. **Ranking.** `ocenka.cpp` estimates how many completions a knot has, using maximum entropy. All the symmetric placements found before the estimate existed (16 boards from 153 to 305) lie in cases it rates as possible.
 4. **Search without rejected moves** (`skachki2.cpp`). The remaining task is a bijection between difference diagonals and sum diagonals. Near the end of a search 99.9% of random exchanges are rejected, and this was the real obstacle. The program keeps the price of every exchange in a table, updates it after each move and always moves, choosing cheap exchanges more often. It also learns a correction for each row that is hard to fill. On board 305 a success took 0.07 to 0.7 s in all 12 runs; the previous search (`otzhig2.cpp`) needed about 140 s on average (small samples).
 
-`polovina.py` does all of this: symmetric line sets first, then cores of 4, 6 and 8 queens. **Every board it was given from 301 to 729 was solved, most in under two seconds of search on one core.** Finding the cores now takes longer than the search.
+`polovina.py` does all of this: symmetric line sets first, then cores of 4, 6 and 8 queens. **All boards from 301 to 449 that were still open were solved this way, most in under two seconds of search on one core.** The rule below replaces the search for cores, and the two-part search further down replaces step 4 from n = 450 on.
 
 ### A rule instead of a search for cores
 For n = 4k+1 with a centre queen the line set and the core can be written down from n (`src/pravilo.py`):
@@ -41,7 +41,7 @@ If none of these cores fits the board, there is a family of **eight-queen cores 
 
 *What is not proved.* The solutions of the equation may use diagonals or rows that the board does not have, the filter is numerical, and the last step is still a search. So this is a recipe that works on almost every board tried, not a theorem that placements exist.
 
-**An extra symmetry** (`povorot.py`, `sborka.cpp`, `skachki90.cpp`). Outside a knot the placement can also be symmetric under a turn by 90°, which halves the number of objects. This gave 17 of the boards, up to 721, before the search in step 4 existed. It may still help on large boards. It needs a special knot; a chain of odd diagonal numbers from A to B can close on its own only if A² + B² = 2 mod 16.
+**An extra symmetry** (`povorot.py`, `sborka.cpp`, `skachki90.cpp`). Outside a knot the placement can also be symmetric under a turn by 90°, which halves the number of objects. This gave 17 of the boards, up to 721, before the search in step 4 existed. On the graphics card (`karta90.cpp`) it was slower than the ordinary search in our tests up to 833, so it is not used at present. It needs a special knot; a chain of odd diagonal numbers from A to B can close on its own only if A² + B² = 2 mod 16.
 
 **Is there a pattern in the pairs?** Apparently not. We compared 60 placements that share one line set and one core (n = 241). Two of them have 3.7 of 57 pairs in common on average; independent random choices with the weights of the fractional solution would give 3.6. The mean log weight of the pairs is the expected one as well (-2.91). So the placements look like random samples, and there are very many of them. The weights are still useful: about half of all label pairs carry almost no weight, and the search now avoids them.
 
@@ -73,9 +73,21 @@ What is a proof and what is not: the placements are fully checked. The estimate 
 | sets | 77 | 116 | 93 | 137 | 124 | 361 | 133 | 197 | 326 | 221 | 161 | 254 | 179 | 445 |
 | possible | 51 | 48 | 28 | 23 | 14 | 30 | 5 | 3 | 12 | **0** | 1 | **0** | **0** | **0** |
 
-On 2053, 2101, 2201, 2301 and 2401 every set is ruled out as well. So for this kind of placement (n+1)/2 queens seem to stop being enough between about 1700 and 1900. This agrees with the asymptotic value 0.500458·n of [Babichev and Babicheva](https://arxiv.org/abs/2612.30243), which gives no explicit threshold.
+On 2053, 2101, 2201, 2301 and 2401 every set is ruled out as well.
 
-This is numerical evidence, not a proof: the computations are in floating point, the boards were sampled, one set each on 1101 and 1601 is undecided, and other kinds of placements were not checked at this size.
+**A quick look at every board** (`SHAPE=10 python3 src/sverhu.py 1501 2201 4 9`). The sets that survive longest look alike: two excess diagonals almost through the centre and two at a distance of about 1.0k to 1.6k from it. So for every board from 1501 to 2201 we tested only the ten sets per value of p that are closest to this shape. On the six boards where the full list was known (1201, 1301, 1401, 1501, 1601, 1801) the quick look found a survivor, as the full list does.
+
+| boards | tested | with a possible set |
+|---|---:|---:|
+| 1501-1597 | 25 | 20 |
+| 1601-1697 | 25 | 14 |
+| 1701-1797 | 25 | 6 (1717, 1725, 1733, 1745, 1753, 1761) |
+| 1801-1897 | 25 | 1 (**1801**) |
+| 1901-2201 | 76 | 0 |
+
+Boards 1773 and 1829 are undecided: one and two sets there are neither confirmed nor refuted. So for this kind of placement 1801, or possibly 1829, looks like the last board where (n+1)/2 queens could be enough. A possible set does not mean that a placement exists; the largest board actually solved is given at the top. The result agrees with the asymptotic value 0.500458·n of [Babichev and Babicheva](https://arxiv.org/abs/2612.30243), which gives no explicit threshold.
+
+This is numerical evidence, not a proof: the computations are in floating point, the full list was used on sampled boards only and the quick look tests part of the list, one set each on 1101 and 1601 is undecided, and other kinds of placements were not checked at this size.
 
 *Correction, 26 December 2026.* An earlier version gave larger counts (35% at 1101, 6% at 1501, 3% at 1901) and put the end near 2000. Its tolerance was too loose.
 
@@ -95,7 +107,7 @@ Call a placement *orthodox* if it occupies all rows of one parity and all column
 
 **Beyond 303** the search with the new program found placements for **315, 323, 327, 331, 347, 363, 367 and 443**. Other boards n = 4k+3 up to 503 were tried once, briefly; most of them have no line set of the kind this program uses. Other kinds were not tried there, so nothing is claimed about those boards.
 
-**Boards 211, 223, 271 and 295 were predicted first and found afterwards.** The list left line sets for them, and the search (`reshatel3.py`) then produced [106 queens](rezultaty/q211_106.json), [112 queens](rezultaty/q223_112.json) [148 queens](rezultaty/q295_148.json) and [136 queens](rezultaty/q271_136.json).
+**Boards 211, 223, 271 and 295 were predicted first and found afterwards.** The list left line sets for them, and the search (`reshatel3.py`) then produced [106 queens](rezultaty/q211_106.json), [112 queens](rezultaty/q223_112.json), [148 queens](rezultaty/q295_148.json) and [136 queens](rezultaty/q271_136.json).
 
 Tests of the list: on all boards up to 17 it contains the lines of every orthodox placement found by brute force (`v_lob.cpp`), and it contains 14 large known placements by several authors.
 
@@ -115,8 +127,8 @@ Tests of the list: on all boards up to 17 it contains the lines of every orthodo
 5. No luck? The settings you tried are useful too. A failed search does not prove that no placement exists.
 
 **Open questions we would like help with**
-- Board 733 and beyond: the search is fast now. How far can it go, and how can cores be listed faster?
-- Where exactly does the method stop? See the next section.
+- Board 733 and beyond: the search time still grows quickly with n. What would make it grow more slowly?
+- Boards 1773 and 1829: is there a possible line set? And can the refutations for the boards above 1829 be turned into exact certificates?
 - Boards 79, 87, 95, 103, 111 and 119: can non-orthodox placements of (n+1)/2 queens be excluded without months of SAT solving?
 - Is there an independent proof of the lemma, or a formal one in Lean?
 - For large n about 0.500458·n queens are needed ([Babichev and Babicheva](https://arxiv.org/abs/2612.30243)), so (n+1)/2 suffices on finitely many boards. Which is the last one?
