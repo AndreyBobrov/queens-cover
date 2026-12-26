@@ -91,7 +91,7 @@ def cached(n,s,sec,seed,w):
         m,K=partknots(n,s,sec,seed,w); D[key]=[m,len(K),[[e,P,L,M] for e,_,P,L,M in sorted(K,key=lambda x:-x[0]/len(x[3]))[:12]]]; json.dump(D,open(KN+'.tmp','w')); os.replace(KN+'.tmp',KN)
     m,u,K=D[key]; return m,[(e,s,[tuple(p) for p in P],L,M) for e,P,L,M in K]
 def attempt(n,c,seed,sec,T):
-    k=(n-1)//4; _,s,P,L,M=c; r=run([B+'/skachki90',str(seed),str(sec),T,'0.05','0'],' '.join(map(str,[len(L),*L,*(m for m in range(1,k+1) if m not in M)]))).split('\n')
+    k=(n-1)//4; _,s,P,L,M=c; r=run([B+'/skachki90',str(seed),str(sec),T,os.environ.get('ETA','0.02')],' '.join(map(str,[len(L),*L,*(m for m in range(1,k+1) if m not in M)]))).split('\n')
     if not r[0].startswith('FOUND'): return None,r[0]
     O=[tuple(map(int,l.split())) for l in r[1:] if l.strip()]; return place(k,s[3],P+O+[(v,u) for u,v in O]),r[0]
 if __name__=='__main__':

@@ -30,6 +30,8 @@ Use coordinates centred on the board and halved, so rows and columns run from -k
 
 Steps 5 to 7 gave boards **317, 337, 349, 365, 369, 377, 389, 401, 417, 421, 429, 509, 521, 561, 569, 593 and 721**. Once a good knot was known, each took under a minute on one core, some under two seconds. Size matters less than room: the estimated entropy per remaining object. In our runs boards with at least about 0.6 were usually solved quickly, while 309, smaller but tighter, is still open.
 
+**How far does this reach?** The largest board solved so far is 721. Symmetric line sets with room to spare exist well beyond it (965, 1029, 1129, 1229 and others), and usable knots were found for 773, 813 and 833. There the search is the limit: 12 cores for five to seven minutes per board brought no placement. The number of near-solutions that must be visited seems to grow quickly with the size. This is a limit of our search, not evidence that placements do not exist.
+
 What is a proof and what is not: the placements are fully checked. The estimate in step 3 is a heuristic and does not prove that a placement is impossible.
 
 **Correction, 26 December 2026.** An earlier version said that our tests rejected every set of diagonals on boards 245 and 265. That was wrong: the arithmetic filter looked at only part of the board. With the filter repaired neither board is excluded, and a placement for 245 was found with the method above.
