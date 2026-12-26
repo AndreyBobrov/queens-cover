@@ -1,0 +1,14 @@
+385 ([77, 152], []) knots 0 usable 0 lnN [] 6s
+393 ([25, 104], []) knots 0 usable 0 lnN [] 7s
+393 ([71, 80], []) knots 0 usable 0 lnN [] 7s
+413 ([25, 96], []) knots 0 usable 0 lnN [] 7s
+417 ([101, 198], []) knots 0 usable 0 lnN [] 7s
+417 ([142, 171], []) knots 4 usable 1 lnN [62.0] 7s
+417 ([34, 153], []) knots 2 usable 0 lnN [] 12s
+no symmetric line set: []
+417
+   not found:
+   NONE best=6 it=1611661312 T=0.50 ln p(cost 4,6,..): -99.0 -5.4 -3.7 -2.5 -1.8 -1.5 -1.6 -1.9 -2.5 -3.3 low states 1.4e+04
+   NONE best=4 it=1606418432 T=0.50 ln p(cost 4,6,..): -7.9 -5.5 -3.7 -2.5 -1.8 -1.5 -1.6 -1.9 -2.5 -3.3 low states 1.5e+04
+   NONE best=4 it=1630535680 T=0.50 ln p(cost 4,6,..): -9.5 -5.7 -3.7 -2.5 -1.8 -1.5 -1.6 -1.9 -2.5 -3.3 low states 1.3e+04
+found 0 wall 52s

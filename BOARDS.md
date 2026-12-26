@@ -46,21 +46,21 @@ Do (n+1)/2 queens suffice?
 | 353 | 177 | 12 | open, free to take |
 | 357 | 179 | 8 | open, free to take |
 | 361 | 181 | 13 | open, free to take |
-| 365 | 183 | 32 | open, free to take |
+| 365 | 183 | 32 | **found here**: [placement](rezultaty/q365_183.json) |
 | 369 | 185 | 27 | open, free to take |
 | 373 | 187 | 9 | open, free to take |
-| 377 | 189 | 19 | open, free to take |
+| 377 | 189 | 19 | **found here**: [placement](rezultaty/q377_189.json) |
 | 381 | 191 | 11 | open, free to take |
 | 385 | 193 | 18 | open, free to take |
 | 389 | 195 | 20 | open, free to take |
 | 393 | 197 | 14 | open, free to take |
 | 397 | 199 | 18 | open, free to take |
-| 401 | 201 | 16 | open, free to take |
+| 401 | 201 | 16 | **found here**: [placement](rezultaty/q401_201.json) |
 | 405 | 203 | 19 | open, free to take |
 | 409 | 205 | 21 | open, free to take |
 | 413 | 207 | 19 | open, free to take |
 | 417 | 209 | 20 | open, free to take |
-| 421 | 211 | 24 | open, free to take |
+| 421 | 211 | 24 | **found here**: [placement](rezultaty/q421_211.json) |
 | 425 | 213 | 20 | open, free to take |
 | 429 | 215 | 28 | open, free to take |
 | 433 | 217 | 21 | open, free to take |

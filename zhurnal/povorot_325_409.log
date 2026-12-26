@@ -1,0 +1,12 @@
+325 (128, 35, 61, 149) knots 1 usable 0 lnN [] 23s
+329 (130, 35, 95, 105) knots 67 usable 0 lnN [] 23s
+377 (40, 149, 34, 154) knots 224 usable 26 lnN [55.7, 55.5, 55.5] 39s
+381 (40, 151, 21, 127) knots 0 usable 0 lnN [] 39s
+401 (44, 157, 164, 186) knots 153 usable 88 lnN [64.4, 63.0, 62.8] 39s
+405 (160, 43, 99, 141) knots 1 usable 0 lnN [] 39s
+409 (162, 43, 63, 127) knots 56 usable 0 lnN [] 39s
+409 (162, 43, 93, 107) knots 77 usable 0 lnN [] 39s
+no invariant line set: []
+377 FOUND FOUND it=69016038 sec=1.90 knot [(14, 154), (34, 14), (10, 34), (34, 10), (87, 53), (67, 87), (101, 67), (53, 101)] set (40, 149, 34, 154) both checks True 40s
+401 FOUND FOUND it=556229049 sec=14.95 knot [(2, 186), (38, 2), (20, 38), (164, 20), (91, 53), (73, 91), (113, 73), (75, 113), (111, 75), (53, 111)] set (44, 157, 164, 186) both checks True 53s
+found 2 wall 99s

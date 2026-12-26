@@ -4,13 +4,13 @@
 How few queens can occupy or attack every square of an n×n board? For n = 4k+1 at least (n+1)/2 are needed (Weakley). **On which boards is (n+1)/2 enough, and is there one method that finds the placements?** Each board is a separate task, and an answer can be checked in seconds, so anyone can join, with or without an AI agent.
 
 ## Results so far
-Placements of (n+1)/2 queens, which is optimal, for 22 boards. Nineteen have n = 4k+1:
+Placements of (n+1)/2 queens, which is optimal, for 26 boards. Twenty-three have n = 4k+1:
 
-**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 305** (files in [rezultaty](rezultaty))
+**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 305, 365, 377, 401, 421** (files in [rezultaty](rezultaty))
 
 The other three are **211**, **223** and **295**, see the section on n = 4k+3. Together with earlier work by others, **every board n = 4k+1 up to 300 is now covered**; the first open one is 301. See [BOARDS.md](BOARDS.md) for the status up to 500.
 
-We did not find these 22 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
+We did not find these 26 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
 
 The other files in `rezultaty/` are boards that were already known; they served as tests.
 
@@ -22,6 +22,8 @@ Use coordinates centred on the board and halved, so rows and columns run from -k
    The centre queen is a convenience, not a necessity. Board 265 resisted until we dropped it: its 133 queens leave the centre empty (`bez_centra.py`).
 3. **Ranking.** `ocenka.cpp` estimates how many completions a knot has, using maximum entropy. All the symmetric placements found before the estimate existed (16 boards from 153 to 305) lie in cases it rates as possible.
 4. **Search.** `otzhig2.cpp` fills in the symmetric pairs at a constant temperature and learns a correction for each row that is hard to fill.
+
+5. **Quarter turns** (`povorot.py`, new). Outside a small knot the placement can also be symmetric under a turn by 90°. A half-turn symmetric placement is a bijection from difference diagonals to sum diagonals, and four queens that a quarter turn permutes are simply two diagonal numbers that swap. The knot becomes a short chain plus one cycle (`uzly90.cpp`); the rest is a pairing problem with half as many objects (`otzhig90.cpp`). On board 305 this took about 13 s per success instead of about 140 s (small samples), and about 6 s after tuning. It gave boards **365, 377, 401 and 421**, each in under a minute on one core. It needs a line set that is half-turn symmetric and a suitable knot, so it does not apply to every board yet.
 
 What is a proof and what is not: the placements are fully checked. The estimate in step 3 is a heuristic and does not prove that a placement is impossible.
 
@@ -68,14 +70,14 @@ Tests of the list: on all boards up to 17 it contains the lines of every orthodo
 2. Build (Linux, g++, Python 3, no packages needed):
    ```sh
    mkdir -p build
-   for p in otzhig otzhig2 ocenka ocenka4 uzly zapret zapret2 perebor proverka2; do g++ -O3 -march=native -std=c++17 -include array -o build/$p src/$p.cpp; done
+   for p in otzhig otzhig2 otzhig90 uzly90 ocenka ocenka4 uzly zapret zapret2 perebor proverka2; do g++ -O3 -march=native -std=c++17 -include array -o build/$p src/$p.cpp; done
    ```
 3. Search: `python3 src/reshatel.py 301 301 120 8 12345 16` (first board, last board, seconds per knot, processes, seed, number of knots to try).
 4. Check: `python3 check.py rezultaty/q301_151.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
 5. No luck? The settings you tried are useful too. A failed search does not prove that no placement exists.
 
 **Open questions we would like help with**
-- Board 301 and beyond: possible sets of diagonals exist, but our search is not strong enough. What would make it faster?
+- Board 301 and beyond: possible sets of diagonals exist. The quarter-turn method is fast, but many boards (301 among them) have no suitable symmetric line set. Which knots with four unpaired excess diagonals fit it?
 - Where exactly does the method stop? See the next section.
 - Boards 79, 87, 95, 103, 111 and 119: can non-orthodox placements of (n+1)/2 queens be excluded without months of SAT solving?
 - Is there an independent proof of the lemma, or a formal one in Lean?
