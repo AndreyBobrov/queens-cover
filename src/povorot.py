@@ -1,11 +1,13 @@
 """Boards n=4k+1, quarter-turn symmetry outside a small knot. Start: a half-turn symmetric line set, or a knot of 4 or 6 queens that carries
-four unpaired excess sums (CORE=4 or CORE=4,6). Then chains and a cycle (uzly90) or long chains (vstrecha, LONG=1 or CORE set), estimate, search (otzhig90).
+four unpaired excess sums (CORE=4 or CORE=4,6). Then chains and a cycle (uzly90) or long chains (vstrecha, LONG=1) or knots assembled from parts (sborka, default for CORE), estimate, search (otzhig90).
 usage: povorot.py n,n,... knot_seconds search_seconds workers seed [T] [knots per set]        ALL=1 repeats boards already solved"""
 import json, os, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); B=H+'/../build'
 from nabory import sets, req
 from reshatel import place, candidates
+from yadra90 import load
+CORES=load()
 from poisk import covers
 from obzor import second, name
 run=lambda a,i:subprocess.run(a,input=i,capture_output=True,text=True).stdout
@@ -20,6 +22,7 @@ def turnsets(n):
     F=[s+([],[]) for s,(e,r) in zip(S,estimate(k,[(U,V,[]) for U,V,_ in S])) if r<.0005]; o=os.environ.get("ONLY"); return [F[int(o)]] if o else F
 def coresets(n,ms,most=int(os.environ.get("MOST","12"))):
     """the same for a first knot of 4 or 6 queens: (U,V,excess,queens,magnitudes it uses)"""
+    if ms==(2,) and str(n) in CORES: return [(U,V,q4,[tuple(x) for x in Q],A) for e,o,q4,Q,U,V,A in CORES[str(n)]][:most]
     return [(U,V,q4,Q,A) for e,(o,q4,Q,U,V,A) in candidates(n,ms)[:most]]
 def fits(Q,P):
     """can the knot pairs be oriented so that no magnitude is a column twice or a row twice?"""
@@ -68,6 +71,16 @@ def longknots(n,s,sec,seed,w,combos=((3,8),(2,8),(1,10),(2,10),(3,10),(4,8),(4,1
         if T: good+=[(e/2,s)+x for (e,r),x in zip(estimate(k,[(list(L),list(L),[m for m in M for _ in (0,1)]) for _,L,M in T]),T) if r<.0005]
         if len(good)>=want: break
     return tried,sorted(good,key=lambda z:-z[0])
+def partknots(n,s,sec,seed,most=int(os.environ.get('PARTS','240')),thr='0.0003'):
+    """knots assembled from a core, short paths and closing cycles (sborka.cpp)"""
+    k=(n-1)//4; U,V,_,Q,A=s; J=' '.join(map(str,[k,len(U)]+U+[len(V)]+V+[len(A)]+A)); al=run([B+'/ocenka','1',thr,'w'],'0 '+J).split()[3:]; K={}
+    for l in run([B+'/sborka',str(most),str(sec),str(seed),os.environ.get('PAIRS','7')],J+' '+' '.join(al)).split('\n'):
+        if l.strip():
+            P,L,M=parse(k,s,list(map(int,l.split())))
+            if fits(Q,P): K.setdefault((tuple(L),tuple(M)),P)
+    T=[(P,L,M) for (L,M),P in list(K.items())[:most]]
+    if not T: return 0,[]
+    return len(K),sorted(((e/2,s)+x for (e,r),x in zip(estimate(k,[(list(L),list(L),[m for m in M for _ in (0,1)]) for _,L,M in T]),T) if r<.0005),key=lambda z:-z[0])
 def attempt(n,c,seed,sec,T):
     k=(n-1)//4; _,s,P,L,M=c; r=run([B+'/otzhig90',str(seed),str(sec),T,'0.3'],' '.join(map(str,[len(L),*L,*(m for m in range(1,k+1) if m not in M)]))).split('\n')
     if not r[0].startswith('FOUND'): return None,r[0]
@@ -75,9 +88,10 @@ def attempt(n,c,seed,sec,T):
 if __name__=='__main__':
     Ns=[n for n in map(int,sys.argv[1].split(',')) if os.environ.get('ALL') or not os.path.exists(name(n))]; ks,sec,w,seed=float(sys.argv[2]),float(sys.argv[3]),int(sys.argv[4]),int(sys.argv[5]); T=sys.argv[6] if len(sys.argv)>6 else '0.5'; per=int(sys.argv[7]) if len(sys.argv)>7 else 4; t=time.time()
     with ThreadPoolExecutor(w) as ex:
-        core=tuple(int(x)//2 for x in os.environ.get('CORE','').split(',') if x); S={n:s for n,s in zip(Ns,ex.map((lambda n:coresets(n,core)) if core else turnsets,Ns))}; J=[(n,s) for n in Ns for s in S[n]]; tasks=[]
-        for (n,s),(m,K) in zip(J,(longknots(*a,ks,seed,w) for a in J) if core or os.environ.get('LONG') else ex.map(lambda a:knots(*a,ks,seed),J)):
-            print(n,s[2],s[3],'knots',m,'usable',len(K),'lnN',[round(x[0],1) for x in K[:3]],'%.0fs'%(time.time()-t),flush=True); tasks+=[(i,n,c) for i,c in enumerate((K*per)[:per])]
+        core=tuple(int(x)//2 for x in os.environ.get('CORE','').split(',') if x); S={n:s for n,s in zip(Ns,ex.map((lambda n:coresets(n,core)) if core else turnsets,Ns))}; J=[(n,s) for n in Ns for s in S[n]]; tasks=[]; pool={}; dens=lambda x:-x[0]/len(x[3])
+        for (n,s),(m,K) in zip(J,(longknots(*a,ks,seed,w) for a in J) if os.environ.get('LONG') else ex.map(lambda a:partknots(*a,ks,seed),J) if core or os.environ.get('PARTS') else ex.map(lambda a:knots(*a,ks,seed),J)):
+            print(n,s[2],s[3],'knots',m,'usable',len(K),'lnN/size',[(round(x[0]/len(x[3]),2),len(x[3])) for x in sorted(K,key=dens)[:3]],'%.0fs'%(time.time()-t),flush=True); pool.setdefault(n,[]).extend(K)
+        for n,K in pool.items(): tasks+=[(i,n,c) for i,c in enumerate((sorted(K,key=dens)*per)[:per])]        # the roomiest knots of the board, over all cores
         print('no line set:',[n for n in Ns if not S[n]]); done=set(); best={}
         def one(z): i,n,c=z; return z,((None,'skip') if n in done else attempt(n,c,seed+1000*i+n,sec,T))
         for f in as_completed([ex.submit(one,z) for z in sorted(tasks,key=lambda z:z[:2])]):

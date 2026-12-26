@@ -1,0 +1,35 @@
+325 ([61], [149]) [] knots 0 usable 0 lnN/size [] 6s
+329 ([95], [105]) [] knots 8 usable 0 lnN/size [] 7s
+381 ([21], [127]) [] knots 0 usable 0 lnN/size [] 7s
+385 ([77, 152], []) [] knots 0 usable 0 lnN/size [] 8s
+393 ([25, 104], []) [] knots 0 usable 0 lnN/size [] 8s
+393 ([71, 80], []) [] knots 0 usable 0 lnN/size [] 8s
+405 ([99], [141]) [] knots 0 usable 0 lnN/size [] 9s
+409 ([63], [127]) [] knots 0 usable 0 lnN/size [] 9s
+409 ([93], [107]) [] knots 25 usable 6 lnN/size [(0.61, 88), (0.61, 88), (0.6, 88)] 12s
+413 ([25, 96], []) [] knots 0 usable 0 lnN/size [] 12s
+429 ([178, 199], []) [] knots 0 usable 0 lnN/size [] 12s
+429 ([134], [166]) [] knots 24 usable 16 lnN/size [(0.74, 96), (0.73, 96), (0.73, 96)] 14s
+445 ([102, 137], []) [] knots 0 usable 0 lnN/size [] 14s
+453 ([24, 185], []) [] knots 0 usable 0 lnN/size [] 14s
+457 ([32], [148]) [] knots 0 usable 0 lnN/size [] 14s
+485 ([103, 128], []) [] knots 0 usable 0 lnN/size [] 15s
+485 ([75], [147]) [] knots 0 usable 0 lnN/size [] 15s
+489 ([163, 234], []) [] knots 0 usable 0 lnN/size [] 15s
+489 ([179, 222], []) [] knots 0 usable 0 lnN/size [] 15s
+497 ([154, 175], []) [] knots 0 usable 0 lnN/size [] 16s
+497 ([2, 137], []) [] knots 0 usable 0 lnN/size [] 17s
+no line set: []
+409
+   not found:
+   NONE best=6 it=678428672 T=0.50 ln p(cost 4,6,..): -99.0 -6.9 -5.0 -3.1 -2.0 -1.5 -1.4 -1.7 -2.3 -3.1 low states 1.5e+03
+   NONE best=6 it=679477248 T=0.50 ln p(cost 4,6,..): -99.0 -7.3 -4.4 -2.9 -1.9 -1.5 -1.5 -1.8 -2.3 -3.2 low states 2.2e+03
+   NONE best=4 it=675282944 T=0.50 ln p(cost 4,6,..): -7.6 -5.2 -3.5 -2.4 -1.8 -1.5 -1.6 -1.9 -2.5 -3.3 low states 6.3e+03
+   NONE best=4 it=808452096 T=0.50 ln p(cost 4,6,..): -10.1 -6.0 -3.6 -2.3 -1.6 -1.4 -1.6 -2.0 -2.7 -3.6 low states 7.7e+03
+429
+   not found:
+   NONE best=6 it=675282944 T=0.50 ln p(cost 4,6,..): -99.0 -6.6 -3.9 -2.6 -1.8 -1.5 -1.5 -1.8 -2.4 -3.2 low states 4.0e+03
+   NONE best=4 it=670040064 T=0.50 ln p(cost 4,6,..): -8.1 -6.6 -4.4 -3.0 -2.0 -1.6 -1.5 -1.7 -2.2 -2.9 low states 2.5e+03
+   NONE best=4 it=673185792 T=0.50 ln p(cost 4,6,..): -8.9 -5.1 -3.6 -2.4 -1.7 -1.5 -1.6 -2.0 -2.6 -3.4 low states 5.8e+03
+   NONE best=4 it=802160640 T=0.50 ln p(cost 4,6,..): -8.1 -5.8 -3.9 -2.4 -1.7 -1.4 -1.6 -2.0 -2.6 -3.5 low states 6.1e+03
+found 0 wall 57s
