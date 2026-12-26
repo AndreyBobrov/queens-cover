@@ -59,7 +59,7 @@ Do (n+1)/2 queens suffice?
 | 405 | 203 | 19 | open, free to take |
 | 409 | 205 | 21 | open, free to take |
 | 413 | 207 | 19 | open, free to take |
-| 417 | 209 | 20 | open, free to take |
+| 417 | 209 | 20 | **found here**: [placement](rezultaty/q417_209.json) |
 | 421 | 211 | 24 | **found here**: [placement](rezultaty/q421_211.json) |
 | 425 | 213 | 20 | open, free to take |
 | 429 | 215 | 28 | open, free to take |
