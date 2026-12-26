@@ -22,6 +22,12 @@ def options(k):
         q=k-p; N=-4*k**3+24*k*p*q+6*k*k+2*k+12*q*q-4*p-10*q+3
         if WIN[0]*k*k*3<=N<=WIN[1]*k*k*3: assert N%3==0; out.append((p,q,N//3))
     return out
+def spread(C,most):
+    """at most that many choices, taken in turn from every line set, so that long families of similar cores do not crowd out the rest"""
+    if len(C)<=most: return C
+    D={}
+    for c in C: D.setdefault(tuple(sorted(map(abs,c[2]))),[]).append(c)
+    L=[v[::max(1,len(v)*len(D)//most)] for v in D.values()]; return [v[i] for i in range(max(map(len,L))) for v in L if i<len(v)][:most]
 def rated(n,C,w):
     """choices with a fractional solution, the roomiest first (NOCHECK=1 keeps the order of the formula)"""
     from povorot import estimate
@@ -82,7 +88,7 @@ if __name__=='__main__':
     a=sys.argv; sec,w,seed=float(a[2]),int(a[3]),int(a[4]); per=int(a[5]) if len(a)>5 else w; T=a[6] if len(a)>6 else 'auto'; eta=a[7] if len(a)>7 else '0.03'; done=0; Ns=[n for n in map(int,a[1].split(',')) if os.environ.get('ALL') or not os.path.exists(name(n))]
     for n in Ns:
         t=time.time(); C0=choices(n); C=C0 if os.environ.get('LIST') else rated(n,C0,w)
-        if len(C)<3: C0=choices(n,True); C=C0 if os.environ.get('LIST') else rated(n,C0[:400],w)
+        if len(C)<3: C0=choices(n,True); C=C0 if os.environ.get('LIST') else rated(n,spread(C0,400),w)
         head=f'{n} choices {len(C0)}, possible {len(C)} (no core {sum(not c[3] for c in C)}, 4 queens {sum(len(c[3])==4 for c in C)}, 6 queens {sum(len(c[3])==6 for c in C)}, 8 queens {sum(len(c[3])==8 for c in C)})'
         if os.environ.get('LIST') or not C: print(head,[(round(c[0],2),round(c[1],1),c[2]) for c in C[:3]],flush=True); continue
         ok=False; best=[]
