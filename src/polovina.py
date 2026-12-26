@@ -35,6 +35,19 @@ def hint(k,U,V,A):
             al=subprocess.run([B+'/ocenka','1','0.001','m'],input=f"0 {k} {len(U)} {' '.join(map(str,U))} {len(V)} {' '.join(map(str,V))} {len(A)} {' '.join(map(str,A))}",capture_output=True,text=True).stdout.split()[3:]; i=al.index('-1')
             lock[1]=f"{i//3} "+' '.join(f'{al[j]} {al[j+1]}' for j in range(0,i,3))+' '+' '.join(al[i+1:])
     return lock[1]
+def small(k,U,V,A):
+    """mean use of every magnitude by the pairs of the smaller parity class, for chasti; kept together with the hints"""
+    key=('s',k,tuple(U),tuple(V),tuple(A))
+    with LOCK: lock=HINT.setdefault(key,[__import__('threading').Lock(),None])
+    with lock[0]:
+        if lock[1] is None:
+            al=subprocess.run([B+'/ocenka','1','0.001','w'],input=f"0 {k} {len(U)} {' '.join(map(str,U))} {len(V)} {' '.join(map(str,V))} {len(A)} {' '.join(map(str,A))}",capture_output=True,text=True).stdout.split()[3:]; s=[0.]*(k+1); par=0 if 2*sum(x%2 for x in U)>len(U) else 1
+            for j in range(0,len(al),3):
+                u,v,w=int(al[j]),int(al[j+1]),float(al[j+2])
+                if u%2==par: s[(u+v)//2]+=w; s[abs(u-v)//2]+=w
+            lock[1]=' '.join('%.3f'%x for x in s[1:])
+    return lock[1]
+PARTS=int(os.environ.get('TWO','450'))                                      # from this size on the pairs are placed in two parts (chasti)
 def heat(n): return str(round(min(.65,max(.42,.65-(n-400)*.0008)),3))
 CARD=os.environ.get('CARD','1')!='0' and os.path.exists(B+'/karta')
 def card(n,S,seed,sec,T,eta,tell):
@@ -57,9 +70,10 @@ def card(n,S,seed,sec,T,eta,tell):
         except BrokenPipeError: pass
         finally: p.terminate(); p.wait(); LIVE.discard((n,p))
 def attempt(n,s,seed,sec,T,eta):
-    k=(n-1)//4; _,Q,U,V,A=s; t=time.time(); j=0; last=None; inp=' '.join(map(str,[len(U)]+U+V+[len(A)]+A))+' '+hint(k,U,V,A); T=heat(n) if T=='auto' else T
+    k=(n-1)//4; _,Q,U,V,A=s; t=time.time(); j=0; last=None; inp=' '.join(map(str,[len(U)]+U+V+[len(A)]+A))+' '+hint(k,U,V,A); parts=n>=PARTS and os.path.exists(B+'/chasti'); auto=T=='auto'; T=heat(n) if auto else T
+    if parts: inp+=' '+small(k,U,V,A); T=str(round(min(.5,max(.39,.55-(n-400)*.0006)),3)) if auto else T
     while (left:=sec-(time.time()-t))>.05:
-        r=search(n,[B+'/skachki2',str(seed+j),str(left),T,eta],inp); last=r[0]
+        r=search(n,[B+'/chasti',str(seed+j),str(left),T,'0.03','0.9','600000','0.2'] if parts else [B+'/skachki2',str(seed+j),str(left),T,eta],inp); last=r[0]
         if n in STOP: return None,'skip'
         if not last.startswith('FOUND'): return None,last
         q=place(k,Q,[tuple(map(int,l.split())) for l in r[1:] if l.strip()])

@@ -1,0 +1,7 @@
+701 choices 107, possible 93 (no core 0, 4 queens 0, 6 queens 2, 8 queens 91) FOUND choice 5 excess (280, -224, 245, -301) min 1.28 R/k2 4.6 FOUND it=3353465 sec=31.07 low=1 total 31.4s attempts 1 seed 4772 both checks True 34s
+705 choices 1108, possible 182 (no core 0, 4 queens 1, 6 queens 0, 8 queens 181) FOUND choice 1 excess (240, 230, -209, -261) min 1.19 R/k2 3.6 FOUND it=1074342 sec=14.14 low=1 total 14.5s attempts 1 seed 776 both checks True 27s
+709 choices 18, possible 9 (no core 0, 4 queens 0, 6 queens 9, 8 queens 0) FOUND choice 3 excess (87, 1, 232, -320) min 0.01 R/k2 2.6 FOUND it=320954 sec=2.60 low=1 total 2.9s attempts 1 seed 2780 both checks True 4s
+713 choices 28, possible 9 (no core 0, 4 queens 9, 6 queens 0, 8 queens 0) FOUND choice 6 excess (69, 65, 140, -274) min 0.37 R/k2 1.6 FOUND it=483726 sec=3.87 low=1 total 4.2s attempts 1 seed 5784 both checks True 5s
+717 choices 30, possible 3 (no core 0, 4 queens 1, 6 queens 2, 8 queens 0) FOUND choice 1 excess (17, -1, 136, -152) min 0.01 R/k2 0.7 graphics card, FOUND it=4511827 sec=6.70 low=0, seed 5091 both checks True 9s
+725 choices 8, possible 5 (no core 0, 4 queens 5, 6 queens 0, 8 queens 0) FOUND choice 2 excess (244, 222, -215, -251) min 1.19 R/k2 3.3 FOUND it=353683 sec=3.35 low=1 total 3.7s attempts 1 seed 6796 both checks True 4s
+729 choices 19, possible 7 (no core 0, 4 queens 0, 6 queens 7, 8 queens 0) FOUND choice 1 excess (85, -45, 250, -290) min 0.25 R/k2 2.4 FOUND it=97811 sec=1.30 low=1 total 1.6s attempts 1 seed 800 both checks True 3s
