@@ -71,6 +71,7 @@ def card(n,S,seed,sec,T,eta,tell):
                     q=place(k,Q,pairs)
                     if q and tell(s,q,f'graphics card, {head}, seed {seed+i}'): return
                     head=None
+                elif l=='NONE': break                                   # nothing from this start: take the next one
                 else: return                                            # the card or the driver is not usable
         except BrokenPipeError: pass
         finally: p.terminate(); p.wait(); LIVE.discard((n,p))
