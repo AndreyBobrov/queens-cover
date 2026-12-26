@@ -4,13 +4,13 @@
 How few queens can occupy or attack every square of an n×n board? For n = 4k+1 at least (n+1)/2 are needed (Weakley). **On which boards is (n+1)/2 enough, and is there one method that finds the placements?** Each board is a separate task, and an answer can be checked in seconds, so anyone can join, with or without an AI agent.
 
 ## Results so far
-Placements of (n+1)/2 queens, which is optimal, for 179 boards. 167 have n = 4k+1:
+Placements of (n+1)/2 queens, which is optimal, for 181 boards. 169 have n = 4k+1:
 
-**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-757, 765, 773-789, 797-809, 817-833, 841-849, 857-865, 873-885, 897-905, 913, 921, 925, 937, 941, 957** (ranges in steps of 4; files in [rezultaty](rezultaty))
+**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-757, 765, 773-789, 797-849, 857-865, 873-885, 897-905, 913, 921, 925, 937, 941, 957** (ranges in steps of 4; files in [rezultaty](rezultaty))
 
 The other 12 have n = 4k+3: **211**, **223**, **271**, **295**, **315**, **323**, **327**, **331**, **347**, **363**, **367** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 757 is now covered**; the first open one is 761. The largest solved board is 957. See [BOARDS.md](BOARDS.md).
 
-We did not find these 179 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
+We did not find these 181 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
 
 The other files in `rezultaty/` are boards that were already known; they served as tests.
 
@@ -69,16 +69,16 @@ Paired runs at the same time on the same instances, 6 threads each, our own chec
 
 In Gemini's paired runs from 601 to 901 the time doubled about every 79 steps of n, against 37 to 40 for the search in two parts.
 
-**Which boards are easy?** Look at the multipliers of the rows in the fractional solution. The five solved boards we looked at (785, 805, 861, 885, 905) each have a start whose multipliers span 27 to 48 units; two boards that resisted, 769 and 781, had none below 78 among the starts tried. Cores of eight queens gave 781 a start with 62, and the board was solved; for 769 nothing below 225 was found. `pravilo.py` now tries the starts with the smallest span first. The span is a guide, not a guarantee: 813 has a start with 23 and still resisted 24 runs of `chasti_peel`, while 821 (67) and 873 (73) were solved on the graphics card.
+**Which boards are easy?** Look at the multipliers of the rows in the fractional solution. The five solved boards we looked at (785, 805, 861, 885, 905) each have a start whose multipliers span 27 to 48 units; two boards that resisted, 769 and 781, had none below 78 among the starts tried. Cores of eight queens gave 781 a start with 62, and the board was solved; for 769 nothing below 225 was found. `pravilo.py` now tries the starts with the smallest span first. The span is a guide, not a guarantee: 813 has a start with 23 and still resisted 24 runs of `chasti_peel`, while 821 (67), 837 (73) and 873 (73) were solved on the graphics card, as was 813 in the end. Starts of 89 and more (761, 769, 793, 853) have failed so far.
 
-**Three stages on the graphics card** (`src/karta3.cpp`). The card runs stage 1 for 24 different splits at once and writes down every leftover without stopping; processor threads test the leftovers, finish the good ones and prepare new splits. The test (`src/ostatok.h`) solves the same entropy equations as before with fewer unknowns and a good start, and gives up a hopeless leftover at once: 1.6 ms instead of 3.5 on our samples, and it lost none of the good ones. For every solution up to 20 different endings are made, because the pairs of a solution cannot always be turned into queens (with a core of eight queens, by our estimate, three times in four they cannot). Unlike the older card programs it is not limited to n <= 1021.
+**Three stages on the graphics card** (`src/karta3.cpp`). The card runs stage 1 for 24 different splits at once and writes down every leftover without stopping. Processor threads test the leftovers and prepare new splits. The good ones go back to the card for stage 2, two chains each, 96 chains at once; a chain that is one exchange away from a solution takes it at once. The processor adds the even pairs and does stage 2 itself when leftovers pile up. The test (`src/ostatok.h`) solves the same entropy equations as before with fewer unknowns and a good start, and gives up a hopeless leftover at once: about twice as fast as the old one on our samples, and it lost none of the good ones. For every solution up to 20 different endings are made, because the pairs of a solution cannot always be turned into queens (with a core of eight queens, by our estimate, three times in four they cannot). Unlike the older card programs it is not limited to n <= 1021.
 
-| instance, 22 s | 12 threads, `chasti_peel` | card and 10 threads |
-|---|---:|---:|
-| 801 | not measured | 100 and 141 solutions |
-| 901 | 11 solutions | 57, 65 and 67 |
+| instance | time | 12 threads, `chasti_peel` | stage 1 on the card, 10 threads | stages 1 and 2 on the card, 10 threads |
+|---|---:|---:|---:|---:|
+| 801 | 9 s | not measured | 40 solutions | 68 |
+| 901 | 2 x 14 s | 11 in 22 s | 29 and 20 | 56 and 41 |
 
-Boards 821 and 873, which every earlier search had failed on, took 6 and 15 seconds. Build: `g++ -Ofast -march=native -std=c++17 -pthread -o build/karta3 src/karta3.cpp -lEGL -lOpenGL`; the fast estimate of the starts: `g++ -Ofast -march=native -std=c++17 -o build/ocenka2 src/ocenka2.cpp`. `pravilo.py` uses both by itself when they are built.
+Boards 821 and 873, which every earlier search had failed on, took 6 and 15 seconds; 813 and 837 followed. Build: `g++ -Ofast -march=native -std=c++17 -pthread -o build/karta3 src/karta3.cpp -lEGL -lOpenGL`; the fast estimate of the starts: `g++ -Ofast -march=native -std=c++17 -o build/ocenka2 src/ocenka2.cpp`. `pravilo.py` uses both by itself when they are built.
 
 **Graphics card** (`src/karta.cpp`, optional). The same search as an OpenGL 4.5 compute shader. One chain is served by a group of 256 invocations, and its price table lives in the card's fast shared memory. On an integrated Radeon 680M the card alone makes about 1.9 times as many moves per second as 12 processor threads (Ryzen 7 7735HS) at n = 401 and about the same number at 601 and 673. Card and processor together give about 1.7 times the processor alone at 673. If the program is built, `pravilo.py` uses it by itself (`CARD=0` turns it off). `src/karta2.cpp` (replaced by `karta3.cpp` above when both are built) does the same for the two-part search: the card places the odd pairs, the processor completes them. Alone it finished a placement in about 0.5 s on average at n = 601 and about 16 s at n = 801 (4 successes in 64 s), roughly the work of four to six processor threads. Build: `g++ -O3 -march=native -std=c++17 -o build/karta src/karta.cpp -lEGL -lOpenGL`, and the same for `karta2`. Both handle boards up to n = 1021.
 

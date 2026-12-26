@@ -21,6 +21,6 @@ Arguments: board, seconds, threads, first seed. Your program reads the instance 
 | z901 | 240 (2) | 10.7 (45) |
 | z761, z873, z889, z1001 | none* | none* |
 
-With the graphics card (Radeon 680M) and 10 threads, `MORE=1 ../build/karta3 SEED SEC 24 800 10 < zadachi/z901.txt` found 57, 65 and 67 solutions of z901 in 22 s each (12 threads of chasti_peel: 11), and 100 and 141 of z801. It also solved z873: 2 solutions in 16 s and 2 more in 45 s. z761, z889 and z1001 gave none in 16 s.
+With the graphics card (Radeon 680M) and 10 threads, `MORE=1 ../build/karta3 SEED SEC 24 800 10 < zadachi/z901.txt` found 57, 65 and 67 solutions of z901 in 22 s each (12 threads of chasti_peel: 11), and 100 and 141 of z801. It also solved z873: 2 solutions in 16 s and 2 more in 45 s. z761, z889 and z1001 gave none in 16 s. (These are figures of the first version of karta3, with stage 2 on the processor; with both stages on the card it finds 1.7 to 2 times as many.)
 
 \* measured by Gemini, the rest by us. The last four come from tight starts; a solution of z761, z889 or z1001 would be news.

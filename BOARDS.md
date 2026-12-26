@@ -162,11 +162,13 @@ Placements of (n+1)/2 queens found here for n = 4k+1. Boards not listed were not
 | 801 | 401 | [file](rezultaty/q801_401.json) |
 | 805 | 403 | [file](rezultaty/q805_403.json) |
 | 809 | 405 | [file](rezultaty/q809_405.json) |
+| 813 | 407 | [file](rezultaty/q813_407.json) |
 | 817 | 409 | [file](rezultaty/q817_409.json) |
 | 821 | 411 | [file](rezultaty/q821_411.json) |
 | 825 | 413 | [file](rezultaty/q825_413.json) |
 | 829 | 415 | [file](rezultaty/q829_415.json) |
 | 833 | 417 | [file](rezultaty/q833_417.json) |
+| 837 | 419 | [file](rezultaty/q837_419.json) |
 | 841 | 421 | [file](rezultaty/q841_421.json) |
 | 845 | 423 | [file](rezultaty/q845_423.json) |
 | 849 | 425 | [file](rezultaty/q849_425.json) |
