@@ -75,7 +75,8 @@ def choices(n,big=False):
             if u*u==R-t*t and t<u<=2*k and (t-u)%2==0: out[('b',t,u,p)]=(min(t,u)/k,R/k/k,(t,-t,u,-u),[],L+[t],L+[u],[])
     return sorted(out.values(),key=lambda z:-z[0])
 if __name__=='__main__':
-    from polovina import attempt, finish
+    from polovina import attempt, finish, card, CARD
+    import threading
     from poisk import covers
     from obzor import second, name
     a=sys.argv; sec,w,seed=float(a[2]),int(a[3]),int(a[4]); per=int(a[5]) if len(a)>5 else w; T=a[6] if len(a)>6 else 'auto'; eta=a[7] if len(a)>7 else '0.03'; done=0; Ns=[n for n in map(int,a[1].split(',')) if os.environ.get('ALL') or not os.path.exists(name(n))]
@@ -85,18 +86,27 @@ if __name__=='__main__':
         head=f'{n} choices {len(C0)}, possible {len(C)} (no core {sum(not c[3] for c in C)}, 4 queens {sum(len(c[3])==4 for c in C)}, 6 queens {sum(len(c[3])==6 for c in C)}, 8 queens {sum(len(c[3])==8 for c in C)})'
         if os.environ.get('LIST') or not C: print(head,[(round(c[0],2),round(c[1],1),c[2]) for c in C[:3]],flush=True); continue
         ok=False; best=[]
-        def one(i): c=C[i%len(C)]; return i,((None,'skip') if ok else attempt(n,('',c[3],c[4],c[5],c[6]),seed+1000*i+n,sec,T,eta))
-        with ThreadPoolExecutor(w) as ex:
-            for f in as_completed([ex.submit(one,i) for i in range(per)]):
-                i,(q,r)=f.result(); c=C[i%len(C)]
-                if q is None:
-                    if r!='skip': best.append(r)
-                    continue
-                g=len(set(q))==(n+1)//2 and covers(n,q) and second(n,q)
-                if not ok: print(head,'FOUND choice',i%len(C)+1,'excess',c[2],'min %.2f R/k2 %.1f'%c[:2],r,'both checks',g,'%.0fs'%(time.time()-t),flush=True)
+        lock=threading.Lock()
+        def tell(c,q,r,sd):
+            """check a placement, report and save it; True when the board is solved"""
+            global ok
+            with lock:
+                if ok: return True
+                g=len(set(q))==(n+1)//2 and covers(n,q) and second(n,q); print(head,'FOUND choice',C.index(c)+1,'excess',c[2],'min %.2f R/k2 %.1f'%c[:2],r,'both checks',g,'%.0fs'%(time.time()-t),flush=True)
                 if g:
                     ok=True; finish(n)
-                    if not os.path.exists(name(n)): json.dump({'n':n,'size':len(q),'seed':seed+1000*i+n,'method':'pravilo: line set and core by formula','excess':c[2],'core':c[3],'queens':sorted(q)},open(name(n),'w'))
+                    if not os.path.exists(name(n)): json.dump({'n':n,'size':len(q),'seed':sd,'method':'pravilo: line set and core by formula','excess':c[2],'core':c[3],'queens':sorted(q)},open(name(n),'w'))
+                return ok
+        def one(i):
+            c=C[i%len(C)]
+            if ok: return
+            q,r=attempt(n,('',c[3],c[4],c[5],c[6]),seed+1000*i+n,sec,T,eta)
+            if q: tell(c,q,r,seed+1000*i+n)
+            elif r!='skip': best.append(r)
+        byid={}; S=[('',c[3],c[4],c[5],c[6]) for c in C]; byid={id(z):c for z,c in zip(S,C)}; gpu=threading.Thread(target=card,args=(n,S,seed+7*n,sec*-(-per//w),T,eta,lambda z,q,r:tell(byid[id(z)],q,r,int(r.split()[-1])))) if CARD and n<1022 else None
+        if gpu: gpu.start()
+        with ThreadPoolExecutor(w) as ex: list(ex.map(one,range(per)))
+        if gpu: gpu.join()
         done+=ok
         if not ok: print(head,'not found',*[b[:14]+b[-22:] for b in best[:4]],'%.0fs'%(time.time()-t),flush=True)
     print('found',done,'of',len(Ns))

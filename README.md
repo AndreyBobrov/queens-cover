@@ -4,13 +4,13 @@
 How few queens can occupy or attack every square of an n×n board? For n = 4k+1 at least (n+1)/2 are needed (Weakley). **On which boards is (n+1)/2 enough, and is there one method that finds the placements?** Each board is a separate task, and an answer can be checked in seconds, so anyone can join, with or without an AI agent.
 
 ## Results so far
-Placements of (n+1)/2 queens, which is optimal, for 123 boards. 111 have n = 4k+1:
+Placements of (n+1)/2 queens, which is optimal, for 130 boards. 118 have n = 4k+1:
 
-**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-641, 649, 653, 665-673, 681, 721** (ranges in steps of 4; files in [rezultaty](rezultaty))
+**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-693, 721** (ranges in steps of 4; files in [rezultaty](rezultaty))
 
-The other 12 have n = 4k+3: **211**, **223**, **271**, **295**, **315**, **323**, **327**, **331**, **347**, **363**, **367** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 641 is now covered**; the first open one is 645. The largest solved board is 721. See [BOARDS.md](BOARDS.md).
+The other 12 have n = 4k+3: **211**, **223**, **271**, **295**, **315**, **323**, **327**, **331**, **347**, **363**, **367** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 693 is now covered**; the first open one is 697. The largest solved board is 721. See [BOARDS.md](BOARDS.md).
 
-We did not find these 123 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
+We did not find these 130 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
 
 The other files in `rezultaty/` are boards that were already known; they served as tests.
 
@@ -23,7 +23,7 @@ Use coordinates centred on the board and halved, so rows and columns run from -k
 3. **Ranking.** `ocenka.cpp` estimates how many completions a knot has, using maximum entropy. All the symmetric placements found before the estimate existed (16 boards from 153 to 305) lie in cases it rates as possible.
 4. **Search without rejected moves** (`skachki2.cpp`). The remaining task is a bijection between difference diagonals and sum diagonals. Near the end of a search 99.9% of random exchanges are rejected, and this was the real obstacle. The program keeps the price of every exchange in a table, updates it after each move and always moves, choosing cheap exchanges more often. It also learns a correction for each row that is hard to fill. On board 305 a success took 0.07 to 0.7 s in all 12 runs; the previous search (`otzhig2.cpp`) needed about 140 s on average (small samples).
 
-`polovina.py` does all of this: symmetric line sets first, then cores of 4, 6 and 8 queens. **Every board it was given from 301 to 641 was solved, most in under two seconds of search on one core.** Finding the cores now takes longer than the search.
+`polovina.py` does all of this: symmetric line sets first, then cores of 4, 6 and 8 queens. **Every board it was given from 301 to 693 was solved, most in under two seconds of search on one core.** Finding the cores now takes longer than the search.
 
 ### A rule instead of a search for cores
 For n = 4k+1 with a centre queen the line set and the core can be written down from n (`src/pravilo.py`):
@@ -48,6 +48,8 @@ If none of these cores fits the board, there is a family of **eight-queen cores 
 A closed formula for all boards is impossible in any case: since about 0.500458·n queens are needed for large n, (n+1)/2 suffices on finitely many boards only.
 
 **How far does this reach?** One success took about 3 s of one core at n = 401, 7 s at 497, 48 s at 601 and 190 s at 673 (few successes at the larger sizes, so these are rough figures); on 769 there was none in 1200 s. Beyond 500 the time doubles about every 36 steps of n. If this continues, a board near 1000 would need a few hours on 12 cores, and boards near 1700, where the line sets seem to run out, are out of reach for this search.
+
+**Graphics card** (`src/karta.cpp`, optional). The same search as an OpenGL 4.5 compute shader. One chain is served by a group of 256 invocations, and its price table lives in the card's fast shared memory. On an integrated Radeon 680M the card alone makes about 1.9 times as many moves per second as 12 processor threads (Ryzen 7 7735HS) at n = 401 and about the same number at 601 and 673. Card and processor together give about 1.7 times the processor alone at 673. If the program is built, `pravilo.py` uses it by itself (`CARD=0` turns it off). Build: `g++ -O2 -std=c++17 -o build/karta src/karta.cpp -lEGL -lOpenGL`. It handles boards up to n = 1021.
 
 What is a proof and what is not: the placements are fully checked. The estimate in step 3 is a heuristic and does not prove that a placement is impossible.
 
@@ -98,12 +100,12 @@ Tests of the list: on all boards up to 17 it contains the lines of every orthodo
    mkdir -p build
    for p in otzhig otzhig2 otzhig90 uzly90 vstrecha detali sborka skachki90 skachki2 ves ocenka ocenka4 uzly zapret zapret2 perebor proverka2; do g++ -O3 -march=native -std=c++17 -include array -include cmath -pthread -o build/$p src/$p.cpp; done
    ```
-3. Search: `python3 src/pravilo.py 645 60 8 12345 16` (board, seconds per search, processes, seed, number of searches). `python3 src/polovina.py` takes the first four and lists cores by search instead of by formula.
-4. Check: `python3 check.py rezultaty/q645_323.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
+3. Search: `python3 src/pravilo.py 697 60 8 12345 16` (board, seconds per search, processes, seed, number of searches). `python3 src/polovina.py` takes the first four and lists cores by search instead of by formula.
+4. Check: `python3 check.py rezultaty/q697_349.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
 5. No luck? The settings you tried are useful too. A failed search does not prove that no placement exists.
 
 **Open questions we would like help with**
-- Board 645 and beyond: the search is fast now. How far can it go, and how can cores be listed faster?
+- Board 697 and beyond: the search is fast now. How far can it go, and how can cores be listed faster?
 - Where exactly does the method stop? See the next section.
 - Boards 79, 87, 95, 103, 111 and 119: can non-orthodox placements of (n+1)/2 queens be excluded without months of SAT solving?
 - Is there an independent proof of the lemma, or a formal one in Lean?

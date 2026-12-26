@@ -35,8 +35,29 @@ def hint(k,U,V,A):
             al=subprocess.run([B+'/ocenka','1','0.001','m'],input=f"0 {k} {len(U)} {' '.join(map(str,U))} {len(V)} {' '.join(map(str,V))} {len(A)} {' '.join(map(str,A))}",capture_output=True,text=True).stdout.split()[3:]; i=al.index('-1')
             lock[1]=f"{i//3} "+' '.join(f'{al[j]} {al[j+1]}' for j in range(0,i,3))+' '+' '.join(al[i+1:])
     return lock[1]
+def heat(n): return str(round(min(.65,max(.42,.65-(n-400)*.0008)),3))
+CARD=os.environ.get('CARD','1')!='0' and os.path.exists(B+'/karta')
+def card(n,S,seed,sec,T,eta,tell):
+    """the graphics card (karta) as one more searcher: 24 chains on each start in turn; tell(start, queens, text) returns True when the board is done"""
+    k=(n-1)//4; end=time.time()+sec; i=0
+    while (left:=end-time.time())>2 and n not in STOP:
+        s=S[i%len(S)]; _,Q,U,V,A=s; i+=1; p=subprocess.Popen([B+'/karta',str(seed+i),str(min(left,max(25,sec/len(S)))),heat(n) if T=='auto' else T,eta,'24','1000'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True); LIVE.add((n,p))
+        if n in STOP: p.terminate()
+        try:
+            p.stdin.write(' '.join(map(str,[len(U)]+U+V+[len(A)]+A))+' '+hint(k,U,V,A)); p.stdin.close(); head=None; pairs=[]
+            for l in p.stdout:
+                l=l.strip()
+                if l.startswith('FOUND'): head=l; pairs=[]
+                elif l and head: pairs.append(tuple(map(int,l.split())))
+                elif head:
+                    q=place(k,Q,pairs)
+                    if q and tell(s,q,f'graphics card, {head}, seed {seed+i}'): return
+                    head=None
+                else: return                                            # the card or the driver is not usable
+        except BrokenPipeError: pass
+        finally: p.terminate(); p.wait(); LIVE.discard((n,p))
 def attempt(n,s,seed,sec,T,eta):
-    k=(n-1)//4; _,Q,U,V,A=s; t=time.time(); j=0; last=None; inp=' '.join(map(str,[len(U)]+U+V+[len(A)]+A))+' '+hint(k,U,V,A); T=str(round(min(.65,max(.42,.65-(n-400)*.0008)),3)) if T=='auto' else T
+    k=(n-1)//4; _,Q,U,V,A=s; t=time.time(); j=0; last=None; inp=' '.join(map(str,[len(U)]+U+V+[len(A)]+A))+' '+hint(k,U,V,A); T=heat(n) if T=='auto' else T
     while (left:=sec-(time.time()-t))>.05:
         r=search(n,[B+'/skachki2',str(seed+j),str(left),T,eta],inp); last=r[0]
         if n in STOP: return None,'skip'

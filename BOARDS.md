@@ -123,12 +123,19 @@ Placements of (n+1)/2 queens found here for n = 4k+1. Boards not listed were not
 | 633 | 317 | [file](rezultaty/q633_317.json) |
 | 637 | 319 | [file](rezultaty/q637_319.json) |
 | 641 | 321 | [file](rezultaty/q641_321.json) |
+| 645 | 323 | [file](rezultaty/q645_323.json) |
 | 649 | 325 | [file](rezultaty/q649_325.json) |
 | 653 | 327 | [file](rezultaty/q653_327.json) |
+| 657 | 329 | [file](rezultaty/q657_329.json) |
+| 661 | 331 | [file](rezultaty/q661_331.json) |
 | 665 | 333 | [file](rezultaty/q665_333.json) |
 | 669 | 335 | [file](rezultaty/q669_335.json) |
 | 673 | 337 | [file](rezultaty/q673_337.json) |
+| 677 | 339 | [file](rezultaty/q677_339.json) |
 | 681 | 341 | [file](rezultaty/q681_341.json) |
+| 685 | 343 | [file](rezultaty/q685_343.json) |
+| 689 | 345 | [file](rezultaty/q689_345.json) |
+| 693 | 347 | [file](rezultaty/q693_347.json) |
 | 721 | 361 | [file](rezultaty/q721_361.json) |
 
 ## Boards n = 4k+3
