@@ -28,13 +28,22 @@ def spread(C,most):
     D={}
     for c in C: D.setdefault(tuple(sorted(map(abs,c[2]))),[]).append(c)
     L=[v[::max(1,len(v)*len(D)//most)] for v in D.values()]; return [v[i] for i in range(max(map(len,L))) for v in L if i<len(v)][:most]
+SPREAD={}                                                                  # start -> spread of its multipliers
 def rated(n,C,w):
-    """choices with a fractional solution, the roomiest first (NOCHECK=1 keeps the order of the formula)"""
-    from povorot import estimate
+    """choices with a fractional solution, the easiest first: a small spread of the multipliers of the magnitudes means room everywhere
+    (boards were solved with 27-55, starts above 75 failed); NOCHECK=1 keeps the order of the formula"""
     if os.environ.get('NOCHECK') or not C: return C
-    k=(n-1)//4; part=lambda j:list(zip(C[j::w],estimate(k,[(c[4],c[5],c[6]) for c in C[j::w]]))) if C[j::w] else []
-    with ThreadPoolExecutor(w) as ex: E=[x for y in ex.map(part,range(w)) for x in y]
-    return [c for c,(e,r) in sorted(E,key=lambda z:-z[1][0]/len(z[0][4])) if r<.0005]
+    import subprocess, polovina
+    k=(n-1)//4
+    def rate(c):
+        U,V,A=c[4],c[5],c[6]; o=subprocess.run([H+'/../build/ocenka','1','0.001','m'],input=f"0 {k} {len(U)} {' '.join(map(str,U))} {len(V)} {' '.join(map(str,V))} {len(A)} {' '.join(map(str,A))}",capture_output=True,text=True).stdout.split()
+        if float(o[2])>=.0005: return None
+        al=o[3:]; i=al.index('-1'); g=[x for x in map(float,al[i+1:]) if x]; SPREAD[(c[2],str(c[3]))]=max(g)-min(g)
+        polovina.HINT[(k,tuple(U),tuple(V),tuple(A))]=[__import__('threading').Lock(),f"{i//3} "+' '.join(f'{al[j]} {al[j+1]}' for j in range(0,i,3))+' '+' '.join(al[i+1:])]
+        return SPREAD[(c[2],str(c[3]))]
+    with ThreadPoolExecutor(w) as ex: R=list(ex.map(rate,C))
+    return [c for c,r in sorted(((c,r) for c,r in zip(C,R) if r is not None),key=lambda z:z[1])]
+def tight(C): return SPREAD.get((C[0][2],str(C[0][3])),0) if C else 1e9
 def core(P,t,u):
     """queens (x,y) of the core for the excess sums P+t, P-t, -P+u, -P-u"""
     if P%2: D=[(P+t,u),(P-t,-u),(-P+u,t),(-P-u,-t)]                                                     # (sum, difference)
@@ -88,8 +97,9 @@ if __name__=='__main__':
     a=sys.argv; sec,w,seed=float(a[2]),int(a[3]),int(a[4]); per=int(a[5]) if len(a)>5 else w; T=a[6] if len(a)>6 else 'auto'; eta=a[7] if len(a)>7 else '0.03'; done=0; Ns=[n for n in map(int,a[1].split(',')) if os.environ.get('ALL') or not os.path.exists(name(n))]
     for n in Ns:
         t=time.time(); C0=choices(n); C=C0 if os.environ.get('LIST') else rated(n,C0,w)
-        if len(C)<3: C0=choices(n,True); C=C0 if os.environ.get('LIST') else rated(n,spread(C0,400),w)
-        head=f'{n} choices {len(C0)}, possible {len(C)} (no core {sum(not c[3] for c in C)}, 4 queens {sum(len(c[3])==4 for c in C)}, 6 queens {sum(len(c[3])==6 for c in C)}, 8 queens {sum(len(c[3])==8 for c in C)})'
+        if len(C)<3 or tight(C)>50:                                        # nothing easy yet: look at the cores of 8 queens as well
+            C0=choices(n,True); C=C0 if os.environ.get('LIST') else rated(n,spread(C0,600),w)
+        head=f'{n} choices {len(C0)}, possible {len(C)}, spread {tight(C) if C else 0:.0f} (no core {sum(not c[3] for c in C)}, 4 queens {sum(len(c[3])==4 for c in C)}, 6 queens {sum(len(c[3])==6 for c in C)}, 8 queens {sum(len(c[3])==8 for c in C)})'
         if os.environ.get('LIST') or not C: print(head,[(round(c[0],2),round(c[1],1),c[2]) for c in C[:3]],flush=True); continue
         ok=False; best=[]
         lock=threading.Lock()

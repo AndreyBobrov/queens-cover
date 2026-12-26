@@ -47,6 +47,7 @@ def small(k,U,V,A):
                 if u%2==par: s[(u+v)//2]+=w; s[abs(u-v)//2]+=w
             lock[1]=' '.join('%.3f'%x for x in s[1:])
     return lock[1]
+PEEL=os.environ.get('PEEL','1')!='0' and os.path.exists(B+'/chasti_peel')          # three stages (Gemini's chasti_peel) instead of two
 PARTS=int(os.environ.get('TWO','450'))                                      # from this size on the pairs are placed in two parts (chasti)
 def heat2(n): return str(round(min(.5,max(.39,.55-(n-400)*.0006)),3))
 def heat(n): return str(round(min(.65,max(.42,.65-(n-400)*.0008)),3))
@@ -75,7 +76,7 @@ def attempt(n,s,seed,sec,T,eta):
     k=(n-1)//4; _,Q,U,V,A=s; t=time.time(); j=0; last=None; inp=' '.join(map(str,[len(U)]+U+V+[len(A)]+A))+' '+hint(k,U,V,A); parts=n>=PARTS and os.path.exists(B+'/chasti'); auto=T=='auto'; T=heat(n) if auto else T
     if parts: inp+=' '+small(k,U,V,A); T=heat2(n) if auto else T
     while (left:=sec-(time.time()-t))>.05:
-        r=search(n,[B+'/chasti',str(seed+j),str(left),T,'0.03','0.9','600000','0.2'] if parts else [B+'/skachki2',str(seed+j),str(left),T,eta],inp); last=r[0]
+        r=search(n,([B+'/chasti_peel',str(seed+j),str(left)] if PEEL else [B+'/chasti',str(seed+j),str(left),T,'0.03','0.9','600000','0.2']) if parts else [B+'/skachki2',str(seed+j),str(left),T,eta],inp); last=r[0]
         if n in STOP: return None,'skip'
         if not last.startswith('FOUND'): return None,last
         q=place(k,Q,[tuple(map(int,l.split())) for l in r[1:] if l.strip()])

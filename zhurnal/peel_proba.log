@@ -1,0 +1,13 @@
+fr=0.32 spl=17 oc=2.05s | st1=1280(t1=22.04s) sk=92 feas=0 hlth=0(tf=4.88s) st2a=0 fin=0(t2a=0.00s)
+fr=0.32 spl=14 oc=1.91s | st1=1092(t1=18.64s) sk=108 feas=2 hlth=2(tf=7.00s) st2a=0 fin=0(t2a=1.86s)
+fr=0.32 spl=10 oc=1.68s | st1=729(t1=19.34s) sk=114 feas=1 hlth=1(tf=7.20s) st2a=0 fin=0(t2a=0.91s)
+fr=0.32 spl=11 oc=1.83s | st1=840(t1=23.74s) sk=32 feas=0 hlth=0(tf=3.50s) st2a=0 fin=0(t2a=0.00s)
+fr=0.32 spl=12 oc=1.82s | st1=917(t1=19.68s) sk=93 feas=3 hlth=2(tf=5.97s) st2a=0 fin=0(t2a=1.46s)
+fr=0.32 spl=12 oc=1.92s | st1=899(t1=21.22s) sk=55 feas=1 hlth=1(tf=5.00s) st2a=0 fin=0(t2a=0.88s)
+fr=0.32 spl=15 oc=2.11s | st1=1154(t1=20.75s) sk=90 feas=1 hlth=1(tf=5.59s) st2a=0 fin=0(t2a=0.53s)
+fr=0.32 spl=16 oc=1.97s | st1=1204(t1=21.16s) sk=125 feas=0 hlth=0(tf=6.17s) st2a=0 fin=0(t2a=0.00s)
+fr=0.32 spl=10 oc=1.67s | st1=760(t1=18.93s) sk=112 feas=0 hlth=0(tf=7.64s) st2a=0 fin=0(t2a=0.00s)
+fr=0.32 spl=11 oc=1.66s | st1=861(t1=20.91s) sk=100 feas=2 hlth=1(tf=6.16s) st2a=0 fin=0(t2a=0.62s)
+fr=0.32 spl=14 oc=2.00s | st1=1052(t1=21.36s) sk=96 feas=1 hlth=0(tf=5.88s) st2a=0 fin=0(t2a=0.00s)
+fr=0.32 spl=9 oc=1.53s | st1=680(t1=18.29s) sk=136 feas=0 hlth=0(tf=8.69s) st2a=0 fin=0(t2a=0.00s)
+761 choices 790, possible 65 (no core 0, 4 queens 0, 6 queens 1, 8 queens 64) not found NONENONE NONENONE NONENONE NONENONE 46s

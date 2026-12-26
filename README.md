@@ -4,13 +4,13 @@
 How few queens can occupy or attack every square of an nÃ—n board? For n = 4k+1 at least (n+1)/2 are needed (Weakley). **On which boards is (n+1)/2 enough, and is there one method that finds the placements?** Each board is a separate task, and an answer can be checked in seconds, so anyone can join, with or without an AI agent.
 
 ## Results so far
-Placements of (n+1)/2 queens, which is optimal, for 170 boards. 158 have n = 4k+1:
+Placements of (n+1)/2 queens, which is optimal, for 176 boards. 164 have n = 4k+1:
 
-**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-757, 765, 773, 777, 785, 789, 797-809, 817, 825-833, 841-849, 857-865, 877-885, 897-905** (ranges in steps of 4; files in [rezultaty](rezultaty))
+**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-757, 765, 773, 777, 785, 789, 797-809, 817, 825-833, 841-849, 857-865, 877-885, 897-905, 913, 921, 925, 937, 941, 957** (ranges in steps of 4; files in [rezultaty](rezultaty))
 
-The other 12 have n = 4k+3: **211**, **223**, **271**, **295**, **315**, **323**, **327**, **331**, **347**, **363**, **367** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 757 is now covered**; the first open one is 761. The largest solved board is 905. See [BOARDS.md](BOARDS.md).
+The other 12 have n = 4k+3: **211**, **223**, **271**, **295**, **315**, **323**, **327**, **331**, **347**, **363**, **367** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 757 is now covered**; the first open one is 761. The largest solved board is 957. See [BOARDS.md](BOARDS.md).
 
-We did not find these 170 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
+We did not find these 176 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
 
 The other files in `rezultaty/` are boards that were already known; they served as tests.
 
@@ -57,7 +57,17 @@ A closed formula for all boards is impossible in any case: since about 0.500458Â
 | 673 | about 190 | 5.5 |
 | 801 | none found in tests | about 80 |
 
-Boards 701, 705, 709, 713, 717, 725 and 729 were each solved within 35 s. The time still grows quickly with n. A split into three parts did not work at n = 601: after the first third was fixed, too little freedom was left.
+**Three stages** (`src/chasti_peel.cpp`, written by Gemini). The odd pairs are split once more: about 32% of the odd labels, a random half of those around 0.8k, are held back. Stage 1 places the other odd pairs, which leaves only about a quarter of the exact conditions. Before going on, the program tests in about a millisecond whether the leftover can still be completed, and drops most leftovers. Stage 2 places the held-back pairs, with an exact search over one or two exchanges when few violations remain; stage 3 places the even pairs. An earlier split of ours by the parity of the larger magnitude had failed, and we had wrongly blamed a lack of freedom.
+
+Paired runs at the same time on the same instances, 6 threads each, our own check with new seeds; seconds of one thread per solution:
+
+| n | two parts | three stages |
+|---:|---:|---:|
+| 673 | 4.3 (28 solutions) | 1.0 (116) |
+| 801 | 43 (10, measured earlier) | 5.5 (65) |
+| 901 | about 240 (only 2) | 10.7 (45) |
+
+**Which boards are easy?** Look at the multipliers of the rows in the fractional solution. The six solved boards we looked at (785 to 905) each have a start whose multipliers span 27 to 48 units; two boards that resisted, 769 and 781, have none below 78. `pravilo.py` now tries the starts with the smallest span first. Four instances from tight boards (761, 873, 889, 1001) were not solved by either program in Gemini's tests.
 
 **Graphics card** (`src/karta.cpp`, optional). The same search as an OpenGL 4.5 compute shader. One chain is served by a group of 256 invocations, and its price table lives in the card's fast shared memory. On an integrated Radeon 680M the card alone makes about 1.9 times as many moves per second as 12 processor threads (Ryzen 7 7735HS) at n = 401 and about the same number at 601 and 673. Card and processor together give about 1.7 times the processor alone at 673. If the program is built, `pravilo.py` uses it by itself (`CARD=0` turns it off). `src/karta2.cpp` does the same for the two-part search: the card places the odd pairs, the processor completes them. Alone it finished a placement in about 0.5 s on average at n = 601 and about 16 s at n = 801 (4 successes in 64 s), roughly the work of four to six processor threads. Build: `g++ -O3 -march=native -std=c++17 -o build/karta src/karta.cpp -lEGL -lOpenGL`, and the same for `karta2`. Both handle boards up to n = 1021.
 
@@ -120,7 +130,7 @@ Tests of the list: on all boards up to 17 it contains the lines of every orthodo
 2. Build (Linux, g++, Python 3, no packages needed):
    ```sh
    mkdir -p build
-   for p in otzhig otzhig2 otzhig90 uzly90 vstrecha detali sborka skachki90 skachki2 chasti ves ocenka ocenka4 uzly zapret zapret2 perebor proverka2; do g++ -O3 -march=native -std=c++17 -include array -include cmath -pthread -o build/$p src/$p.cpp; done
+   for p in otzhig otzhig2 otzhig90 uzly90 vstrecha detali sborka skachki90 skachki2 chasti chasti_peel ves ocenka ocenka4 uzly zapret zapret2 perebor proverka2; do g++ -O3 -march=native -std=c++17 -include array -include cmath -pthread -o build/$p src/$p.cpp; done
    ```
 3. Search: `python3 src/pravilo.py 761 60 8 12345 16` (board, seconds per search, processes, seed, number of searches). `python3 src/polovina.py` takes the first four and lists cores by search instead of by formula.
 4. Check: `python3 check.py rezultaty/q761_381.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
@@ -142,7 +152,7 @@ Search settings and ranges are recorded in [itogi.md](itogi.md) (in Russian) and
 - J. Davies, [queen-domination](https://github.com/jasondavies/queen-domination), including boards 201, 225, 229, 233, 237 and 239
 
 ## Use of AI
-The programs, the searches and this text were made with Claude (Anthropic), directed by the repository owner.
+The programs, the searches and this text were made with Claude (Anthropic), directed by the repository owner. The three-stage search (`chasti_peel.cpp`, `dvizhok_peel.h`) was written by Gemini (Google).
 
 ## License
 [MIT](LICENSE), for the programs and the placements.
