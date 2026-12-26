@@ -35,7 +35,7 @@ def instance(h,o,y,Q):
 def attempt(n,c,seed,sec):
     h=(n-1)//2; o,y,Q,U,V,A=c; t=time.time(); j=0; left=sec; inp=' '.join(map(str,[len(U)]+U+V+[len(A)]+A))
     while left>.2:
-        r=subprocess.run([B+'/otzhig2',str(seed+j),str(left),'0.6','0.02','odd'],input=inp,capture_output=True,text=True).stdout.split('\n')
+        r=subprocess.run([B+'/skachki2',str(seed+j),str(left),'0.6','0.05','odd'],input=inp,capture_output=True,text=True).stdout.split('\n')
         if not r[0].startswith('FOUND'): return None,r[0],seed+j
         q=place(h,Q,[tuple(map(int,l.split())) for l in r[1:] if l.strip()])
         if q: return [(a//2,b//2) for a,b in q[1:]],r[0],seed+j          # drop the centre queen, undo the doubling

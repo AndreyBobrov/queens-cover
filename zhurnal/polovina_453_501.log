@@ -1,0 +1,4 @@
+453 FOUND core 6 excess (-66, -31, 39, 58) FOUND it=1390105 sec=9.03 low=9588 total 9.0s attempts 1 seed 455 both checks True starts 0:1 4:0 6:6 151s
+461 FOUND core 8 excess (-200, -41, 47, 194) FOUND it=1936796 sec=12.83 low=12347 total 12.8s attempts 1 seed 6463 both checks True starts 0:0 4:0 6:2 8:73 185s
+465 FOUND core 6 excess (-160, -59, 67, 152) FOUND it=1244930 sec=5.24 low=6453 total 5.2s attempts 1 seed 2467 both checks True starts 0:0 4:0 6:16 66s
+469 FOUND core 4 excess (-130, -15, 33, 112) FOUND it=740539 sec=4.99 low=4952 total 5.0s attempts 1 seed 8471 both checks True starts 0:0 4:12 58s

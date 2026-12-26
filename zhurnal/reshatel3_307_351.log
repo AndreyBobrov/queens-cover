@@ -1,0 +1,7 @@
+usable/all knots: 307:0/0 311:0/0 315:4/156 319:0/0 323:4/156 327:72/290 331:36/308 335:0/0 339:0/0 343:0/0 347:32/152 351:0/152 27s
+323 FOUND knot of 6 excess (-182, 80, 102) lnN 102.2 seed 31332 FOUND it=507864 sec=1.35 low=8806 both checks True
+331 FOUND knot of 6 excess (-178, -22, 200) lnN 110.9 seed 32108 FOUND it=1209238 sec=3.22 low=24834 both checks True
+347 FOUND knot of 8 excess (-270, 54, 216) lnN 110.3 seed 133660 FOUND it=1602839 sec=5.20 low=22759 both checks True
+327 FOUND knot of 8 excess (-224, -42, 266) lnN 107.0 seed 131721 FOUND it=822929 sec=4.12 low=16128 both checks True
+315 FOUND knot of 8 excess (-98, -38, 136) lnN 95.4 seed 130559 FOUND it=691270 sec=5.84 low=12523 both checks True
+not found: 307[] 311[] 319[] 335[] 339[] 343[] 351[] wall 46s

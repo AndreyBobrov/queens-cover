@@ -68,11 +68,11 @@ Do (n+1)/2 queens suffice?
 | 441 | 221 | 19 | **found here**: [placement](rezultaty/q441_221.json) |
 | 445 | 223 | 52 | **found here**: [placement](rezultaty/q445_223.json) |
 | 449 | 225 | 47 | **found here**: [placement](rezultaty/q449_225.json) |
-| 453 | 227 | 21 | open, free to take |
+| 453 | 227 | 21 | **found here**: [placement](rezultaty/q453_227.json) |
 | 457 | 229 | 12 | **found here**: [placement](rezultaty/q457_229.json) |
-| 461 | 231 | 16 | open, free to take |
-| 465 | 233 | 27 | open, free to take |
-| 469 | 235 | 30 | open, free to take |
+| 461 | 231 | 16 | **found here**: [placement](rezultaty/q461_231.json) |
+| 465 | 233 | 27 | **found here**: [placement](rezultaty/q465_233.json) |
+| 469 | 235 | 30 | **found here**: [placement](rezultaty/q469_235.json) |
 | 473 | 237 | 6 | open, free to take |
 | 477 | 239 | 14 | open, free to take |
 | 481 | 241 | 26 | open, free to take |
@@ -83,7 +83,7 @@ Do (n+1)/2 queens suffice?
 
 ## Beyond 500
 
-Placements of (n+1)/2 queens found here. Boards not listed were not solved or not tried.
+Placements of (n+1)/2 queens found here for n = 4k+1. Boards not listed were not solved or not tried.
 
 | n | queens | placement |
 |---:|---:|---|
@@ -94,3 +94,22 @@ Placements of (n+1)/2 queens found here. Boards not listed were not solved or no
 | 569 | 285 | [file](rezultaty/q569_285.json) |
 | 593 | 297 | [file](rezultaty/q593_297.json) |
 | 721 | 361 | [file](rezultaty/q721_361.json) |
+
+## Boards n = 4k+3
+
+Placements of (n+1)/2 queens found here. For the status of the other boards up to 303 see the README.
+
+| n | queens | placement |
+|---:|---:|---|
+| 211 | 106 | [file](rezultaty/q211_106.json) |
+| 223 | 112 | [file](rezultaty/q223_112.json) |
+| 271 | 136 | [file](rezultaty/q271_136.json) |
+| 295 | 148 | [file](rezultaty/q295_148.json) |
+| 315 | 158 | [file](rezultaty/q315_158.json) |
+| 323 | 162 | [file](rezultaty/q323_162.json) |
+| 327 | 164 | [file](rezultaty/q327_164.json) |
+| 331 | 166 | [file](rezultaty/q331_166.json) |
+| 347 | 174 | [file](rezultaty/q347_174.json) |
+| 363 | 182 | [file](rezultaty/q363_182.json) |
+| 367 | 184 | [file](rezultaty/q367_184.json) |
+| 443 | 222 | [file](rezultaty/q443_222.json) |
