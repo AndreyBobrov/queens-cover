@@ -4,13 +4,13 @@
 How few queens can occupy or attack every square of an n×n board? For n = 4k+1 at least (n+1)/2 are needed (Weakley). **On which boards is (n+1)/2 enough, and is there one method that finds the placements?** Each board is a separate task, and an answer can be checked in seconds, so anyone can join, with or without an AI agent.
 
 ## Results so far
-Placements of (n+1)/2 queens, which is optimal, for 176 boards. 164 have n = 4k+1:
+Placements of (n+1)/2 queens, which is optimal, for 177 boards. 165 have n = 4k+1:
 
-**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-757, 765, 773, 777, 785, 789, 797-809, 817, 825-833, 841-849, 857-865, 877-885, 897-905, 913, 921, 925, 937, 941, 957** (ranges in steps of 4; files in [rezultaty](rezultaty))
+**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-757, 765, 773-789, 797-809, 817, 825-833, 841-849, 857-865, 877-885, 897-905, 913, 921, 925, 937, 941, 957** (ranges in steps of 4; files in [rezultaty](rezultaty))
 
 The other 12 have n = 4k+3: **211**, **223**, **271**, **295**, **315**, **323**, **327**, **331**, **347**, **363**, **367** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 757 is now covered**; the first open one is 761. The largest solved board is 957. See [BOARDS.md](BOARDS.md).
 
-We did not find these 176 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
+We did not find these 177 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
 
 The other files in `rezultaty/` are boards that were already known; they served as tests.
 
@@ -67,7 +67,7 @@ Paired runs at the same time on the same instances, 6 threads each, our own chec
 | 801 | 43 (10, measured earlier) | 5.5 (65) |
 | 901 | about 240 (only 2) | 10.7 (45) |
 
-**Which boards are easy?** Look at the multipliers of the rows in the fractional solution. The five solved boards we looked at (785, 805, 861, 885, 905) each have a start whose multipliers span 27 to 48 units; two boards that resisted, 769 and 781, have none below 78. `pravilo.py` now tries the starts with the smallest span first. Four instances from tight boards (761, 873, 889, 1001) were not solved by either program in Gemini's tests.
+**Which boards are easy?** Look at the multipliers of the rows in the fractional solution. The five solved boards we looked at (785, 805, 861, 885, 905) each have a start whose multipliers span 27 to 48 units; two boards that resisted, 769 and 781, had none below 78 among the starts tried. Cores of eight queens gave 781 a start with 62, and the board was solved; for 769 nothing below 225 was found. `pravilo.py` now tries the starts with the smallest span first. Four instances from tight boards (761, 873, 889, 1001) were not solved by either program in Gemini's tests.
 
 **Graphics card** (`src/karta.cpp`, optional). The same search as an OpenGL 4.5 compute shader. One chain is served by a group of 256 invocations, and its price table lives in the card's fast shared memory. On an integrated Radeon 680M the card alone makes about 1.9 times as many moves per second as 12 processor threads (Ryzen 7 7735HS) at n = 401 and about the same number at 601 and 673. Card and processor together give about 1.7 times the processor alone at 673. If the program is built, `pravilo.py` uses it by itself (`CARD=0` turns it off). `src/karta2.cpp` does the same for the two-part search: the card places the odd pairs, the processor completes them. Alone it finished a placement in about 0.5 s on average at n = 601 and about 16 s at n = 801 (4 successes in 64 s), roughly the work of four to six processor threads. Build: `g++ -O3 -march=native -std=c++17 -o build/karta src/karta.cpp -lEGL -lOpenGL`, and the same for `karta2`. Both handle boards up to n = 1021.
 
