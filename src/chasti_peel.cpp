@@ -309,6 +309,7 @@ int main(int ac, char** av) {
     sort(Us.begin(), Us.end(), by_c); sort(Vs.begin(), Vs.end(), by_c);
 
     static const set<int> empty_set;
+    const bool old_end = getenv("OLDEND"), more = getenv("MANY"); long end_inf = 0, end_fail = 0, found = 0;   // OLDEND: the former last step; MANY: go on after a solution
     vector<char> allh(N + 1, 1);
     vector<float> one(N + 1, 1.f);
 
@@ -428,7 +429,9 @@ int main(int ac, char** av) {
                             }
                         }
                         static const double dT[4] = {0.0, -0.15, -0.25, +0.08};
-                        for (int rt = 0; rt < restarts2a && el() < lim; rt++) {
+                        int tries2a = 0;                                    // further attempts when only the even pairs failed
+                        bool done_here = false;
+                        for (int rt = 0; rt < restarts2a && !done_here && el() < lim; rt++) {
                             double Tr = max(0.35, T2a + dT[rt & 3]);
                             vector<float> g2a_v(N + 1, 0);
                             for (int m = 1; m <= k; m++) g2a_v[m] = max(-25.f, min(25.f, (float)(-.7 * Tr * sub_oc.g[m])));
@@ -456,12 +459,22 @@ int main(int ac, char** av) {
                                     g2b_v[m] = max(-25.f, min(25.f, (float)(-.7 * 0.9 * sub_oc.g[m])));
                                 }
                                 if (ok) {
-                                    Eng F2; F2.init(pu[sm], pv[sm], N, rest2, allh, t2b_v, g2b_v, one, 0.9, 0.05, &sub_oc.may);
-                                    for (long q = 0; q < 600000 && F2.bad; q++) {
-                                        if ((q & 1023) == 0 && el() >= lim) break;
-                                        F2.step();
-                                        if (F2.bad > 0 && F2.bad <= 2 && F2.try_finish_rec(1)) break;
+                                    // The even pairs get a fractional solution of their own (Gemini): an impossible rest is dropped at once, a possible one gets its own multipliers
+                                    OcenkaOut last; if (!old_end) last = run_ocenka(k, N, pu[sm], pv[sm], rest2, empty_set, empty_set, false);
+                                    if (!old_end && last.res >= 0.0005) { end_inf++; if (tries2a < 8) { tries2a++; rt--; } continue; }
+                                    Eng F2;
+                                    for (int e = 0; e < (old_end ? 1 : 3); e++) {
+                                        const double Te = old_end ? 0.9 : e == 0 ? 0.60 : e == 1 ? 0.75 : 0.90;
+                                        if (!old_end) for (int m = 1; m <= k; m++) g2b_v[m] = rest2[m] ? max(-25.f, min(25.f, (float)(-.5 * Te * last.g[m]))) : 0.f;
+                                        F2 = Eng(); F2.init(pu[sm], pv[sm], N, rest2, allh, t2b_v, g2b_v, one, Te, 0.05, old_end ? &sub_oc.may : &last.may);
+                                        for (long q = 0; q < (old_end ? 600000 : 200000) && F2.bad; q++) {
+                                            if ((q & 1023) == 0 && el() >= lim) break;
+                                            F2.step();
+                                            if (F2.bad > 0 && F2.bad <= 2 && F2.try_finish_rec(1)) break;
+                                        }
+                                        if (!F2.bad) break;
                                     }
+                                    if (F2.bad) { end_fail++; if (!old_end && tries2a < 8) { tries2a++; rt--; } }
                                     if (!F2.bad) {
                                         tot_t2a += el() - zf;
                                         printf("FOUND sec=%.2f spl=%d st1=%ld sk=%ld feas=%ld hlth=%ld fin=%d (oc=%.2fs t1=%.2fs tf=%.2fs t2a=%.2fs hard1=%d ln2=%.1f)\n",
@@ -469,8 +482,9 @@ int main(int ac, char** av) {
                                         for (int i = 0; i < E.h; i++) printf("%d %d\n", E.X[i], E.Y[i]);
                                         for (int i = 0; i < F1.h; i++) printf("%d %d\n", F1.X[i], F1.Y[i]);
                                         for (int i = 0; i < F2.h; i++) printf("%d %d\n", F2.X[i], F2.Y[i]);
-                                        puts(""); fflush(stdout);
-                                        return 0;
+                                        puts(""); fflush(stdout); found++;
+                                        if (!more) return 0;
+                                        done_here = true;
                                     }
                                 }
                             }
@@ -500,8 +514,9 @@ int main(int ac, char** av) {
             }
         }
     }
+    fprintf(stderr, "even pairs: impossible %ld, not found %ld, found %ld | ", end_inf, end_fail, found);
     fprintf(stderr, "fr=%.2f spl=%d oc=%.2fs | st1=%ld(t1=%.2fs) sk=%ld feas=%ld hlth=%ld(tf=%.2fs) st2a=%ld fin=%ld(t2a=%.2fs)\n",
             frac, splits_tried, tot_oc, tot_n1, tot_t1, tot_sk, tot_feas, tot_healthy, tot_tf, tot_n2a, tot_fin, tot_t2a);
-    printf("NONE\n");
-    return 1;
+    if (!found) printf("NONE\n");
+    return found ? 0 : 1;
 }
