@@ -42,7 +42,7 @@ Do (n+1)/2 queens suffice?
 | 337 | 169 | 21 | **found here**: [placement](rezultaty/q337_169.json) |
 | 341 | 171 | 13 | open, free to take |
 | 345 | 173 | 19 | open, free to take |
-| 349 | 175 | 29 | open, free to take |
+| 349 | 175 | 29 | **found here**: [placement](rezultaty/q349_175.json) |
 | 353 | 177 | 12 | open, free to take |
 | 357 | 179 | 8 | open, free to take |
 | 361 | 181 | 13 | open, free to take |
@@ -80,3 +80,16 @@ Do (n+1)/2 queens suffice?
 | 489 | 245 | 37 | open, free to take |
 | 493 | 247 | 8 | open, free to take |
 | 497 | 249 | 17 | open, free to take |
+
+## Beyond 500
+
+Placements of (n+1)/2 queens found here. Boards not listed were not solved or not tried.
+
+| n | queens | placement |
+|---:|---:|---|
+| 509 | 255 | [file](rezultaty/q509_255.json) |
+| 521 | 261 | [file](rezultaty/q521_261.json) |
+| 561 | 281 | [file](rezultaty/q561_281.json) |
+| 569 | 285 | [file](rezultaty/q569_285.json) |
+| 593 | 297 | [file](rezultaty/q593_297.json) |
+| 721 | 361 | [file](rezultaty/q721_361.json) |

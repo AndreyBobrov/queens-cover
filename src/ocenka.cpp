@@ -1,6 +1,7 @@
 // Estimate ln(number of matchings) for an instance by maximum entropy with a Gaussian correction.
 // stdin lines: id k |U| U.. |V| V.. |A| A..   (A = coordinate magnitudes used by the core, one entry per use)
 // output: id lnN  max-residual   (residual > 0.01 means no fractional solution was reached: probably infeasible)
+#pragma GCC optimize("O3,fast-math")
 #include <cstdio>
 #include <cstdlib>
 #include <cmath>

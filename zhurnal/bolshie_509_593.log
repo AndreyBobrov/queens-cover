@@ -1,0 +1,25 @@
+509 ([171, 234], []) [] knots 0 usable 0 lnN/size [] 3s
+509 ([116], [184]) [] knots 26 usable 12 lnN/size [(0.78, 116), (0.78, 116), (0.78, 114)] 3s
+509 ([195], [215]) [] knots 0 usable 0 lnN/size [] 3s
+517 ([86, 217], []) [] knots 0 usable 0 lnN/size [] 4s
+517 ([122, 199], []) [] knots 0 usable 0 lnN/size [] 5s
+517 ([151, 178], []) [] knots 0 usable 0 lnN/size [] 6s
+521 ([146], [238]) [] knots 36 usable 12 lnN/size [(0.85, 124), (0.85, 124), (0.85, 124)] 6s
+525 ([11, 150], []) [] knots 0 usable 0 lnN/size [] 7s
+537 ([17, 232], []) [] knots 0 usable 0 lnN/size [] 9s
+537 ([137, 188], []) [] knots 0 usable 0 lnN/size [] 10s
+561 ([72], [274]) [] knots 36 usable 12 lnN/size [(0.74, 126), (0.73, 126), (0.73, 126)] 10s
+561 ([176], [222]) [] knots 36 usable 12 lnN/size [(0.88, 134), (0.88, 134), (0.87, 134)] 10s
+565 ([19, 124], []) [] knots 0 usable 0 lnN/size [] 11s
+569 ([6], [208]) [] knots 0 usable 0 lnN/size [] 13s
+569 ([64], [198]) [] knots 36 usable 12 lnN/size [(0.8, 130), (0.8, 130), (0.79, 136)] 17s
+569 ([120], [170]) [] knots 36 usable 12 lnN/size [(0.88, 136), (0.88, 136), (0.88, 136)] 21s
+593 ([200], [284]) [] knots 29 usable 12 lnN/size [(0.86, 140), (0.82, 134), (0.82, 134)] 25s
+593 ([141], [225]) [] knots 36 usable 12 lnN/size [(0.8, 142), (0.79, 142), (0.79, 142)] 30s
+no line set: []
+593 FOUND FOUND it=1659349 sec=20.40 low=1300 knot [(12, 284), (200, 12), (221, 9), (75, 221), (197, 75), (33, 197), (155, 33), (9, 155)] excess ([200], [284]) both checks True 51s
+521 FOUND FOUND it=2973897 sec=25.05 low=10180 knot [(10, 238), (146, 10), (197, 41), (51, 197), (187, 51), (41, 187)] excess ([146], [238]) both checks True 55s
+509 FOUND FOUND it=5093949 sec=41.57 low=6144 knot [(36, 184), (32, 36), (116, 32), (169, 17), (51, 169), (135, 51), (17, 135), (28, 8), (24, 28), (44, 24), (8, 44)] excess ([116], [184]) both checks True 72s
+569 FOUND FOUND it=2809850 sec=17.34 low=6667 knot [(16, 170), (120, 16), (137, 17), (33, 137), (153, 33), (17, 153)] excess ([120], [170]) both checks True 93s
+561 FOUND FOUND it=4171549 sec=25.23 low=2152 knot [(28, 222), (176, 28), (213, 9), (37, 213), (185, 37), (9, 185)] excess ([176], [222]) both checks True 101s
+found 5 wall 117s
