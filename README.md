@@ -4,13 +4,13 @@
 How few queens can occupy or attack every square of an n×n board? For n = 4k+1 at least (n+1)/2 are needed (Weakley). **On which boards is (n+1)/2 enough, and is there one method that finds the placements?** Each board is a separate task, and an answer can be checked in seconds, so anyone can join, with or without an AI agent.
 
 ## Results so far
-Placements of (n+1)/2 queens, which is optimal, for 252 boards. 240 have n = 4k+1:
+Placements of (n+1)/2 queens, which is optimal, for 253 boards. 241 have n = 4k+1:
 
-**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-1093, 1101, 1105, 1117-1129, 1137-1149, 1157, 1165, 1173-1185, 1193, 1197, 1205, 1209, 1221, 1229, 1321** (ranges in steps of 4; files in [rezultaty](rezultaty))
+**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-1105, 1117-1129, 1137-1149, 1157, 1165, 1173-1185, 1193, 1197, 1205, 1209, 1221, 1229, 1321** (ranges in steps of 4; files in [rezultaty](rezultaty))
 
-The other 12 have n = 4k+3: **211**, **223**, **271**, **295**, **315**, **323**, **327**, **331**, **347**, **363**, **367** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 1093 is now covered**; the first open one is 1097. The largest solved board is 1321. See [BOARDS.md](BOARDS.md).
+The other 12 have n = 4k+3: **211**, **223**, **271**, **295**, **315**, **323**, **327**, **331**, **347**, **363**, **367** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 1105 is now covered**; the first open one is 1109. The largest solved board is 1321. See [BOARDS.md](BOARDS.md).
 
-We did not find these 252 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
+We did not find these 253 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
 
 The other files in `rezultaty/` are boards that were already known; they served as tests.
 
@@ -169,12 +169,12 @@ Tests of the list: on all boards up to 17 it contains the lines of every orthodo
    mkdir -p build
    for p in otzhig otzhig2 otzhig90 uzly90 vstrecha zamena mesta detali sborka skachki90 skachki2 chasti chasti_peel ves ocenka ocenka4 uzly zapret zapret2 perebor proverka2; do g++ -O3 -march=native -std=c++17 -include array -include cmath -pthread -o build/$p src/$p.cpp; done
    ```
-3. Search: `python3 src/pravilo.py 1097 60 8 12345 16` (board, seconds per search, processes, seed, number of searches). `python3 src/polovina.py` takes the first four and lists cores by search instead of by formula.
-4. Check: `python3 check.py rezultaty/q1097_549.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
+3. Search: `python3 src/pravilo.py 1109 60 8 12345 16` (board, seconds per search, processes, seed, number of searches). `python3 src/polovina.py` takes the first four and lists cores by search instead of by formula.
+4. Check: `python3 check.py rezultaty/q1109_555.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
 5. No luck? The settings you tried are useful too. A failed search does not prove that no placement exists.
 
 **Open questions we would like help with**
-- Board 1097 and beyond: the search time still grows quickly with n. What would make it grow more slowly? The folder [zamer](zamer) has fixed instances, a benchmark and the times to beat.
+- Board 1109 and beyond: the search time still grows quickly with n. What would make it grow more slowly? The folder [zamer](zamer) has fixed instances, a benchmark and the times to beat.
 - Where do the sets of the third kind end? And can the numerical refutations of the other sets be turned into exact certificates?
 - Boards 79, 87, 95, 103, 111 and 119: can non-orthodox placements of (n+1)/2 queens be excluded without months of SAT solving?
 - Is there an independent proof of the lemma, or a formal one in Lean?
