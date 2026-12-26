@@ -93,7 +93,7 @@ def choices(n,big=False):
             if u*u==R-t*t and t<u<=2*k and (t-u)%2==0: out[('b',t,u,p)]=(min(t,u)/k,R/k/k,(t,-t,u,-u),[],L+[t],L+[u],[])
     return sorted(out.values(),key=lambda z:-z[0])
 if __name__=='__main__':
-    from polovina import attempt, finish, card, CARD, THREE, PARTS
+    from polovina import attempt, finish, card, CARD, THREE, FOUR, PARTS
     import threading
     from poisk import covers
     from obzor import second, name
@@ -130,9 +130,13 @@ if __name__=='__main__':
             q,r=attempt(n,('',c[3],c[4],c[5],c[6]),seed+1000*i+n,sec,T,eta)
             if q: tell(c,q,r,seed+1000*i+n)
             elif r!='skip': best.append(r)
-        byid={}; S=[('',c[3],c[4],c[5],c[6]) for c in C]; byid={id(z):c for z,c in zip(S,C)}; gpu=threading.Thread(target=card,args=(n,S,seed+7*n,sec*-(-per//w),T,eta,lambda z,q,r:tell(byid[id(z)],q,r,int(r.split()[-1])))) if CARD and (n<1022 or THREE) else None; w2=max(1,w//4) if gpu and THREE and n>=PARTS else w # the other threads serve the card
+        byid={}; S=[('',c[3],c[4],c[5],c[6]) for c in C]; byid={id(z):c for z,c in zip(S,C)}; gpu=threading.Thread(target=card,args=(n,S,seed+7*n,sec*-(-per//w),T,eta,lambda z,q,r:tell(byid[id(z)],q,r,int(r.split()[-1])))) if CARD and (n<1022 or THREE) else None; w2=0 if gpu and FOUR and n>=PARTS else max(1,w//4) if gpu and THREE and n>=PARTS else w # the other threads serve the card
+        t1=time.time()
         if gpu: gpu.start()
-        with ThreadPoolExecutor(w2) as ex: list(ex.map(one,range(w2*-(-per//w))))
+        if gpu and not w2:                                                      # karta4 uses the card and all threads; if the card gives up at once, search on the processor
+            gpu.join(); w2=w if not ok and time.time()-t1<5 else 0
+        if w2:
+            with ThreadPoolExecutor(w2) as ex: list(ex.map(one,range(w2*-(-per//w))))
         if gpu: gpu.join()
         done+=ok
         if not ok: print(head,'not found',*[b[:14]+b[-22:] for b in best[:4]],'%.0fs'%(time.time()-t),flush=True)

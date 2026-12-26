@@ -53,13 +53,14 @@ def heat2(n): return str(round(min(.5,max(.39,.55-(n-400)*.0006)),3))
 def heat(n): return str(round(min(.65,max(.42,.65-(n-400)*.0008)),3))
 CARD=os.environ.get('CARD','1')!='0' and os.path.exists(B+'/karta')
 THREE=CARD and PEEL and os.path.exists(B+'/karta3')                             # the three-stage search on the card, with processor threads of its own
-HELP=int(os.environ.get('HELP','9'))                                        # their number
+FOUR=THREE and os.path.exists(B+'/karta4') and os.environ.get('CARD4','1')!='0'   # Gemini's karta4: the same search, much faster on tight boards; it takes all threads
+HELP=int(os.environ.get('HELP','12' if FOUR else '9'))                                        # their number
 def card(n,S,seed,sec,T,eta,tell):
     """the graphics card as one more searcher (karta; for large boards karta3, three stages, or karta2, two parts): 24 chains on each start in turn; tell(start, queens, text) returns True when the board is done"""
     k=(n-1)//4; end=time.time()+sec; i=0
     while (left:=end-time.time())>2 and n not in STOP:
         s=S[i%len(S)]; _,Q,U,V,A=s; i+=1; three=THREE and n>=PARTS; two=not three and n>=PARTS and os.path.exists(B+'/karta2'); run=str(min(left,max(25,sec/len(S))))
-        p=subprocess.Popen([B+'/karta3',str(seed+i),run,'24','800',str(HELP)] if three else [B+'/karta2',str(seed+i),run,heat2(n) if T=='auto' else T,'0.03','24','800','0.9','600000','0.2'] if two else [B+'/karta',str(seed+i),run,heat(n) if T=='auto' else T,eta,'24','1000'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True,env=dict(os.environ,MORE='1',VAR='200') if three else None); LIVE.add((n,p))
+        p=subprocess.Popen([B+('/karta4' if FOUR else '/karta3'),str(seed+i),run,'24','800',str(HELP)] if three else [B+'/karta2',str(seed+i),run,heat2(n) if T=='auto' else T,'0.03','24','800','0.9','600000','0.2'] if two else [B+'/karta',str(seed+i),run,heat(n) if T=='auto' else T,eta,'24','1000'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True,env=dict(os.environ,MORE='1',VAR='200') if three else None); LIVE.add((n,p))
         if n in STOP: p.terminate()
         try:
             p.stdin.write(' '.join(map(str,[len(U)]+U+V+[len(A)]+A))+('\n' if three else ' '+hint(k,U,V,A)+(' '+small(k,U,V,A) if two else ''))); p.stdin.close(); head=None; pairs=[]

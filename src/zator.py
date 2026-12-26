@@ -9,7 +9,7 @@ from obzor import second, name
 sec,w=float(sys.argv[2]),int(sys.argv[3]); seed=int(sys.argv[4]) if len(sys.argv)>4 else 1; f=lambda z:f"{len(z)} {' '.join(map(str,z))}"
 for n in map(int,sys.argv[1].split(',')):
     k=(n-1)//4; r,c=starts(n,w)[0]; U,V,A=c[4:7]
-    p=subprocess.run([H+'/../build/karta3',str(seed),str(sec),'24','800',str(w)],input=f"{len(U)} {' '.join(map(str,U+V))} {f(A)}\n",capture_output=True,text=True,env=dict(os.environ,MORE='1',VAR='200')); pairs=None; done=False; full=0
+    p=subprocess.run([H+'/../build/'+('karta4' if os.path.exists(H+'/../build/karta4') and os.environ.get('CARD4','1')!='0' else 'karta3'),str(seed),str(sec),'24','800',str(w)],input=f"{len(U)} {' '.join(map(str,U+V))} {f(A)}\n",capture_output=True,text=True,env=dict(os.environ,MORE='1',VAR='200')); pairs=None; done=False; full=0
     for l in p.stdout.split('\n'):
         if l.startswith('FOUND'): pairs=[]
         elif l.strip() and pairs is not None: pairs.append(tuple(map(int,l.split())))
