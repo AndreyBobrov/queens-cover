@@ -1,0 +1,3 @@
+fr=0.32 spl=33 oc=3.74s | st1=2615(t1=42.84s) sk=218 feas=1 hlth=0(tf=12.75s) st2a=0 fin=0(t2a=0.00s)
+fr=0.32 spl=32 oc=3.45s | st1=2637(t1=41.36s) sk=201 feas=5 hlth=4(tf=12.49s) st2a=0 fin=0(t2a=2.43s)
+fr=0.32 spl=31 oc=3.58s | st1=2494(t1=37.43s) sk=340 feas=4 hlth=3(tf=15.51s) st2a=0 fin=0(t2a=2.53s)

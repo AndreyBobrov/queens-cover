@@ -28,6 +28,7 @@ def spread(C,most):
     D={}
     for c in C: D.setdefault(tuple(sorted(map(abs,c[2]))),[]).append(c)
     L=[v[::max(1,len(v)*len(D)//most)] for v in D.values()]; return [v[i] for i in range(max(map(len,L))) for v in L if i<len(v)][:most]
+FAST=os.path.exists(H+'/../build/ocenka2')
 SPREAD={}                                                                  # start -> spread of its multipliers
 def rated(n,C,w):
     """choices with a fractional solution, the easiest first: a small spread of the multipliers of the magnitudes means room everywhere
@@ -36,9 +37,11 @@ def rated(n,C,w):
     import subprocess, polovina
     k=(n-1)//4
     def rate(c):
-        U,V,A=c[4],c[5],c[6]; o=subprocess.run([H+'/../build/ocenka','1','0.001','m'],input=f"0 {k} {len(U)} {' '.join(map(str,U))} {len(V)} {' '.join(map(str,V))} {len(A)} {' '.join(map(str,A))}",capture_output=True,text=True).stdout.split()
+        U,V,A=c[4],c[5],c[6]; o=subprocess.run([H+'/../build/ocenka2','0.001'] if FAST else [H+'/../build/ocenka','1','0.001','m'],input=f"0 {k} {len(U)} {' '.join(map(str,U))} {len(V)} {' '.join(map(str,V))} {len(A)} {' '.join(map(str,A))}",capture_output=True,text=True).stdout.split()
         if float(o[2])>=.0005: return None
-        al=o[3:]; i=al.index('-1'); g=[x for x in map(float,al[i+1:]) if x]; SPREAD[(c[2],str(c[3]))]=max(g)-min(g)
+        al=o[3:]; i=al.index('-1'); g=[x for x in map(float,al[i+1:]) if x]
+        if max(g)-min(g)>1000: return None                                 # degenerate: the solution lies on the edge of the possible
+        SPREAD[(c[2],str(c[3]))]=max(g)-min(g)
         polovina.HINT[(k,tuple(U),tuple(V),tuple(A))]=[__import__('threading').Lock(),f"{i//3} "+' '.join(f'{al[j]} {al[j+1]}' for j in range(0,i,3))+' '+' '.join(al[i+1:])]
         return SPREAD[(c[2],str(c[3]))]
     with ThreadPoolExecutor(w) as ex: R=list(ex.map(rate,C))
@@ -90,7 +93,7 @@ def choices(n,big=False):
             if u*u==R-t*t and t<u<=2*k and (t-u)%2==0: out[('b',t,u,p)]=(min(t,u)/k,R/k/k,(t,-t,u,-u),[],L+[t],L+[u],[])
     return sorted(out.values(),key=lambda z:-z[0])
 if __name__=='__main__':
-    from polovina import attempt, finish, card, CARD
+    from polovina import attempt, finish, card, CARD, THREE, PARTS
     import threading
     from poisk import covers
     from obzor import second, name
@@ -98,7 +101,7 @@ if __name__=='__main__':
     for n in Ns:
         t=time.time(); C0=choices(n); C=C0 if os.environ.get('LIST') else rated(n,C0,w)
         if len(C)<3 or tight(C)>50:                                        # nothing easy yet: look at the cores of 8 queens as well
-            C0=choices(n,True); C=C0 if os.environ.get('LIST') else rated(n,spread(C0,600),w)
+            C0=choices(n,True); C=C0 if os.environ.get('LIST') else rated(n,spread(C0,4000 if FAST else 600),w)
         head=f'{n} choices {len(C0)}, possible {len(C)}, spread {tight(C) if C else 0:.0f} (no core {sum(not c[3] for c in C)}, 4 queens {sum(len(c[3])==4 for c in C)}, 6 queens {sum(len(c[3])==6 for c in C)}, 8 queens {sum(len(c[3])==8 for c in C)})'
         if os.environ.get('LIST') or not C: print(head,[(round(c[0],2),round(c[1],1),c[2]) for c in C[:3]],flush=True); continue
         ok=False; best=[]
@@ -119,9 +122,9 @@ if __name__=='__main__':
             q,r=attempt(n,('',c[3],c[4],c[5],c[6]),seed+1000*i+n,sec,T,eta)
             if q: tell(c,q,r,seed+1000*i+n)
             elif r!='skip': best.append(r)
-        byid={}; S=[('',c[3],c[4],c[5],c[6]) for c in C]; byid={id(z):c for z,c in zip(S,C)}; gpu=threading.Thread(target=card,args=(n,S,seed+7*n,sec*-(-per//w),T,eta,lambda z,q,r:tell(byid[id(z)],q,r,int(r.split()[-1])))) if CARD and n<1022 else None
+        byid={}; S=[('',c[3],c[4],c[5],c[6]) for c in C]; byid={id(z):c for z,c in zip(S,C)}; gpu=threading.Thread(target=card,args=(n,S,seed+7*n,sec*-(-per//w),T,eta,lambda z,q,r:tell(byid[id(z)],q,r,int(r.split()[-1])))) if CARD and (n<1022 or THREE) else None; w2=max(1,w//4) if gpu and THREE and n>=PARTS else w # the other threads serve the card
         if gpu: gpu.start()
-        with ThreadPoolExecutor(w) as ex: list(ex.map(one,range(per)))
+        with ThreadPoolExecutor(w2) as ex: list(ex.map(one,range(w2*-(-per//w))))
         if gpu: gpu.join()
         done+=ok
         if not ok: print(head,'not found',*[b[:14]+b[-22:] for b in best[:4]],'%.0fs'%(time.time()-t),flush=True)

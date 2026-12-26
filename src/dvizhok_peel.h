@@ -12,7 +12,12 @@
 #include <random>
 #include <algorithm>
 #include <immintrin.h>
-using namespace std; typedef int16_t sh; static mt19937_64 rg; static const int U=256; static const sh INF=31500;
+using namespace std; typedef int16_t sh; 
+#ifndef RG_KIND
+#define RG_KIND static
+#endif
+RG_KIND mt19937_64 rg;                     // karta3.cpp makes it one per thread
+static const int U=256; static const sh INF=31500;
 
 struct Eng{
   int h,N,W; double T,eta;

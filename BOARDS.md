@@ -163,6 +163,7 @@ Placements of (n+1)/2 queens found here for n = 4k+1. Boards not listed were not
 | 805 | 403 | [file](rezultaty/q805_403.json) |
 | 809 | 405 | [file](rezultaty/q809_405.json) |
 | 817 | 409 | [file](rezultaty/q817_409.json) |
+| 821 | 411 | [file](rezultaty/q821_411.json) |
 | 825 | 413 | [file](rezultaty/q825_413.json) |
 | 829 | 415 | [file](rezultaty/q829_415.json) |
 | 833 | 417 | [file](rezultaty/q833_417.json) |
@@ -172,6 +173,7 @@ Placements of (n+1)/2 queens found here for n = 4k+1. Boards not listed were not
 | 857 | 429 | [file](rezultaty/q857_429.json) |
 | 861 | 431 | [file](rezultaty/q861_431.json) |
 | 865 | 433 | [file](rezultaty/q865_433.json) |
+| 873 | 437 | [file](rezultaty/q873_437.json) |
 | 877 | 439 | [file](rezultaty/q877_439.json) |
 | 881 | 441 | [file](rezultaty/q881_441.json) |
 | 885 | 443 | [file](rezultaty/q885_443.json) |
