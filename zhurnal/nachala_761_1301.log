@@ -21,3 +21,10 @@ fr=0.32 spl=6 oc=4.27s | st1=0(t1=0.00s) sk=0 feas=0 hlth=0(tf=0.00s) st2a=0 fin
 fr=0.32 spl=6 oc=4.34s | st1=0(t1=0.00s) sk=0 feas=0 hlth=0(tf=0.00s) st2a=0 fin=0(t2a=0.00s)
 1001 choices 12, possible 12, spread 65 (no core 0, 4 queens 0, 6 queens 0, 8 queens 0, 10 queens 0, empty centre 12) not found NONENONE NONENONE NONENONE 73s
 1005 choices 12, possible 12, spread 46 (no core 0, 4 queens 0, 6 queens 0, 8 queens 0, 10 queens 0, empty centre 12) FOUND choice 1 excess (377, -323, -2, -52) min 0.01 R/k2 2.0 graphics card, FOUND sec=5.88 card spl=68 tests=5350 feas=78 hlth=39 end=1, seed 7137 both checks True 52s
+fr=0.32 spl=6 oc=2.48s | st1=0(t1=0.00s) sk=0 feas=0 hlth=0(tf=0.00s) st2a=0 fin=0(t2a=0.00s)
+fr=0.32 spl=6 oc=2.57s | st1=0(t1=0.00s) sk=0 feas=0 hlth=0(tf=0.00s) st2a=0 fin=0(t2a=0.00s)
+fr=0.32 spl=6 oc=2.61s | st1=0(t1=0.00s) sk=0 feas=0 hlth=0(tf=0.00s) st2a=0 fin=0(t2a=0.00s)
+1009 choices 12, possible 12, spread 66 (no core 0, 4 queens 0, 6 queens 0, 8 queens 0, 10 queens 0, empty centre 12) not found NONENONE NONENONE NONENONE 73s
+1013 choices 12, possible 12, spread 50 (no core 0, 4 queens 0, 6 queens 0, 8 queens 0, 10 queens 12, empty centre 0) FOUND choice 1 excess (404, -364, 15, -55) min 0.06 R/k2 2.3 graphics card, FOUND sec=6.25 card spl=43 tests=3065 feas=69 hlth=17 end=2, seed 7193 both checks True 19s
+1017 choices 12, possible 12, spread 51 (no core 0, 4 queens 0, 6 queens 0, 8 queens 6, 10 queens 6, empty centre 0) FOUND choice 1 excess (332, -246, -25, -61) min 0.10 R/k2 1.4 graphics card, FOUND sec=5.47 card spl=31 tests=2121 feas=59 hlth=15 end=2, seed 7221 both checks True 17s
+1021 choices 12, possible 12, spread 57 (no core 0, 4 queens 0, 6 queens 0, 8 queens 0, 10 queens 0, empty centre 12) FOUND choice 2 excess (449, -377, 8, -80) min 0.03 R/k2 2.7 graphics card, FOUND sec=14.46 card spl=115 tests=8915 feas=33 hlth=24 end=9, seed 7250 both checks True 58s
