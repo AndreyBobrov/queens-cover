@@ -53,6 +53,7 @@ def third(n,lo=2.2,hi=6.5,ways=40,keep=6):
             C=[c for _,c in sorted(C,key=lambda c:-c[0])[:ways]]; W=lp(k,[c[4:7] for c in C],2)
             out+=[C[i] for i in sorted(W,key=lambda i:W[i][0])[:keep]]
     return [c for c in out if parity(k,c)]
+ENDS=float(os.environ.get('ENDS','4'))                                         # what a loose end costs, in units of the span: board 1201 lost 20 complete solutions with 5 ends, then the 5th one with 4 ends gave queens
 READY=all(os.path.exists(B+x) for x in ('linii','mesta','uzly','ocenka2'))
 def lines(n,w,kind,m,window=('0.3','7')):
     k=(n-1)//4; raw=subprocess.run([B+'linii',str(n),str(w),*window,kind,str(m)],capture_output=True,text=True).stdout; o=raw.strip().split('\n'); out=[]
@@ -86,7 +87,7 @@ def starts(n,w,sets=4,sec=3,rate=60):
             c=z[2]; o=subprocess.run([B+'ocenka2','2'],input=f'0 {k} {f(c[4])} {f(c[5])} {f(c[6])}\n',capture_output=True,text=True).stdout.split(); g=[x for x in map(float,o[4:]) if x]
             return (max(g)-min(g),c) if g and max(g)-min(g)<1000 else None
         out+=[(0,0,c) for c in third(n)]
-        return sorted((r for r in ex.map(span,out) if r),key=lambda r:r[0]-2*log(turns(r[1][3])))
+        return sorted((r for r in ex.map(span,out) if r),key=lambda r:r[0]-ENDS*log(turns(r[1][3])))
 if __name__=='__main__':
     for n in map(int,sys.argv[1].split(',')):
         t=time.time(); R=starts(n,int(sys.argv[2])); print(n,'starts',len(R),'spans',[round(r[0]) for r in R[:5]],*(['centre','empty' if any(x==0 for x,_ in R[0][1][3]) else 'queen','core of',len(R[0][1][3]),'turns %.2f'%turns(R[0][1][3]),'R/k2 %.2f'%R[0][1][1]] if R else []),'%.0fs'%(time.time()-t),flush=True)

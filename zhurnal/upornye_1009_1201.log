@@ -1,0 +1,14 @@
+1009 FOUND start 13s all 78s | span 66 good ? finished 4/4
+1141 FOUND start 20s all 151s | span 66 good 46 finished 2/1 ; span 66 good ? finished 2/2
+1197 FOUND start 28s all 288s | span 66 good 48 finished 0/0 ; span 66 good 54 finished 3/2 ; span 66 good 60 finished 0/0 ; span 66 good 56 finished 3/3
+1093 FOUND start 17s all 107s | span 72 good ? finished 4/4 ; span 72 good ? card
+1097 FOUND start 20s all 150s | span 72 good ? finished 1/1 ; span 72 good 48 finished 1/1
+1201 not found start 20s all 280s | span 74 good ? finished 7/6 ; span 74 good 21 finished 1/1 ; span 74 good 21 finished 1/1 ; span 74 good 17 finished 1/0
+1113 not found start 13s all 273s | span 75 good 66 finished 3/2 ; span 75 good 50 finished 2/1 ; span 75 good 45 finished 3/3 ; span 75 good ? finished 1/1
+1153 not found start 25s all 285s | span 76 good 53 finished 0/0 ; span 76 good 44 finished 0/0 ; span 76 good 50 finished 0/0 ; span 76 good 43 finished 0/0
+1169 FOUND start 16s all 81s | span 80 good 9 finished 1/1
+1109 not found start 10s all 271s | span 82 good 5 finished 0/0 ; span 82 good 7 finished 1/0 ; span 82 good 8 finished 0/0 ; span 82 good 5 finished 1/1
+1161 not found start 29s all 289s | span 82 good 30 finished 0/0 ; span 82 good 37 finished 0/0 ; span 82 good 25 finished 0/0 ; span 82 good 29 finished 0/0
+1133 not found start 14s all 114s | span 96 good 0 finished ? ; span 96 good 0 finished ? ; span 96 good 0 finished ? ; span 96 good 0 finished ?
+1189 not found start 26s all 126s | span 96 good 0 finished ? ; span 96 good 0 finished ? ; span 95 good 0 finished ? ; span 95 good 0 finished ?
+found 6 of 13
