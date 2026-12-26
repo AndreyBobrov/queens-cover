@@ -4,13 +4,13 @@
 How few queens can occupy or attack every square of an n×n board? For n = 4k+1 at least (n+1)/2 are needed (Weakley). **On which boards is (n+1)/2 enough, and is there one method that finds the placements?** Each board is a separate task, and an answer can be checked in seconds, so anyone can join, with or without an AI agent.
 
 ## Results so far
-Placements of (n+1)/2 queens, which is optimal, for 234 boards. 222 have n = 4k+1:
+Placements of (n+1)/2 queens, which is optimal, for 236 boards. 224 have n = 4k+1:
 
-**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-997, 1005, 1013-1073, 1081, 1089, 1101, 1105, 1121, 1125, 1145, 1149, 1157, 1177, 1185, 1205** (ranges in steps of 4; files in [rezultaty](rezultaty))
+**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-997, 1005, 1013-1073, 1081, 1089, 1101, 1105, 1121, 1125, 1145, 1149, 1157, 1177-1185, 1205, 1209** (ranges in steps of 4; files in [rezultaty](rezultaty))
 
-The other 12 have n = 4k+3: **211**, **223**, **271**, **295**, **315**, **323**, **327**, **331**, **347**, **363**, **367** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 997 is now covered**; the first open one is 1001. The largest solved board is 1205. See [BOARDS.md](BOARDS.md).
+The other 12 have n = 4k+3: **211**, **223**, **271**, **295**, **315**, **323**, **327**, **331**, **347**, **363**, **367** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 997 is now covered**; the first open one is 1001. The largest solved board is 1209. See [BOARDS.md](BOARDS.md).
 
-We did not find these 234 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
+We did not find these 236 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
 
 The other files in `rezultaty/` are boards that were already known; they served as tests.
 
@@ -120,7 +120,15 @@ On 2053, 2101, 2201, 2301 and 2401 every set is ruled out as well.
 | 1801-1897 | 25 | 1 (**1801**) |
 | 1901-2201 | 76 | 0 |
 
-Boards 1773 and 1829 are undecided: one and two sets there are neither confirmed nor refuted. So for this kind of placement 1801, or possibly 1829, looks like the last board where (n+1)/2 queens could be enough. A possible set does not mean that a placement exists; the largest board actually solved is given at the top. The result agrees with the asymptotic value 0.500458·n of [Babichev and Babicheva](https://arxiv.org/abs/2612.30243), which gives no explicit threshold.
+Boards 1773 and 1829 are undecided: one and two sets there are neither confirmed nor refuted. A possible set does not mean that a placement exists; the largest board actually solved is given at the top.
+
+**Correction (26 December 2026): 1801 is not an upper bound.** We used to say here that 1801, or possibly 1829, looks like the last board where (n+1)/2 queens could be enough. Both tables above cover only the line sets whose four extra diagonals all run the same way. We had left out the **third kind**: one extra pair ±t among the differences and one extra pair ±u among the sums, with
+
+t² + u² = R' = (4k³ + 6k² + 2k - 4p(p+1)(2p+1) - 2q(4q²-1))/3, p + q = k-1,
+
+where t and u are new lines (even if the even lines are the few ones, odd if the odd ones are). R' is seldom a sum of two suitable squares, so only about one board in ten has such a set. But these sets leave much more room: the span of the multipliers is 38 on board 1209, 42 on 1181 (76 without it), 57 on 1585 and 111 on 1981. Fractional solutions still exist on 1869, 1981, 2293 and 2333, and very tight ones on 2785, the largest board with such a set that we rated. We do not know where they end. With few even lines these placements are symmetric about the centre and need no core.
+
+The first tables agree with the asymptotic value 0.500458·n of [Babichev and Babicheva](https://arxiv.org/abs/2612.30243), which gives no explicit threshold; the third kind does not contradict it.
 
 This is numerical evidence, not a proof: the computations are in floating point, the full list was used on sampled boards only and the quick look tests part of the list, one set each on 1101 and 1601 is undecided, and other kinds of placements were not checked at this size.
 
@@ -163,7 +171,7 @@ Tests of the list: on all boards up to 17 it contains the lines of every orthodo
 
 **Open questions we would like help with**
 - Board 1001 and beyond: the search time still grows quickly with n. What would make it grow more slowly? The folder [zamer](zamer) has fixed instances, a benchmark and the times to beat.
-- Boards 1773 and 1829: is there a possible line set? And can the refutations for the boards above 1829 be turned into exact certificates?
+- Where do the sets of the third kind end? And can the numerical refutations of the other sets be turned into exact certificates?
 - Boards 79, 87, 95, 103, 111 and 119: can non-orthodox placements of (n+1)/2 queens be excluded without months of SAT solving?
 - Is there an independent proof of the lemma, or a formal one in Lean?
 - For large n about 0.500458·n queens are needed ([Babichev and Babicheva](https://arxiv.org/abs/2612.30243)), so (n+1)/2 suffices on finitely many boards. Which is the last one?

@@ -3,10 +3,11 @@
    split of the lines to the next, and the second family lies half a step from the first, so one of the two is nearly always good. linii rates every set of excess diagonals.
 2. Places. The fractional solution for the lines gives the log-odds of a queen on every square. Every core for the excess diagonals (uzly) and every stand-in for the centre queen
    (zamena.txt, mesta) gets the sum over its queens, and the most natural ones are joined.
+   Besides, some boards have a third kind of lines (third), which needs no core and leaves most room.
 3. The parity test (vse_yadra.parity), then the span of the multipliers for the finished start (ocenka2).
 usage: nachala.py n,n,... threads"""
 import json, os, subprocess, sys, time
-from math import log
+from math import isqrt, log
 from concurrent.futures import ThreadPoolExecutor
 H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); B=H+'/../build/'
 from vse_yadra import start, parity
@@ -17,6 +18,19 @@ def turns(Q):
     X={abs(x) for x,_ in Q if x}; Y={abs(y) for _,y in Q if y}; r=1.
     for i in range(1,len(X-Y)+1): r*=i/(2*i-1)
     return r
+def third(n,lo=2.2,hi=6.5):
+    """The third kind of lines: p+q=k-1 for the differences and for the sums, one extra pair +-t among the differences and one +-u among the sums, t^2+u^2=R'. Possible only if t and u are
+    new lines. With few even lines (t, u even) everything is symmetric about the centre: no core, no loose ends, and much room. About one board in ten has it.
+    -> choices; the sets with few odd lines (t, u odd, empty centre) exist too but are not used yet"""
+    k=(n-1)//4; out=[]
+    for p in range(1,(k-1)//2+1):
+        q=k-1-p; N=4*k**3+6*k*k+2*k-4*p*(p+1)*(2*p+1)-2*q*(4*q*q-1)
+        if N%3 or not lo*k*k*3<N<hi*k*k*3: continue
+        R=N//3; L=[2*i for i in range(1,p+1)]+[2*i-1 for i in range(1,q+1)]
+        for t in range(2*p+2,isqrt(R//2)+1,2):
+            u=isqrt(R-t*t)
+            if u*u==R-t*t and u%2==0 and u<=2*k: out.append((t/k,R/k/k,(t,-t,u,-u),[],L+[t],L+[u],[]))
+    return [c for c in out if parity(k,c)]
 READY=all(os.path.exists(B+x) for x in ('linii','mesta','uzly','ocenka2'))
 def lines(n,w,kind,m,window=('0.3','7')):
     k=(n-1)//4; raw=subprocess.run([B+'linii',str(n),str(w),*window,kind,str(m)],capture_output=True,text=True).stdout; o=raw.strip().split('\n'); out=[]
@@ -49,6 +63,7 @@ def starts(n,w,sets=4,sec=3,rate=60):
         def span(z):
             c=z[2]; o=subprocess.run([B+'ocenka2','2'],input=f'0 {k} {f(c[4])} {f(c[5])} {f(c[6])}\n',capture_output=True,text=True).stdout.split(); g=[x for x in map(float,o[4:]) if x]
             return (max(g)-min(g),c) if g and max(g)-min(g)<1000 else None
+        out+=[(0,0,c) for c in third(n)]
         return sorted((r for r in ex.map(span,out) if r),key=lambda r:r[0]-2*log(turns(r[1][3])))
 if __name__=='__main__':
     for n in map(int,sys.argv[1].split(',')):
