@@ -58,7 +58,7 @@ if __name__=='__main__':
     def go(n,sec):
         s=B_[n]; t=time.time()
         try:
-            if s['S'] is None: s['S']=starts(n,12)[:6]
+            if s['S'] is None: s['S']=starts(n,max(12,os.cpu_count()-2 if os.environ.get('CHAINS') else 12))[:6]
             if not s['S']: print(n,'no starts',flush=True); del B_[n]; return
             t1=time.time()-t; i=s['visits']%len(s['S']); r,c=s['S'][i]; s['span']=min(x[0] for x in s['S']); sd=seed+1000*s['visits']+n; ok,good,done,sol=visit(n,c,sec,sd,w4 or (4 if n<1500 else 5),wd or (8 if n<1500 else 7))
             s['visits']+=1; s['time']+=sec; s['good']+=good; s['done']+=done; s['sol']+=sol
