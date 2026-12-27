@@ -47,11 +47,12 @@ def visit(n,c,sec,seed,w4,wd,tag='',again=False):
         ed.pop('SHARE',None)                                                      # karta4 has a setting of the same name with another meaning (chains per split)
         kept=f'{H}/../zhurnal/aim/{tag}.ost'                                      # the best leftovers of all visits: how roomy a leftover comes out is pure chance, so the more to choose from the better
         if tag: os.makedirs(H+'/../zhurnal/aim',exist_ok=True)
-        aims=[x for x in os.environ.get('AIMS','').split(',') if x]; aim=None      # AIMS=0,0.4,0.7,1: strengths of the common aim (obshchaya_popravka.txt, the mean of 16 boards); 0: found anew in the visit. Every one is tried, then the one with the roomiest 12th leftover so far, every fifth visit the least tried
+        aims=[x for x in os.environ.get('AIMS','').split(',') if x]; aim=None      # AIMS=a: the aim computed by karta4 itself, the best so far (12th leftover 72.2 instead of 76.5 with the strength 0.4, mean of two seeds on seven boards it was not tuned on); AIMS=0,0.4,0.7,1: strengths of the common aim (obshchaya_popravka.txt, the mean of 16 boards); 0: found anew in the visit. Every one is tried, then the one with the roomiest 12th leftover so far, every fifth visit the least tried
         if tag and aims:
             pa=f'{H}/../zhurnal/aim/{n}.vybor'; V_=json.load(open(pa)) if os.path.exists(pa) else {}; seen=lambda x:V_.get(x,[]); tried=sum(len(seen(x)) for x in aims)
             aim=min(aims,key=lambda x:len(seen(x))) if any(not seen(x) for x in aims) or tried%5==4 else min(aims,key=lambda x:sum(seen(x))/len(seen(x)))
-            if float(aim)>0:
+            if aim=='a': ed.update(AIMAUTO='1')                                    # a: shape and strength computed for every split by the formula of Gemini in karta4.cpp
+            elif float(aim)>0:
                 z=open(H+'/obshchaya_popravka.txt').read().split(); open(d+'/aim','w').write(' '.join(z[:3]+[f'{float(aim)*float(x):.5f}' for x in z[3:]])+'\n'); ed.update(AIMFROM=d+'/aim',AIMMAX='0')
         if tag and not aims and not os.environ.get('AIMFRESH'): ed['AIMFILE']=f'{H}/../zhurnal/aim/{tag}.txt'      # the aim of stage 1 found in one visit serves the next one
         g=subprocess.Popen([B+'karta4',str(seed),str(sc),os.environ.get('CHAINS','24'),'800',str(w4)]+(['96','1600','0','0.72',os.environ['FRAC']] if os.environ.get('FRAC') else []),stdin=open(d+'/in'),env=ed,**a)

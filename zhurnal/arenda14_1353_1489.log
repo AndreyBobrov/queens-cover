@@ -630,3 +630,44 @@ found 0 [] open [1277, 1361, 1473, 1509, 1553, 1593, 1601, 2033]
 23:08 1561 no visit 2 start 2 span 169 turns 0.13 good 4154 completed 2 solutions 0 | starts 0s, all 76s
 23:09 1561 no visit 3 start 3 span 170 turns 0.13 good 4381 completed 0 solutions 0 | starts 0s, all 76s
 23:10 1561 FOUND visit 4 start 1 span 167 turns 0.13 good 3974 completed 0 solutions 1 | starts 0s, all 74s
+23:11 1473 no visit 3 start 3 span 150 turns 0.67 good 2128 completed 0 solutions 0 | starts 0s, all 76s
+23:13 1473 no visit 4 start 1 span 149 turns 0.67 good 2086 completed 0 solutions 0 | starts 0s, all 76s
+23:14 1641 no visit 2 start 2 span 163 turns 0.40 good 2034 completed 0 solutions 0 | starts 0s, all 112s
+23:16 1473 no visit 5 start 2 span 149 turns 0.67 good 2065 completed 0 solutions 0 | starts 0s, all 112s
+23:20 1501 no visit 2 start 2 span 168 turns 0.40 good 1910 completed 0 solutions 0 | starts 0s, all 221s
+23:22 1389 no visit 1 start 1 span 178 turns 0.13 good 6341 completed 0 solutions 0 | starts 0s, all 133s
+23:26 1613 no visit 1 start 1 span 178 turns 0.07 good 1171 completed 0 solutions 0 | starts 0s, all 212s
+23:27 1629 tight, passed over: span 205
+23:27 1369 tight, passed over: span 208
+23:27 1417 tight, passed over: span 217
+23:27 1609 tight, passed over: span 216
+23:27 1657 tight, passed over: span 223
+23:27 1661 tight, passed over: span 210
+23:27 1437 tight, passed over: span 295
+23:27 1637 tight, passed over: span 215
+23:27 1445 tight, passed over: span 254, known
+23:27 1497 tight, passed over: span 263
+23:28 1473 no visit 1 start 1 span 149 turns 0.67 good 768 completed 0 solutions 0 | starts 0s, all 67s
+23:29 1641 no visit 1 start 1 span 162 turns 0.40 good 135 completed 0 solutions 0 | starts 0s, all 96s
+23:31 1501 no visit 1 start 1 span 168 turns 0.40 good 90 completed 0 solutions 0 | starts 0s, all 96s
+23:32 1473 no visit 2 start 2 span 149 turns 0.67 good 686 completed 0 solutions 0 | starts 0s, all 76s
+23:33 1473 no visit 3 start 3 span 150 turns 0.67 good 1039 completed 0 solutions 0 | starts 0s, all 76s
+23:35 1473 no visit 4 start 1 span 149 turns 0.67 good 295 completed 0 solutions 0 | starts 0s, all 112s
+23:37 1641 no visit 2 start 2 span 163 turns 0.40 good 774 completed 0 solutions 0 | starts 0s, all 111s
+23:38 1473 no visit 5 start 2 span 149 turns 0.67 good 836 completed 0 solutions 0 | starts 0s, all 76s
+23:40 1501 no visit 2 start 2 span 168 turns 0.40 good 282 completed 0 solutions 0 | starts 0s, all 75s
+23:42 1389 no visit 1 start 1 span 178 turns 0.13 good 144 completed 0 solutions 0 | starts 0s, all 111s
+23:43 1613 no visit 1 start 1 span 178 turns 0.07 good 231 completed 0 solutions 0 | starts 0s, all 112s
+23:45 1473 no visit 6 start 3 span 150 turns 0.67 good 925 completed 0 solutions 0 | starts 0s, all 111s
+23:47 1557 no visit 1 start 1 span 179 turns 0.40 good 61 completed 0 solutions 0 | starts 0s, all 135s
+23:49 1513 no visit 1 start 1 span 180 turns 0.23 good 60 completed 0 solutions 0 | starts 0s, all 77s
+23:50 1641 no visit 3 start 3 span 163 turns 0.40 good 444 completed 0 solutions 0 | starts 0s, all 76s
+23:51 1473 no visit 7 start 1 span 149 turns 0.67 good 871 completed 0 solutions 0 | starts 0s, all 76s
+23:53 1473 no visit 8 start 2 span 149 turns 0.67 good 887 completed 0 solutions 0 | starts 0s, all 84s
+23:55 1501 no visit 3 start 3 span 169 turns 0.40 good 291 completed 0 solutions 0 | starts 0s, all 142s
+23:56 1641 no visit 4 start 1 span 162 turns 0.40 good 419 completed 0 solutions 0 | starts 0s, all 76s
+23:59 1573 no visit 1 start 1 span 186 turns 0.07 good 111 completed 0 solutions 0 | starts 0s, all 144s
+00:01 1473 no visit 9 start 3 span 150 turns 0.67 good 937 completed 0 solutions 0 | starts 0s, all 144s
+00:04 1473 no visit 10 start 1 span 149 turns 0.67 good 450 completed 0 solutions 0 | starts 0s, all 144s
+00:06 1641 no visit 5 start 2 span 163 turns 0.40 good 292 completed 0 solutions 0 | starts 0s, all 145s
+00:07 1473 FOUND visit 11 start 2 span 149 turns 0.67 good 592 completed 0 solutions 3 | starts 0s, all 57s
