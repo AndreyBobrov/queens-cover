@@ -47,6 +47,9 @@ def climb(n,l,m,sec,W,seed,spans,top=48):
     return sorted(((R[j][0],D[j][1]) for j in R),key=cost),(C[0][0] if C else None),again
 def improve(n,W,sec,most,near):
     t=time.time(); L=lines(n,W); f=Z+f'nachala/{n}.pkl'; os.makedirs(Z+'nachala',exist_ok=True); S=pickle.load(open(f,'rb')) if os.path.exists(f) else []
+    if not S and L and L[0][0]<=most:                                            # the usual starts first: they have the small cores (4-8 queens), which are not looked for here; board 1369: 208 with one of them, 298 without
+        N.MC=0; S=N.starts(n,W)[:12]
+        if S: pickle.dump(S,open(f+'.tmp','wb')); os.rename(f+'.tmp',f); note('tesnota.txt',n,min(z[0] for z in S)); os.environ.get('SEND') and subprocess.run(os.environ['SEND'].split()+[str(n)],capture_output=True)
     if not L or L[0][0]>most: print(time.strftime('%H:%M'),n,'lines',round(L[0][0]) if L else 'none','too tight',flush=True); return
     old=best=min((z[0] for z in S),default=9999); log_=[]; say=lambda *a: print(time.strftime('%H:%M:%S'),*a,flush=True)
     say(f'=== {n}: lines {L[0][0]:.0f}, start {best:.0f}; sets of lines:',*[round(l[0]) for l in L])

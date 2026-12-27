@@ -70,3 +70,18 @@ python3 terminated by signal TERM.
 16:25 1277 lines 120 start 156 -> 147 0/14:328 0/16:149 1/14:334 1/16:203 0/14:273 0/16:180 1/14:413 1/16:217 0/14:196 0/16:157 1/14:183 1/16:163 244s
 16:25:59 === 1369: lines 172, start 9999; sets of lines: 172 210 211 211 211 215 217 237
 16:26:07     1369 set 1 (lines 172), core of 10 queens: nothing new   weight -215, best -215 
+16:26:19     1369 set 1 (lines 172), core of 12 queens: span 346     <<< better than 9999 weight -43, best -43 
+16:26:32     1369 set 1 (lines 172), core of 14 queens: span 309     <<< better than 346 weight -39, best -39 
+16:26:45     1369 set 1 (lines 172), core of 16 queens: span 298     <<< better than 309 weight -39, best -39 
+16:27:05     1369 set 1 (lines 172), core of 12 queens: nothing new (known before: 346)  weight -43, best -43 | this size is exhausted
+16:27:25     1369 set 1 (lines 172), core of 14 queens: span 340 (known before: 312)  weight -41, best -39 
+16:27:44     1369 set 1 (lines 172), core of 16 queens: span 329 (known before: 588)  weight -47, best -39 
+16:28:13     1369 set 1 (lines 172), core of 14 queens: span 370 (known before: 309)  weight -39, best -39 
+16:28:41     1369 set 1 (lines 172), core of 16 queens: span 309 (known before: 455)  weight -41, best -39 
+16:28 1369 lines 172 start 9999 -> 298 0/12:346 0/14:309 0/16:298 0/14:340 0/16:329 0/14:370 0/16:309 162s
+16:28:41 === 1417: lines 171, start 9999; sets of lines: 171 208 216 279 279 279 279 394
+16:28:54     1417 set 1 (lines 171), core of 10 queens: span 235     <<< better than 9999 weight -8, best -8 
+16:29:10     1417 set 1 (lines 171), core of 12 queens: span 219     <<< better than 235 weight -5, best -5 
+python3 terminated by signal TERM.
+16:30:21 === 1369: lines 172, start 208; sets of lines: 172 210 211 211 211 215 217 237
+16:30:29     1369 set 1 (lines 172), core of 10 queens: nothing new   weight -215, best -215 | this size is exhausted
