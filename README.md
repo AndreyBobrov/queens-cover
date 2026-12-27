@@ -62,7 +62,7 @@ Once the start is chosen, the difference numbers have to be matched with the sum
 1. **Collecting leftovers** (`src/karta4.cpp`, graphics card, written by Gemini). The pairs fall into two classes. The card places about two thirds of the larger class, the other numbers are set aside. Every arrangement without a conflict gives a leftover.
 2. **The sieve** (`src/otsev.h`). More than 99% of the leftovers cannot be completed. Cheap descent steps on the dual function prove it, and every proof rejects other leftovers as well.
 3. **Removing the bias** (`AIM` in `karta4`). Stage 1 holds the mean over all states, but only states without conflicts become leftovers, and their mean is different. On board 1133 this made every one of 30 thousand leftovers useless. Now the error is measured and the target moved, at most 25 times, because more makes it worse. Board 1133 then gave 400 good leftovers in 18 seconds and was solved in 43 seconds.
-4. **Completing by exact search** (`src/perebor_ostatka.h`, `DFS=1` in `src/dostroyka.cpp`). A number in a leftover has only about 10 possible partners, and only 8-11% of all swaps of two pairs are allowed. So instead of swapping, a search with backtracking takes the most constrained item first, tries its options by their weight in the fractional solution with some chance mixed in, and starts again after 5000 nodes.
+4. **Completing by exact search** (`src/perebor_ostatka.h`, `DFS=1` in `src/dostroyka.cpp`). A number in a leftover has only about 10 possible partners, and only 8-11% of all swaps of two pairs are allowed. So instead of swapping, a search with backtracking takes the most constrained item first, tries its options by their weight in the fractional solution with some chance mixed in, and starts again after 5000 nodes. The second version (`src/perebor2.h`, `DFS=2`, method by Gemini) balances the probabilities anew after every second pair, takes the surest pair first and starts again after 40 dead ends. Counting different completions only, it does about as well on board 1121, twice as well on 1173 and some 20 times better on 1441.
 5. **Choosing leftovers.** How good a leftover is, is a matter of chance. Out of hundreds the 10 best are taken by two signs: a small span of the multipliers and a large estimated number of solutions.
 6. **The ending and the queens.** If two loose ends of the same kind are already joined inside the larger class, the solution can never be turned into queens. Such leftovers and solutions are dropped at once.
 
@@ -146,8 +146,8 @@ Tests of the list: on all boards up to 17 it contains the lines of every orthodo
 ## Join in
 1. Pick a board marked open in [BOARDS.md](BOARDS.md). You may open an issue to say you are working on it.
 2. Build: `src/sobrat.sh` (Linux, g++, Python 3, a graphics card with OpenGL 4.5 or CUDA; no Python packages).
-3. Search: `DFS=1 SBOR=1 STARTS=1 python3 src/noch.py 1349 1 240 240 12345 4 12` (board, hours, seconds of the first and of later visits, seed, threads for collecting and for completing). On a large NVIDIA card `SBOR=2 CHAINS=68`. Boards up to 450 are quicker with `python3 src/pravilo.py`.
-4. Check: `src/dve_proverki.sh rezultaty/q1349_675.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
+3. Search: `DFS=2 VAR=20 SBOR=1 STARTS=1 python3 src/noch.py N 1 240 240 12345 4 12` (board, hours, seconds of the first and of later visits, seed, threads for collecting and for completing). On a large NVIDIA card `SBOR=2 CHAINS=68`. Boards up to 450 are quicker with `python3 src/pravilo.py`.
+4. Check: `src/dve_proverki.sh rezultaty/qN_M.json` (M = (N+1)/2), then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
 5. No luck? The settings you tried are useful too. A failed search does not prove that no placement exists.
 
 **Open questions we would like help with**
@@ -166,7 +166,7 @@ Search settings and ranges are recorded in [itogi.md](itogi.md) (in Russian) and
 - J. Davies, [queen-domination](https://github.com/jasondavies/queen-domination), including boards 201, 225, 229, 233, 237 and 239
 
 ## Use of AI
-The programs, the searches and this text were made with Claude (Anthropic), directed by the repository owner. The three-stage search (`chasti_peel.cpp`, `dvizhok_peel.h`) was written by Gemini (Google).
+The programs, the searches and this text were made with Claude (Anthropic), directed by the repository owner. Several programs (`chasti_peel.cpp`, `dvizhok_peel.h`, `karta4.cpp`, the program for the card) and the method of `perebor2.h` are by Gemini (Google).
 
 ## License
 [MIT](LICENSE), for the programs and the placements.

@@ -3,6 +3,7 @@
 // LINKS="v  c a1..ac r b1..br  .." (v versions of the core, for each the magnitudes that still miss a column and those that still miss a row): a chain of pairs that already joins two ends of one kind can never be turned into queens,
 // whatever the ending. Such leftovers and completed main classes are dropped at once (on board 1101 9 of 14 main classes, with not one good ending in 89), the others get VAR endings.
 // DFS=1: the threads complete the main class by exact search (perebor_ostatka.h) instead of swaps, 50-100 times faster on tight boards; DLIM nodes per start (5000), DBETA weight of ln p (5)
+// DFS=2: the same by perebor2.h (method by Google Gemini), faster still and able to complete tight leftovers; DLIM dead ends per start (40), DBETA weight of the odds (5; 8 finds the same completions again and again), JIT noise in the choice of the next item (0.025; 0: quicker, on fewer leftovers)
 // args: file seconds threads [leftovers=2*threads BUD=400000 g=0.45 T=0.80 eta=0.025 seed=1]     output as karta4; MORE=1 goes on after a solution, on the same leftover too, with VAR endings each
 // CARD=chains: the graphics card works on the same leftovers with that many chains (stage 2 of karta_shader.h), the threads do the endings of its finds first and otherwise go on as before
 #define RG_KIND static thread_local
@@ -15,6 +16,7 @@
 #include "karta_shader.h"
 #endif
 #include "perebor_ostatka.h"
+#include "perebor2.h"
 #include <condition_variable>
 #include <map>
 #include <cstring>
@@ -23,7 +25,7 @@
 #include <mutex>
 #include <memory>
 #include <thread>
-struct Rest{ int k,N; double sp,score=0; vector<int> U,V,rest,Uh,Vh,Us,Vs; vector<pair<int,int>> first; bool ready=false; std::atomic<int> hits{0}; int learned=0,tried=0; std::mutex mx; vector<char> h; vector<float> tau,kap,g; vector<vector<char>> may; vector<uint32_t> C; vector<vector<int>> nb; vector<vector<float>> p; };
+struct Rest{ int k,N; double sp,score=0; vector<int> U,V,rest,Uh,Vh,Us,Vs; vector<pair<int,int>> first; bool ready=false; std::atomic<int> hits{0}; int learned=0,tried=0; std::mutex mx; set<uint64_t> seen; vector<char> h; vector<float> tau,kap,g; vector<vector<char>> may; vector<uint32_t> C; vector<vector<int>> nb; vector<vector<float>> p; };
 int main(int ac,char**av){
   const double lim=atof(av[2]); const int T=atoi(av[3]); auto arg=[&](int i,double d){return ac>i?atof(av[i]):d;}; const int top=arg(4,2*T); const long BUD=arg(5,400000); const double GS=arg(6,.45),TT=arg(7,.80),ETA=arg(8,.025); const int seed=arg(9,1); const bool more=getenv("MORE"),tune=getenv("TUNE"); auto env=[](const char*q,double d){const char*v=getenv(q);return v?atof(v):d;}; const bool keep=env("KEEP",0); const int deep=env("DEEP",3),near=env("NEAR",2);
   // the file may still be growing (FOLLOW=1): a reader adds new leftovers, and the threads always work on the TOP best of all seen so far, the least tried first
@@ -55,7 +57,7 @@ int main(int ac,char**av){
       if(G.bad){ if(had.empty()&&e>=hard_try-1)break; continue; } if(!had.insert(G.own).second)continue; std::lock_guard<std::mutex> q(out); if(stop)break; if(had.size()==1)found++; printf("FOUND sec=%.2f finished on the processor, span %.0f, ending %zu\n",el(),l.sp,had.size());
       for(auto&p:l.first)printf("%d %d\n",p.first,p.second); for(auto&p:mid)printf("%d %d\n",p.first,p.second); for(int i=0;i<G.h;i++)printf("%d %d\n",G.X[i],G.Y[i]); puts(""); fflush(stdout); if(!more){stop=true;break;} }
     return (int)had.size(); };
-  std::deque<std::pair<std::shared_ptr<Rest>,Pairs>> ends; std::mutex em; const bool DFSM=env("DFS",0); const long DLIM=env("DLIM",5000); const double DBETA=env("DBETA",5); std::atomic<long> nodes{0},starts{0}; std::atomic<long> csteps{0},ctries{0},c_ok{0},cbad{0}; const int CARD=env("CARD",0);
+  std::deque<std::pair<std::shared_ptr<Rest>,Pairs>> ends; std::mutex em; const int DFSM=env("DFS",0); const long DLIM=env("DLIM",DFSM==2?40:5000); const double DBETA=env("DBETA",5),JIT=env("JIT",.025); std::atomic<long> nodes{0},starts{0},same{0},cutoff{0}; std::atomic<long> csteps{0},ctries{0},c_ok{0},cbad{0}; const int CARD=env("CARD",0);
   auto one_ending=[&]{ std::pair<std::shared_ptr<Rest>,Pairs> e; { std::lock_guard<std::mutex> q(em); if(ends.empty())return false; e=std::move(ends.front()); ends.pop_front(); } endings(*e.first,e.second); return true; };
   // the graphics card: every chain takes the least tried of the best leftovers, makes BUD moves at most, and hands a completed main class over to the threads
   auto card=[&]{ rg.seed(seed*7777777ull+5); const int ST=max(400,(int)env("CARDST",1600)/400*400); const double PEN=env("CARDPEN",1500);
@@ -76,8 +78,12 @@ int main(int ac,char**av){
         c_ok++; big_ok++; if(!l->hits++)distinct++; if(tune)continue; Pairs p; for(int j=0;j<h;j++)p.push_back({l->Uh[j],l->Vh[q.second[j]]}); if(!linked_ok(l->N,l->first,&p)){badmain++;continue;} std::lock_guard<std::mutex> g(em); ends.push_back({l,p}); }
       for(int c:act)if(sl[c]&&used[c]>=BUD)sl[c].reset(); } };
   auto work=[&](int w){ rg.seed(seed*1000003ull+w*7919ull+17); while(!stop&&el()<lim){ if(one_ending())continue; if(w>=T){ std::this_thread::sleep_for(std::chrono::milliseconds(5)); continue; } auto lp=pick(); if(!lp){ std::this_thread::sleep_for(std::chrono::milliseconds(200)); continue; } Rest&l=*lp; prepare(l); tries++;
-      if(DFSM){ static thread_local std::map<Rest*,std::pair<std::shared_ptr<Rest>,std::unique_ptr<Dfs>>> D; if(D.size()>200)D.clear(); auto&q=D[&l]; if(!q.second){q.first=lp;q.second=std::make_unique<Dfs>();q.second->init(l,.001);} Dfs&d=*q.second; const double z=el(); while(!stop&&el()<lim&&el()-z<.1){ const bool ok=d.run(DBETA,DLIM); nodes+=d.nodes; starts++; if(!ok)continue; Pairs mid; for(int r=0;r<d.n;r++)mid.push_back({l.Uh[r],l.Vh[d.pick[r]]}); vector<int> t(l.k+1,0); for(auto&p:mid){t[(p.first+p.second)/2]++;t[abs(p.first-p.second)/2]++;} bool good=true; for(int m=1;m<=l.k;m++)good&=l.h[m]?t[m]==l.rest[m]:t[m]<=l.rest[m]; if(!good){cbad++;continue;}
-          big_ok++; if(!l.hits++)distinct++; if(tune)continue; if(!linked_ok(l.N,l.first,&mid)){badmain++;continue;} endings(l,mid); } continue; } vector<float> g0; { std::lock_guard<std::mutex> q(l.mx); g0=l.g; }
+      if(DFSM){ auto by=[&](auto*kind){ typedef std::remove_pointer_t<decltype(kind)> D_; static thread_local std::map<Rest*,std::pair<std::shared_ptr<Rest>,std::unique_ptr<D_>>> D; if(D.size()>30)D.clear(); auto&q=D[&l]; if(!q.second){q.first=lp;q.second=std::make_unique<D_>();q.second->init(l,.001); if constexpr(std::is_same_v<D_,Dfs2>){q.second->jit=JIT;cutoff+=q.second->cut;}}
+          D_&d=*q.second; const double z=el(); while(!stop&&el()<lim&&el()-z<.1){ const bool ok=d.run(DBETA,DLIM); nodes+=d.nodes; starts++; if(!ok)continue; Pairs mid; for(int r=0;r<d.n;r++)mid.push_back({l.Uh[r],l.Vh[d.pick[r]]}); vector<int> t(l.k+1,0),used(d.n,0); for(auto&p:mid){t[(p.first+p.second)/2]++;t[abs(p.first-p.second)/2]++;} bool good=true; for(int r=0;r<d.n;r++)good&=!used[d.pick[r]]++; for(int m=1;m<=l.k;m++)good&=l.h[m]?t[m]==l.rest[m]:t[m]<=l.rest[m]; if(!good){cbad++;continue;}
+            uint64_t key=1469598103934665603ull; for(int r=0;r<d.n;r++)key=(key^(d.pick[r]+1))*1099511628211ull; { std::lock_guard<std::mutex> g(l.mx); if(!l.seen.insert(key).second){same++;continue;} }      // the same main class again
+            big_ok++; if(!l.hits++)distinct++; if(tune)continue; if(!linked_ok(l.N,l.first,&mid)){badmain++;continue;} endings(l,mid); } };
+        if(DFSM==2)by((Dfs2*)nullptr); else by((Dfs*)nullptr); continue; }
+      vector<float> g0; { std::lock_guard<std::mutex> q(l.mx); g0=l.g; }
       Eng F; F.init(l.Uh,l.Vh,l.N,l.rest,l.h,l.tau,g0,l.kap,TT,ETA,&l.may); vector<double> sum(l.N+1,0); int cnt=0; bool again=true;
       while(again&&!stop&&el()<lim){ again=false; long s=0;
         for(;s<BUD&&F.bad;s++){ if((s&1023)==0&&(stop||el()>=lim))break; F.step(); if(F.bad>0&&F.bad<=4&&F.try_finish_rec(F.bad<=near?deep:F.bad<=2?2:1))break; if(keep&&s>BUD/4&&s%400==0){ for(int m=1;m<=l.k;m++)sum[m]+=F.g[m]; cnt++; } }
@@ -87,7 +93,7 @@ int main(int ac,char**av){
     } };
   vector<std::thread> th; for(int i=0;i<(CARD?max(T,1):T);i++)th.emplace_back(work,i); if(CARD)th.emplace_back(card); std::thread reader; if(follow)reader=std::thread([&]{ while(!stop&&el()<lim){ std::this_thread::sleep_for(std::chrono::milliseconds(300)); read(); } }); for(auto&t:th)t.join(); if(follow){ stop=true; reader.join(); } if(R.empty()){puts("NONE");return 1;}
   if(!vers.empty())fprintf(stderr,"links: dropped leftovers %ld of %zu, completed main classes %ld of %ld\n",(long)badleft,all,(long)badmain,(long)big_ok);
-  if(DFSM)fprintf(stderr,"exact search: %ld starts, %.1f million nodes, %.2f M per s, main class completed %ld, wrong %ld, thread seconds per completion %.1f\n",(long)starts,nodes/1e6,nodes/1e6/el(),(long)big_ok,(long)cbad,T*el()/max(1L,(long)big_ok));
+  if(DFSM)fprintf(stderr,"exact search: %ld starts, %.1f million nodes, %.2f M per s, main class completed %ld, the same again %ld, wrong %ld, pairs without a place %ld, thread seconds per completion %.2f\n",(long)starts,nodes/1e6,nodes/1e6/el(),(long)big_ok,(long)same,(long)cbad,(long)cutoff,T*el()/max(1L,(long)big_ok));
   if(CARD)fprintf(stderr,"card: %d chains, attempts %ld, main class completed %ld, %.1f million moves, %.2f M per s, M moves per completion %.1f, wrong %ld | threads: %.1f million moves, %.2f M per s\n",CARD,(long)ctries,(long)c_ok,csteps/1e6,csteps/1e6/el(),csteps/1e6/max(1L,(long)c_ok),(long)cbad,steps/1e6,steps/1e6/el());
   if(tune){ int d=0; for(auto&x:R)d+=x->hits>0; fprintf(stderr,"completed %ld on %d of %zu leftovers, %.1f million moves, %.2f M moves per s, M moves per completion %.1f\n",(long)big_ok,d,min(R.size(),(size_t)top),steps/1e6,steps/1e6/el(),steps/1e6/max(1L,(long)big_ok)); return 0; }
   fprintf(stderr,"dostroyka: leftovers %zu, used %zu (span %.0f-%.0f), attempts %ld, main class completed %ld (on %ld leftovers), solutions %d, %.1f million moves in %.1f s, per solution %.1f\n",all,min(R.size(),(size_t)top),R[0]->sp,R[min(R.size(),(size_t)top)-1]->sp,(long)tries,(long)big_ok,(long)distinct,(int)found,steps/1e6,el(),steps/1e6/max(1,(int)found)); if(!found)puts("NONE"); return found?0:1; }
