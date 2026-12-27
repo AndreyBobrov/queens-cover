@@ -4,13 +4,13 @@
 How few queens can occupy or attack every square of an n×n board? For n = 4k+1 at least (n+1)/2 are needed (Weakley). **On which boards is (n+1)/2 enough, and is there one method that finds the placements?** Each board is a separate task, and an answer can be checked in seconds, so anyone can join, with or without an AI agent.
 
 ## Results so far
-Placements of (n+1)/2 queens, which is optimal, for 300 boards. 285 have n = 4k+1:
+Placements of (n+1)/2 queens, which is optimal, for 301 boards. 286 have n = 4k+1:
 
-**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-1233, 1241-1253, 1261-1269, 1281, 1289, 1301-1321, 1329, 1337, 1345, 1357, 1365, 1373, 1385, 1393, 1413, 1421, 1465, 1493, 1525, 1533, 1585, 1677, 1765, 1789** (ranges in steps of 4; files in [rezultaty](rezultaty))
+**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-1253, 1261-1269, 1281, 1289, 1301-1321, 1329, 1337, 1345, 1357, 1365, 1373, 1385, 1393, 1413, 1421, 1465, 1493, 1525, 1533, 1585, 1677, 1765, 1789** (ranges in steps of 4; files in [rezultaty](rezultaty))
 
-The other 15 have n = 4k+3: **211**, **223**, **271**, **295**, **311**, **315**, **323**, **327**, **331**, **347**, **355**, **363**, **367**, **431** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 1233 is now covered**; the first open one is 1237. The largest solved board is 1789. See [BOARDS.md](BOARDS.md).
+The other 15 have n = 4k+3: **211**, **223**, **271**, **295**, **311**, **315**, **323**, **327**, **331**, **347**, **355**, **363**, **367**, **431** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 1253 is now covered**; the first open one is 1257. The largest solved board is 1789. See [BOARDS.md](BOARDS.md).
 
-We did not find these 300 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
+We did not find these 301 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
 
 The other files in `rezultaty/` are boards that were already known; they served as tests.
 
@@ -174,12 +174,12 @@ Tests of the list: on all boards up to 17 it contains the lines of every orthodo
    mkdir -p build
    for p in otzhig otzhig2 otzhig90 uzly90 vstrecha zamena mesta detali sborka skachki90 skachki2 chasti chasti_peel ves ocenka ocenka4 uzly zapret zapret2 perebor proverka2; do g++ -O3 -march=native -std=c++17 -include array -include cmath -pthread -o build/$p src/$p.cpp; done
    ```
-3. Search: `python3 src/pravilo.py 1237 60 8 12345 16` (board, seconds per search, processes, seed, number of searches). `python3 src/polovina.py` takes the first four and lists cores by search instead of by formula.
-4. Check: `python3 check.py rezultaty/q1237_619.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
+3. Search: `python3 src/pravilo.py 1257 60 8 12345 16` (board, seconds per search, processes, seed, number of searches). `python3 src/polovina.py` takes the first four and lists cores by search instead of by formula.
+4. Check: `python3 check.py rezultaty/q1257_629.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
 5. No luck? The settings you tried are useful too. A failed search does not prove that no placement exists.
 
 **Open questions we would like help with**
-- Board 1237 and beyond: the search time still grows quickly with n. What would make it grow more slowly? The folder [zamer](zamer) has fixed instances, a benchmark and the times to beat.
+- Board 1257 and beyond: the search time still grows quickly with n. What would make it grow more slowly? The folder [zamer](zamer) has fixed instances, a benchmark and the times to beat.
 - Where do the sets of the third kind end? And can the numerical refutations of the other sets be turned into exact certificates?
 - Boards 79, 87, 95, 103, 111 and 119: can non-orthodox placements of (n+1)/2 queens be excluded without months of SAT solving?
 - Is there an independent proof of the lemma, or a formal one in Lean?
