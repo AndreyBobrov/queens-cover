@@ -56,7 +56,7 @@ def improve(n,W,sec,most,near):
     g=Z+f'linii/{n}_bylo.pkl'; was=pickle.load(open(g,'rb')) if os.path.exists(g) else {'spans':{},'runs':{}}      # the memory: spans of all starts rated, and the best weight of every run
     for turn in range(3):                                                        # the second round only where much is still to be gained: twice the time
         for i,l in enumerate(L):
-            for m in (5,6,7,8) if turn==0 else (6,7,8):
+            for m in (5,6,7,8) if turn==0 else (6,7,8,9):
                 if best-l[0]<near or l[0]>most+10: continue
                 runs=was['runs'].setdefault((i,m),[])
                 if done(runs,m): continue
