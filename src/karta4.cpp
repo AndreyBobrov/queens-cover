@@ -99,6 +99,9 @@ int main(int ac,char**av){
 
   Ostatok base; base.solve(k,u,v,cap,nullptr,[](int,int){return true;},1e-6,60,-1e9);
 
+  const int QUICK=envi("QUICK",1); Otsev whole; vector<float> wtar;            // QUICK=0: every split by Newton's method
+  if(QUICK){ vector<char> can(k+1,0); for(int m=1;m<=k;m++) can[m]=cap[m]>0; whole.init(k,u,v,can,base.lu,base.lv,base.lm); wtar.assign(whole.R,1.f); for(int q=0;q<whole.nm;q++) wtar[2*r+q]=cap[whole.ml[q]]; }
+
   // Geometric midpoint of U1 (avoids the asymmetric 0.805k cliff!)
   const int ce = CF_ENV > 0 ? (int)lrint(CF_ENV * k) : (int)lrint(0.502 * (U1.front() + U1.back()));
   // Adaptive pool multiplier: 2.00 on free tasks (base.spread <= 65), up to 2.08 on ultra-tight tasks (base.spread >= 95)
@@ -156,7 +159,7 @@ int main(int ac,char**av){
   vector<Res> back;
   double sp_hist[64]; int sp_n=0, sp_pos=0;
   int making=0, wanted=NC*max(1,SBOR), cpu_st2_busy=0, gpu_free_cnt=NC2; bool stop=false, hopeless=false; int nfound=0;
-  atomic<long> cSplit{0},cFeas{0},cGood{0},cTest{0},cWrong{0},cCpu{0},cCard{0},fCpu{0},fCard{0},cEndInf{0},cEndFail{0},cSieve{0},cPure{0};
+  atomic<long> cSplit{0},cFeas{0},cGood{0},cTest{0},cWrong{0},cCpu{0},cCard{0},fCpu{0},fCard{0},cEndInf{0},cEndFail{0},cSieve{0},cPure{0},cNoSplit{0};
   atomic<double> tSplit{0},tTest{0},tFin{0},tEnd{0};
   auto plus=[](atomic<double>&x,double d){ double o=x; while(!x.compare_exchange_weak(o,o+d)); };
 
@@ -180,7 +183,11 @@ int main(int ac,char**av){
       }
       A=set<int>(S->Uh.begin(),S->Uh.end()); B=set<int>(S->Vh.begin(),S->Vh.end());
       vector<char> hu(r),hv(r); for(int i=0;i<r;i++){ hu[i]=A.count(u[i]); hv[i]=B.count(v[i]); }
-      if(S->o.solve(k,u,v,cap,&base,[&](int i,int j){ return hu[i]==hv[j]; },1e-6,60,-1e9)) break;
+      if(!QUICK){ if(S->o.solve(k,u,v,cap,&base,[&](int i,int j){ return hu[i]==hv[j]; },1e-6,60,-1e9)) break; continue; }
+      vector<char> on(whole.E); for(int e=0;e<whole.E;e++) on[e]=hu[whole.ei[e]]==hv[whole.ej[e]-r]; vector<float> x=whole.x0,p; if(whole.fit(on,wtar,x,p,1e-3,60)>.02){ cNoSplit++; continue; }   // an impossible split gives leftovers too, all of them bad
+      Ostatok&o=S->o; o=Ostatok(); o.lu.assign(N+1,0); o.lv=o.lu; o.lm.assign(k+1,0); for(int i=0;i<r;i++){ o.lu[u[i]]=x[i]; o.lv[v[i]]=x[r+i]; } for(int q=0;q<whole.nm;q++) o.lm[whole.ml[q]]=x[2*r+q];
+      for(int e=0;e<whole.E;e++) if(on[e]){ o.eu.push_back(whole.ei[e]); o.ev.push_back(whole.ej[e]-r); o.es.push_back(whole.ml[whole.es[e]-2*r]); o.ed.push_back(whole.ml[whole.ed[e]-2*r]); } o.p.assign(p.begin(),p.end());
+      auto wide=[&](int a,int b){ return (double)(*max_element(x.begin()+a,x.begin()+b)-*min_element(x.begin()+a,x.begin()+b)); }; o.spread=max(max(wide(0,r),wide(r,2*r)),wide(2*r,2*r+whole.nm)); o.res=1e-3; break;
     }
     vector<float> next(KK,0), kap(KK,1.f), tau(KK,0), g(KK,0);
     vector<vector<char>> may(N+1,vector<char>(N+1,0));
@@ -215,7 +222,7 @@ int main(int ac,char**av){
     for(int m=0;m<=k;m++) if(rest[m]<0||((S.want[m]&256)&&rest[m]!=0)){ cWrong++; return nullptr; }
     cTest++; double z=el(); Ostatok so;
     if(SIEVE){ static thread_local Otsev::Work w; call_once(S.sieve_ready,[&]{ vector<char> can(k+1,0); for(int m=1;m<=k;m++) can[m]=!(S.want[m]&256); S.sieve.init(k,S.U2,S.V2,can,S.o.lu,S.o.lv,S.o.lm); });
-      const double stop=.5*S.sieve.G; if(S.sieve.run(rest,w,24,stop)<stop){ cSieve++; if(w.pure) cPure++; plus(tTest,el()-z); return nullptr; } }
+      const double stop=.5*S.sieve.G; if(S.sieve.run(rest,w,60,stop)<stop){ cSieve++; if(w.pure) cPure++; plus(tTest,el()-z); return nullptr; } }
     const bool can=so.solve(k,S.U2,S.V2,rest,&S.o,[](int,int){return true;},5e-5,50,-10)&&so.lnN>10;
     plus(tTest,el()-z);
     if(!can) return nullptr;
@@ -413,8 +420,8 @@ int main(int ac,char**av){
         if(c.renew){ shared_ptr<Split> S; { lock_guard<mutex> lk(mx); if(!stock.empty()){ S=stock.front(); stock.pop_front(); } } if(S&&give(i,S)){ c.renew=false; continue; } want++; } if(deadb) start(i,false); }
       { lock_guard<mutex> lk(mx); wanted=want; } tStart+=el()-z; z=el(); for(;el()<lim;){ { lock_guard<mutex> lk(mx); if(todo.size()<ENOUGH) break; } this_thread::sleep_for(chrono::microseconds(500)); } tFull+=el()-z; A.begin(); }
     for(auto&g:G) g->end(); const double tt=el(),run=tt-t0_; quit(0);
-    fprintf(stderr,"collecting: pairs %d and %d, %d groups of %d chains, %d threads, %.1f s | %.2e moves/s, %.1f ms per round | hits %ld, dropped %ld, tested %ld (sieved %ld, %ld by old proofs), feasible %ld, good %ld | splits %ld, starts %ld new %ld again, %ld not ready | the leading thread: waits for the card %.0f%%, starts %.0f%%, hits %.0f%%, waits for the tests %.0f%% | worker seconds: splits %.1f, tests %.1f of %.1f\n",
-      H,hh,SBOR,NC,NW,tt,mv/run,1000*run/max(1L,rounds),nh,drop,(long)cTest,(long)cSieve,(long)cPure,(long)cFeas,(long)cGood,(long)cSplit,fresh_,again,late,100*tWait/run,100*tStart/run,100*tHits/run,100*tFull/run,(double)tSplit,(double)tTest,NW*tt); return cGood?0:1; }
+    fprintf(stderr,"collecting: pairs %d and %d, %d groups of %d chains, %d threads, %.1f s | %.2e moves/s, %.1f ms per round | hits %ld, dropped %ld, tested %ld (sieved %ld, %ld by old proofs), feasible %ld, good %ld | splits %ld (%ld impossible), starts %ld new %ld again, %ld not ready | the leading thread: waits for the card %.0f%%, starts %.0f%%, hits %.0f%%, waits for the tests %.0f%% | worker seconds: splits %.1f, tests %.1f of %.1f\n",
+      H,hh,SBOR,NC,NW,tt,mv/run,1000*run/max(1L,rounds),nh,drop,(long)cTest,(long)cSieve,(long)cPure,(long)cFeas,(long)cGood,(long)cSplit,(long)cNoSplit,fresh_,again,late,100*tWait/run,100*tStart/run,100*tHits/run,100*tFull/run,(double)tSplit,(double)tTest,NW*tt); return cGood?0:1; }
 
   Part A(H,k,NC,ST,NC*(ST/SKIP+2)), B(hh,k,max(1,NC2),ST2,max(1,NC2));
   if(!A.build(1,k,SKIP,(float)ETA1,PEN1,(float)GCLAMP)||(NC2&&!B.build(2,k,SKIP,(float)ETA2,-1,(float)GCLAMP))) return quit(3);
