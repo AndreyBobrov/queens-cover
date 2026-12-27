@@ -10,7 +10,7 @@ from nachala import starts, turns
 from reshatel import place
 from poisk import covers
 from obzor import second, name
-def visit(n,c,sec,seed,w4,wd):
+def visit(n,c,sec,seed,w4,wd,tag='',again=False):
     """-> (solved, good leftovers, main class completed, full solutions)"""
     k=(n-1)//4; _,_,ex,Q,U,V,A=c; inp=' '.join(map(str,[len(U)]+U+V+[len(A)]+A)); lock=threading.Lock(); st={'ok':False,'sol':0}; t=time.time()
     def save(P,how):
@@ -34,7 +34,10 @@ def visit(n,c,sec,seed,w4,wd):
     with tempfile.TemporaryDirectory() as d:
         f=d+'/leftovers'; a=dict(stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
         with open(d+'/in','w') as z: z.write(inp)
-        g=subprocess.Popen([B+'karta4',str(seed),str(sec),os.environ.get('CHAINS','24'),'800',str(w4)],stdin=open(d+'/in'),env=dict(os.environ,DUMP=f,MORE='1',VAR='12'),**a)
+        share=(os.environ.get('SHARE') or '1,1').split(','); sc=max(15,round(sec*float(share[-1] if again else share[0])))   # SHARE=0.7,0.5: collect for this part of the first visit and of later ones, then the card completes leftovers alone
+        ed=dict(os.environ,DUMP=f,MORE='1',VAR='12')
+        if tag: os.makedirs(H+'/../zhurnal/aim',exist_ok=True); ed['AIMFILE']=f'{H}/../zhurnal/aim/{tag}.txt'      # the aim of stage 1 found in one visit serves the next one
+        g=subprocess.Popen([B+'karta4',str(seed),str(sc),os.environ.get('CHAINS','24'),'800',str(w4)],stdin=open(d+'/in'),env=ed,**a)
         p=subprocess.Popen([B+'dostroyka',f,str(sec),str(wd),'24','400000','0.45','0.80','0.025',str(seed)],env=dict(os.environ,MORE='1',FOLLOW='1'),**a)
         T=[threading.Thread(target=follow,args=(g,'karta4: three stages on the graphics card')),threading.Thread(target=follow,args=(p,'karta4 for the leftovers, dostroyka: long work on the best of them'))]
         for x in T: x.start()
@@ -64,7 +67,7 @@ if __name__=='__main__':
         try:
             if s['S'] is None: s['S']=starts(n,max(12,os.cpu_count()-2 if os.environ.get('CHAINS') else 12))[:6]
             if not s['S']: print(n,'no starts',flush=True); del B_[n]; return
-            t1=time.time()-t; i=s['visits']%len(s['S']); r,c=s['S'][i]; s['span']=min(x[0] for x in s['S']); sd=seed+1000*s['visits']+n; ok,good,done,sol=visit(n,c,sec,sd,w4 or (4 if n<1500 else 5),wd or (8 if n<1500 else 7))
+            t1=time.time()-t; i=s['visits']%len(s['S']); r,c=s['S'][i]; s['span']=min(x[0] for x in s['S']); sd=seed+1000*s['visits']+n; ok,good,done,sol=visit(n,c,sec,sd,w4 or (4 if n<1500 else 5),wd or (8 if n<1500 else 7),f'{n}_{i+1}',os.path.exists(f'{H}/../zhurnal/aim/{n}_{i+1}.txt'))
             s['visits']+=1; s['time']+=sec; s['good']+=good; s['done']+=done; s['sol']+=sol
             print(time.strftime('%H:%M'),n,'FOUND' if ok else 'no',f"visit {s['visits']} start {i+1} span {r:.0f} turns {turns(c[3]):.2f} good {good} completed {done} solutions {sol} | starts {t1:.0f}s, all {time.time()-t:.0f}s",flush=True)
             if ok: found.append(n); del B_[n]
