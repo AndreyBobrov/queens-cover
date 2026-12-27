@@ -1,0 +1,6 @@
+chain 0 pairs 4d1ae2c2 bad 6 multipliers -22.4
+chain 1 pairs e44e2da8 bad 9 multipliers -30.3
+chain 2 pairs f476d55e bad 6 multipliers -35.9
+chain 3 pairs 94301cbc bad 8 multipliers -28.7
+chain 4 pairs d36e3626 bad 7 multipliers -31.2
+chain 5 pairs 798c9495 bad 4 multipliers -44.4

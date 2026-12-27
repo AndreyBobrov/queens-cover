@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <string>
 #include <utility>
 #include <vector>
@@ -318,4 +319,10 @@ struct Part{
     for(int j=0;j<H;j++) o[j]=(q[1+j/4]>>(j%4*8))&255;
     return {(int)q[0],o};
   }
+  vector<uint32_t> get(int c){ vector<uint32_t> s(SZ); glBindBuffer(GL_SHADER_STORAGE_BUFFER,b[0]); glGetBufferSubData(GL_SHADER_STORAGE_BUFFER,(size_t)c*SZ*4,SZ*4,s.data()); return s; }   // for tests
 };
+// the context for the calling thread; nullptr, or what went wrong
+static const char* card_open(){
+  EGLDisplay dp=eglGetPlatformDisplay(EGL_PLATFORM_SURFACELESS_MESA,EGL_DEFAULT_DISPLAY,0); if(!eglInitialize(dp,0,0)) return "NO EGL"; eglBindAPI(EGL_OPENGL_API);
+  EGLint ca[]={EGL_CONTEXT_MAJOR_VERSION,4,EGL_CONTEXT_MINOR_VERSION,5,EGL_NONE}; EGLContext cx=eglCreateContext(dp,EGL_NO_CONFIG_KHR,EGL_NO_CONTEXT,ca); return cx&&eglMakeCurrent(dp,EGL_NO_SURFACE,EGL_NO_SURFACE,cx)?nullptr:"NO CONTEXT"; }
+static size_t card_memory(){ GLint v=0; glGetIntegerv(GL_MAX_COMPUTE_SHARED_MEMORY_SIZE,&v); return v>0?v:32768; }

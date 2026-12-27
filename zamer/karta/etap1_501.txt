@@ -1,0 +1,20 @@
+chain 0 pairs 7f7ef2ac bad 3 multipliers -0.0
+chain 1 pairs 82c5fa53 bad 1 multipliers -0.0
+chain 2 pairs ad35f67f bad 1 multipliers -0.0
+chain 3 pairs 5bcf7a92 bad 3 multipliers -0.0
+chain 4 pairs 1a4d3eac bad 1 multipliers -0.0
+chain 5 pairs f1cd6185 bad 0 multipliers -0.0
+hit chain 0 pairs 5c0935f7
+hit chain 1 pairs 6c79aa5b
+hit chain 1 pairs adeb6d79
+hit chain 2 pairs 3ea673ed
+hit chain 2 pairs 74555055
+hit chain 2 pairs d1592a67
+hit chain 3 pairs 1cf9da5f
+hit chain 3 pairs 2e98c03d
+hit chain 3 pairs a60dc81f
+hit chain 4 pairs beaa887d
+hit chain 5 pairs 6928aff9
+hit chain 5 pairs 8f150a3d
+hit chain 5 pairs a23b2a01
+hit chain 5 pairs e20f8129

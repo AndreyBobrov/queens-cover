@@ -1,0 +1,8 @@
+chain 0 pairs ac8632c7 bad 18 multipliers -0.0
+chain 1 pairs 10354c99 bad 12 multipliers -0.0
+chain 2 pairs 1e7e8129 bad 19 multipliers -0.0
+chain 3 pairs 1528396f bad 21 multipliers -0.0
+chain 4 pairs a8d77dab bad 16 multipliers -0.0
+chain 5 pairs 79cd84c9 bad 26 multipliers -0.0
+chain 6 pairs 7e2983eb bad 23 multipliers -0.0
+chain 7 pairs 4d3a6289 bad 22 multipliers -0.0

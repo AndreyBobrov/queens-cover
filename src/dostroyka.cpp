@@ -6,7 +6,11 @@
 #define main peel_main
 #include "chasti_peel.cpp"
 #undef main
+#ifdef CUDA
+#include "karta_cuda.h"
+#else
 #include "karta_shader.h"
+#endif
 #include <condition_variable>
 #include <cstring>
 #include <deque>
@@ -44,8 +48,7 @@ int main(int ac,char**av){
   // the graphics card: every chain takes the least tried of the best leftovers, makes BUD moves at most, and hands a completed main class over to the threads
   auto card=[&]{ rg.seed(seed*7777777ull+5); const int ST=max(400,(int)env("CARDST",1600)/400*400); const double PEN=env("CARDPEN",1500);
     std::shared_ptr<Rest> a; while(!a&&!stop&&el()<lim){ a=pick(); if(!a)std::this_thread::sleep_for(std::chrono::milliseconds(100)); } if(!a)return; prepare(*a); const int h=a->Uh.size(),k=a->k,KK=k+1,MW=(h+31)/32,OW=(h+3)/4,CW=k/8+1;
-    EGLDisplay dp=eglGetPlatformDisplay(EGL_PLATFORM_SURFACELESS_MESA,EGL_DEFAULT_DISPLAY,0); if(!eglInitialize(dp,0,0)){fprintf(stderr,"no EGL\n");return;} eglBindAPI(EGL_OPENGL_API); EGLint ca[]={EGL_CONTEXT_MAJOR_VERSION,4,EGL_CONTEXT_MINOR_VERSION,5,EGL_NONE};
-    EGLContext cx=eglCreateContext(dp,EGL_NO_CONFIG_KHR,EGL_NO_CONTEXT,ca); if(!cx||!eglMakeCurrent(dp,EGL_NO_SURFACE,EGL_NO_SURFACE,cx)){fprintf(stderr,"no context for the card\n");return;}
+    if(const char*e=card_open()){ fprintf(stderr,"%s\n",e); return; }
     Part B(h,k,CARD,ST,CARD); if(!B.build(2,k,120,(float)ETA,(int)PEN,25.f))return;
     auto instance=[&](Rest&l){ if(!l.C.empty())return; l.C.assign(h+h*MW+4*KK,0); l.nb.assign(h,{}); for(int i=0;i<h;i++){ l.C[i]=(uint32_t)l.Uh[i]|(uint32_t)l.Vh[i]<<16; for(int j=0;j<h;j++)if(l.may[l.Uh[i]][l.Vh[j]]){ l.nb[i].push_back(j); l.C[h+i*MW+j/32]|=1u<<(j%32); } }
       for(int m=0;m<=k;m++){ const int k2=(int)lrint(512*(l.h[m]?1.f:l.kap[m])),tz=(int)lrint(k2*(.5-l.tau[m])); uint32_t*o=&l.C[h+h*MW+m]; o[0]=k2; memcpy(o+KK,&tz,4); o[2*KK]=l.rest[m]|(l.h[m]?256:0); memcpy(o+3*KK,&l.tau[m],4); } };

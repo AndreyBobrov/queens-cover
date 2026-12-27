@@ -1,0 +1,4 @@
+chain 0 pairs 40649aaf bad 9 multipliers -141.9
+chain 1 pairs d333bd22 bad 9 multipliers -117.3
+chain 2 pairs 4ea259d5 bad 9 multipliers -121.2
+chain 3 pairs 982917d2 bad 10 multipliers -134.4

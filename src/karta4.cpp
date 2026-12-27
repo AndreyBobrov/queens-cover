@@ -12,7 +12,11 @@
 #undef main
 #include "ostatok.h"
 #include "otsev.h"
+#ifdef CUDA
+#include "karta_cuda.h"
+#else
 #include "karta_shader.h"
+#endif
 #include <atomic>
 #include <condition_variable>
 #include <cstring>
@@ -83,7 +87,8 @@ int main(int ac,char**av){
   vector<int> U1=pu[big], V1=pv[big];
   sort(U1.begin(),U1.end()); sort(V1.begin(),V1.end());
   if(T1<=0) T1=min(.50,max(.39,.55-(4*k+1-400)*.0006));
-  int HM=255; while(HM*HM+16*HM+12*k+600>65536) HM--;                 // row numbers are kept in a byte on the card, and the tables of a chain must fit its 64 KB of shared memory
+  if(const char*e=card_open()){ puts(e); return 3; }
+  int HM=255; while(HM*HM+16*HM+12*k+600>(long)card_memory()) HM--;     // row numbers are kept in a byte on the card, and the tables of a chain must fit its shared memory (64 KB on a Radeon 680M and an RTX 2080 Ti, 99 KB on an RTX 4090)
   const int hh=max((int)lrint(frac*U1.size()),(int)U1.size()-HM), H=(int)U1.size()-hh;  // so big boards (from about 1780) set a few more pairs aside
   if(H>255||hh<8||k>1000){ puts("TOO BIG"); return 2; }
 
@@ -386,12 +391,6 @@ int main(int ac,char**av){
   vector<thread> pool; for(int w=0;w<NW;w++) pool.emplace_back(worker,w);
   auto quit=[&](int code){ {lock_guard<mutex> lk(mx); stop=true;} cv.notify_all(); for(auto&t:pool)t.join(); return code; };
 
-  EGLDisplay dp=eglGetPlatformDisplay(EGL_PLATFORM_SURFACELESS_MESA,EGL_DEFAULT_DISPLAY,0);
-  if(!eglInitialize(dp,0,0)){ puts("NO EGL"); return quit(3); }
-  eglBindAPI(EGL_OPENGL_API);
-  EGLint ca[]={EGL_CONTEXT_MAJOR_VERSION,4,EGL_CONTEXT_MINOR_VERSION,5,EGL_NONE};
-  EGLContext cx=eglCreateContext(dp,EGL_NO_CONFIG_KHR,EGL_NO_CONTEXT,ca);
-  if(!cx||!eglMakeCurrent(dp,EGL_NO_SURFACE,EGL_NO_SURFACE,cx)){ puts("NO CONTEXT"); return quit(3); }
 
   Part A(H,k,NC,ST,NC*(ST/SKIP+2)), B(hh,k,max(1,NC2),ST2,max(1,NC2));
   if(!A.build(1,k,SKIP,(float)ETA1,PEN1,(float)GCLAMP)||(NC2&&!B.build(2,k,SKIP,(float)ETA2,-1,(float)GCLAMP))) return quit(3);
@@ -409,6 +408,7 @@ int main(int ac,char**av){
     for(int c=0;c<NC;c++){ if(!give(c,S[c%S.size()])){ puts("NO START"); return quit(3); } ch[c].renew=c>=(int)S.size(); }
   }
 
+  if(const char*pf=getenv("PROBA")){ FILE*f=fopen(pf,"wb"); int hd[5]={H,k,NC,SKIP,PEN1}; float fe[2]={(float)ETA1,(float)GCLAMP}; fwrite(hd,4,5,f); fwrite(fe,4,2,f); for(int c=0;c<NC;c++){ auto s=A.get(c); fwrite(s.data(),4,s.size(),f); fwrite(ch[c].sp->C.data(),4,ch[c].sp->C.size(),f); } fclose(f); return quit(0); }   // for proba_karty.cpp
   const double tst=el();
   const uint64_t SPLIT=1800000, QUIET=600000;
   const size_t ENOUGH=6*NW; const int PEND=10;

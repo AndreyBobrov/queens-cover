@@ -1,6 +1,7 @@
 """A long unattended run over many boards n = 4k+1. The graphics card (karta4) collects good leftovers all the time, dostroyka completes the best of those seen so far on the other threads.
 First every board gets one short visit, in the order given; then the boards that came nearest to a solution are visited again, with other starts and seeds, until the time is up.
 usage: noch.py n,n,... hours [first visit, seconds=70] [later visits=150] [seed=1] [threads for karta4: 4, from n = 1500 on 5] [threads for dostroyka: 8 or 7]
+CHAINS=n: chains on the card (24 suit a small one, a big one takes hundreds); CARD=n: dostroyka uses the card too, with n chains.
 One line per visit: good leftovers, main class completed (on how many leftovers), full solutions, and whether one of them gave queens. Every placement is checked twice before it is saved."""
 import json, os, re, subprocess, sys, tempfile, threading, time, traceback
 from math import exp
@@ -33,7 +34,7 @@ def visit(n,c,sec,seed,w4,wd):
     with tempfile.TemporaryDirectory() as d:
         f=d+'/leftovers'; a=dict(stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
         with open(d+'/in','w') as z: z.write(inp)
-        g=subprocess.Popen([B+'karta4',str(seed),str(sec),'24','800',str(w4)],stdin=open(d+'/in'),env=dict(os.environ,DUMP=f,MORE='1',VAR='12'),**a)
+        g=subprocess.Popen([B+'karta4',str(seed),str(sec),os.environ.get('CHAINS','24'),'800',str(w4)],stdin=open(d+'/in'),env=dict(os.environ,DUMP=f,MORE='1',VAR='12'),**a)
         p=subprocess.Popen([B+'dostroyka',f,str(sec),str(wd),'24','400000','0.45','0.80','0.025',str(seed)],env=dict(os.environ,MORE='1',FOLLOW='1'),**a)
         T=[threading.Thread(target=follow,args=(g,'karta4: three stages on the graphics card')),threading.Thread(target=follow,args=(p,'karta4 for the leftovers, dostroyka: long work on the best of them'))]
         for x in T: x.start()
