@@ -29,7 +29,7 @@
 #include <malloc.h>
 
 
-struct Split{ mutex rm; deque<vector<uint32_t>> ready; Otsev sieve;   // ready: starting pairs made in advance by the threads
+struct Split{ vector<float> ex; int ver=0; mutex rm; deque<vector<uint32_t>> ready; Otsev sieve;   // ready: starting pairs made in advance by the threads
   once_flag sieve_ready; Ostatok o; vector<int> Uh,Vh,Um,Vm,U2,V2; vector<float> g1; vector<vector<int>> nb; vector<int> want; vector<uint32_t> C; };
 struct Hit{ int c; long id; shared_ptr<Split> sp; vector<int> own; };
 static FILE* DMP=nullptr; static std::mutex DMX;   // DUMP=file: every good leftover is written there for dostroyka.cpp
@@ -165,6 +165,12 @@ int main(int ac,char**av){
   atomic<double> tSplit{0},tTest{0},tFin{0},tEnd{0};
   auto plus=[](atomic<double>&x,double d){ double o=x; while(!x.compare_exchange_weak(o,o+d)); };
 
+  // The leftovers of stage 1 are biased: it holds the mean use of every magnitude at the value of the fractional solution over ALL states, but reports only the states without an excess, and these leave more of the large
+  // magnitudes. On board 1133 the sum of the magnitudes left was 26250 +- 16 instead of 26080, so every leftover was impossible. AIM=1: the mean of the reported leftovers is measured and the aim of stage 1 is moved until it fits.
+  const int AIM=envi("AIM",1), AIMN=envi("AIMN",400); const double AIMG=envd("AIMG",.5),AIMK=envd("AIMK",10); mutex am; vector<double> corr(KK,0.), dev(KK,0.); long devn=0; int ver=0; double aimlast=0;
+  auto learn=[&](const Split&S,const vector<int>&rest){ if(!AIM) return; lock_guard<mutex> q(am); if(S.ver!=ver) return; for(int m=1;m<=k;m++) if(!(S.want[m]&256)) dev[m]+=rest[m]-S.ex[m]; if(++devn<AIMN) return;
+    // smooth over the magnitudes: single ones are noise
+    vector<double> a(KK,0.); const int w=max(3,k/24); double lin=0; for(int m=1;m<=k;m++){ double t=0,n=0; for(int j=max(1,m-w);j<=min(k,m+w);j++){ t+=dev[j]; n++; } a[m]=t/n/devn; lin+=m*dev[m]/devn; } aimlast=lin; for(int m=1;m<=k;m++) corr[m]+=AIMG*a[m]; fill(dev.begin(),dev.end(),0.); devn=0; ver++; if(const char*f=getenv("AIMLOG")){ if(FILE*o=fopen(f,"a")){ fprintf(o,"%d %.0f",ver,lin); for(int m=1;m<=k;m+=max(1,k/40)) fprintf(o," %d:%.4f",m,corr[m]); fputs("\n",o); fclose(o); } } };
   auto makeSplit=[&]()->shared_ptr<Split>{
     auto S=make_shared<Split>(); set<int> A,B;
     const int ps = min<int>(U1.size(), (int)lrint(PM*hh));
@@ -207,10 +213,12 @@ int main(int ac,char**av){
     S->U2=S->Uh; S->U2.insert(S->U2.end(),pu[sm].begin(),pu[sm].end());
     S->V2=S->Vh; S->V2.insert(S->V2.end(),pv[sm].begin(),pv[sm].end());
     S->g1=mult(g,T1,(float)GCLAMP,GSC1);
-    S->want.assign(KK,256);
+    S->want.assign(KK,256); S->ex=next; vector<double> shift(KK,0.); if(AIM){ lock_guard<mutex> q(am); shift=corr; S->ver=ver; }   // the chains live for a second or two, too short to find the new aim by themselves, so their first multipliers move too
+    for(int m=1;m<=k;m++) if(next[m]>.05f&&cap[m]>0) S->g1[m]-=(float)(AIMK*shift[m]);
+   
     for(int m=1;m<=k;m++){
       const bool sf=next[m]>.05f&&cap[m]>0; tau[m]=cap[m];
-      if(sf) soft(next[m],cap[m],kap[m],tau[m]);
+      if(sf) soft(max(.02,min(cap[m]-.02,next[m]-shift[m])),cap[m],kap[m],tau[m]);
       S->want[m]=cap[m]|(sf?0:256);
     }
     S->C=instance(S->Um,S->Vm,may,S->want,kap,tau,S->nb);
@@ -222,7 +230,7 @@ int main(int ac,char**av){
     vector<int> rest(N+1,0); for(int m=1;m<=k;m++) rest[m]=cap[m];
     for(int i=0;i<H;i++){ int x=S.Um[i], y=S.Vm[h.own[i]]; rest[(x+y)/2]--; rest[abs(x-y)/2]--; }
     for(int m=0;m<=k;m++) if(rest[m]<0||((S.want[m]&256)&&rest[m]!=0)){ cWrong++; return nullptr; }
-    cTest++; double z=el(); Ostatok so;
+    cTest++; learn(S,rest); double z=el(); Ostatok so;
     if(SIEVE){ static thread_local Otsev::Work w; call_once(S.sieve_ready,[&]{ vector<char> can(k+1,0); for(int m=1;m<=k;m++) can[m]=!(S.want[m]&256); S.sieve.init(k,S.U2,S.V2,can,S.o.lu,S.o.lv,S.o.lm); });
       const double stop=.5*S.sieve.G; if(S.sieve.run(rest,w,60,stop)<stop){ cSieve++; if(w.pure) cPure++; plus(tTest,el()-z); return nullptr; } }
     const bool can=so.solve(k,S.U2,S.V2,rest,&S.o,[](int,int){return true;},5e-5,50,-10)&&so.lnN>10;
@@ -422,8 +430,8 @@ int main(int ac,char**av){
         if(c.renew){ shared_ptr<Split> S; { lock_guard<mutex> lk(mx); if(!stock.empty()){ S=stock.front(); stock.pop_front(); } } if(S&&give(i,S)){ c.renew=false; continue; } want++; } if(deadb) start(i,false); }
       { lock_guard<mutex> lk(mx); wanted=want; } tStart+=el()-z; z=el(); for(;el()<lim;){ { lock_guard<mutex> lk(mx); if(todo.size()<ENOUGH) break; } this_thread::sleep_for(chrono::microseconds(500)); } tFull+=el()-z; A.begin(); }
     for(auto&g:G) g->end(); const double tt=el(),run=tt-t0_; quit(0);
-    fprintf(stderr,"collecting: pairs %d and %d, %d groups of %d chains, %d threads, %.1f s | %.2e moves/s, %.1f ms per round | hits %ld, dropped %ld, tested %ld (sieved %ld, %ld by old proofs), feasible %ld, good %ld | splits %ld (%ld impossible), starts %ld new %ld again, %ld not ready | the leading thread: waits for the card %.0f%%, starts %.0f%%, hits %.0f%%, waits for the tests %.0f%% | worker seconds: splits %.1f, tests %.1f of %.1f\n",
-      H,hh,SBOR,NC,NW,tt,mv/run,1000*run/max(1L,rounds),nh,drop,(long)cTest,(long)cSieve,(long)cPure,(long)cFeas,(long)cGood,(long)cSplit,(long)cNoSplit,fresh_,again,late,100*tWait/run,100*tStart/run,100*tHits/run,100*tFull/run,(double)tSplit,(double)tTest,NW*tt); return cGood?0:1; }
+    fprintf(stderr,"collecting: pairs %d and %d, %d groups of %d chains, %d threads, %.1f s | %.2e moves/s, %.1f ms per round | hits %ld, dropped %ld, tested %ld (sieved %ld, %ld by old proofs), feasible %ld, good %ld | aim moved %d times, last bias %.0f | splits %ld (%ld impossible), starts %ld new %ld again, %ld not ready | the leading thread: waits for the card %.0f%%, starts %.0f%%, hits %.0f%%, waits for the tests %.0f%% | worker seconds: splits %.1f, tests %.1f of %.1f\n",
+      H,hh,SBOR,NC,NW,tt,mv/run,1000*run/max(1L,rounds),nh,drop,(long)cTest,(long)cSieve,(long)cPure,(long)cFeas,(long)cGood,ver,aimlast,(long)cSplit,(long)cNoSplit,fresh_,again,late,100*tWait/run,100*tStart/run,100*tHits/run,100*tFull/run,(double)tSplit,(double)tTest,NW*tt); return cGood?0:1; }
 
   Part A(H,k,NC,ST,NC*(ST/SKIP+2)), B(hh,k,max(1,NC2),ST2,max(1,NC2));
   if(!A.build(1,k,SKIP,(float)ETA1,PEN1,(float)GCLAMP)||(NC2&&!B.build(2,k,SKIP,(float)ETA2,-1,(float)GCLAMP))) return quit(3);
