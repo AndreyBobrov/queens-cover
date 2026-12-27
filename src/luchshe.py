@@ -50,7 +50,7 @@ def improve(n,W,sec,most,near):
     if not S and L and L[0][0]<=most:                                            # the usual starts first: they have the small cores (4-8 queens), which are not looked for here; board 1369: 208 with one of them, 298 without
         N.MC=0; S=N.starts(n,W)[:12]
         if S: pickle.dump(S,open(f+'.tmp','wb')); os.rename(f+'.tmp',f); note('tesnota.txt',n,min(z[0] for z in S)); os.environ.get('SEND') and subprocess.run(os.environ['SEND'].split()+[str(n)],capture_output=True)
-    if not L or L[0][0]>most: print(time.strftime('%H:%M'),n,'lines',round(L[0][0]) if L else 'none','too tight',flush=True); return
+    if not L or L[0][0]>most: print(time.strftime('%H:%M'),n,'lines',round(L[0][0]) if L else 'all above 400','too tight',flush=True); return
     old=best=min((z[0] for z in S),default=9999); log_=[]; say=lambda *a: print(time.strftime('%H:%M:%S'),*a,flush=True)
     say(f'=== {n}: lines {L[0][0]:.0f}, start {best:.0f}; sets of lines:',*[round(l[0]) for l in L])
     g=Z+f'linii/{n}_bylo.pkl'; was=pickle.load(open(g,'rb')) if os.path.exists(g) else {'spans':{},'runs':{}}      # the memory: spans of all starts rated, and the best weight of every run
