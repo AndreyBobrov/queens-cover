@@ -6,6 +6,9 @@
 #include <vector>
 #include <cmath>
 #include <algorithm>
+#ifndef OSTATOK_MU
+#define OSTATOK_MU 1e-6                                                           // softening; a start whose span grows when this shrinks is impossible
+#endif
 struct Ostatok{
   double lnN=-1e9,res=1e9,spread=0; int iters=0; bool early=false;                       // results
   std::vector<double> tu,tv; bool zero=false;                                           // how often each label is used on average (empty: once); zero: labels and magnitude 0 take part
@@ -13,7 +16,7 @@ struct Ostatok{
   std::vector<int> eu,ev,es,ed; std::vector<double> p;                                   // pairs (indices into U, V; magnitudes) and probabilities
   // allowed(i,j): may U[i] and V[j] be a pair; need: smallest useful lnN
   template<class Fn> bool solve(int k,const std::vector<int>&U,const std::vector<int>&V,const std::vector<int>&cap,const Ostatok*from,Fn allowed,double tol,int maxit,double need,int sweeps=6){
-    using std::vector; const int nu=U.size(),nv=V.size(); vector<int> mi(k+1,-1),ml; for(int m=zero?0:1;m<=k;m++)if(cap[m]>0){mi[m]=ml.size();ml.push_back(m);} const int nm=ml.size(),n=nv+nm,R=nu+n; const double mu=1e-6;
+    using std::vector; const int nu=U.size(),nv=V.size(); vector<int> mi(k+1,-1),ml; for(int m=zero?0:1;m<=k;m++)if(cap[m]>0){mi[m]=ml.size();ml.push_back(m);} const int nm=ml.size(),n=nv+nm,R=nu+n; const double mu=OSTATOK_MU;
     int L=k;for(int x:U)L=std::max(L,x);for(int x:V)L=std::max(L,x); eu.clear();ev.clear();es.clear();ed.clear(); vector<int> du(nu,0),dv(nv,0),dm(nm,0);
     for(int i=0;i<nu;i++)for(int j=0;j<nv;j++){int u=U[i],v=V[j];if((u^v)&1)continue;int s=(u+v)>>1,d=std::abs(u-v)>>1;if(s>k||(!zero&&(d<1||s==d))||s==0||mi[s]<0||mi[d]<0||!allowed(i,j))continue;eu.push_back(i);ev.push_back(j);es.push_back(mi[s]);ed.push_back(mi[d]);du[i]++;dv[j]++;dm[mi[s]]++;dm[mi[d]]++;}
     res=99;lnN=-1e9;early=false;iters=0; for(int x:du)if(!x)return false;for(int x:dv)if(!x)return false;for(int q=0;q<nm;q++)if(dm[q]<cap[ml[q]])return false;
