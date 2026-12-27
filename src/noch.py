@@ -95,6 +95,7 @@ if __name__=='__main__':
     if os.environ.get('PREP'):                                                  # PREP=threads: the starts of the next boards are made in advance by a thread of their own, so the card never waits for them; they are kept in zhurnal/nachala
         import pickle
         top=float(os.environ.get('SPANMAX','1e9')); more=max(top,float(os.environ.get('SPANMORE','0'))); D=H+'/../zhurnal/nachala/'; os.makedirs(D,exist_ok=True); note=os.environ.get('SPANS'); ready={}; state={'busy':True}
+        os.environ['SPANMAX']=str(more)                                         # go() must not throw out the boards kept for idle time
         def prepare():
             for n in list(B_):
                 if time.time()>end: break
