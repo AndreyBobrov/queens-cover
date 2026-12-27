@@ -279,6 +279,7 @@ Placements of (n+1)/2 queens found here for n = 4k+1. Boards not listed were not
 | 1281 | 641 | [file](rezultaty/q1281_641.json) |
 | 1289 | 645 | [file](rezultaty/q1289_645.json) |
 | 1301 | 651 | [file](rezultaty/q1301_651.json) |
+| 1305 | 653 | [file](rezultaty/q1305_653.json) |
 | 1309 | 655 | [file](rezultaty/q1309_655.json) |
 | 1313 | 657 | [file](rezultaty/q1313_657.json) |
 | 1317 | 659 | [file](rezultaty/q1317_659.json) |
@@ -286,6 +287,7 @@ Placements of (n+1)/2 queens found here for n = 4k+1. Boards not listed were not
 | 1329 | 665 | [file](rezultaty/q1329_665.json) |
 | 1337 | 669 | [file](rezultaty/q1337_669.json) |
 | 1393 | 697 | [file](rezultaty/q1393_697.json) |
+| 1413 | 707 | [file](rezultaty/q1413_707.json) |
 | 1421 | 711 | [file](rezultaty/q1421_711.json) |
 | 1465 | 733 | [file](rezultaty/q1465_733.json) |
 | 1493 | 747 | [file](rezultaty/q1493_747.json) |
@@ -312,6 +314,8 @@ Placements of (n+1)/2 queens found here. For the status of the other boards up t
 | 327 | 164 | [file](rezultaty/q327_164.json) |
 | 331 | 166 | [file](rezultaty/q331_166.json) |
 | 347 | 174 | [file](rezultaty/q347_174.json) |
+| 355 | 178 | [file](rezultaty/q355_178.json) |
 | 363 | 182 | [file](rezultaty/q363_182.json) |
 | 367 | 184 | [file](rezultaty/q367_184.json) |
+| 431 | 216 | [file](rezultaty/q431_216.json) |
 | 443 | 222 | [file](rezultaty/q443_222.json) |

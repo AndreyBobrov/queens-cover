@@ -1,0 +1,215 @@
+244 sets 0, none possible
+248 FOUND 125 queens, sets 6 possible starts 19, span 6, 0.3s
+256 not found, sets 11 possible starts 33, span 5, pairs 0 of 63, 0.2s | NONE
+256 not found, sets 11 possible starts 33, span 5, pairs 0 of 63, 0.3s | NONE
+260 FOUND 131 queens, sets 12 possible starts 33, span 7, 0.4s
+264 FOUND 133 queens, sets 4 possible starts 21, span 4, 0.4s
+272 FOUND 137 queens, sets 7 possible starts 23, span 4, 0.4s
+276 FOUND 139 queens, sets 10 possible starts 29, span 5, 0.3s
+284 FOUND 143 queens, sets 15 possible starts 43, span 8, 1.0s
+296 FOUND 149 queens, sets 6 possible starts 15, span 6, 0.4s
+304 FOUND 153 queens, sets 8 possible starts 29, span 7, 0.4s
+316 FOUND 159 queens, sets 6 possible starts 32, span 5, 0.4s
+332 not found, sets 1 possible starts 4, span 12, pairs 0 of 82, 0.4s | NONE
+332 not found, sets 1 possible starts 4, span 13, pairs 0 of 82, 2.9s | 
+336 FOUND 169 queens, sets 5 possible starts 12, span 8, 0.4s
+344 FOUND 173 queens, sets 3 possible starts 9, span 13, 0.4s
+348 FOUND 175 queens, sets 4 possible starts 16, span 6, 0.4s
+356 FOUND 179 queens, sets 10 possible starts 35, span 7, 0.4s
+364 FOUND 183 queens, sets 12 possible starts 25, span 6, 0.4s
+376 FOUND 189 queens, sets 5 possible starts 9, span 21, 0.4s
+384 FOUND 193 queens, sets 3 possible starts 5, span 14, 0.5s
+388 FOUND 195 queens, sets 6 possible starts 21, span 5, 0.4s
+396 FOUND 199 queens, sets 13 possible starts 19, span 8, 0.4s
+404 FOUND 203 queens, sets 7 possible starts 17, span 14, 0.4s
+416 FOUND 209 queens, sets 20 possible starts 53, span 9, 0.5s
+424 FOUND 213 queens, sets 3 possible starts 10, span 23, 0.5s
+428 FOUND 215 queens, sets 6 possible starts 14, span 10, 0.6s
+436 FOUND 219 queens, sets 6 possible starts 29, span 15, 0.5s
+440 FOUND 221 queens, sets 9 possible starts 25, span 7, 0.6s
+444 sets 0, none possible
+448 FOUND 225 queens, sets 15 possible starts 35, span 8, 0.6s
+456 FOUND 229 queens, sets 7 possible starts 21, span 9, 0.5s
+460 sets 0, none possible
+464 not found, sets 1 possible starts 5, span 176, pairs 0 of 115, 0.6s | NONE
+464 not found, sets 1 possible starts 5, span 176, pairs 0 of 115, 2.9s | NO START
+468 FOUND 235 queens, sets 11 possible starts 43, span 7, 0.6s
+476 FOUND 239 queens, sets 8 possible starts 28, span 20, 0.7s
+480 FOUND 241 queens, sets 8 possible starts 37, span 8, 0.6s
+484 FOUND 243 queens, sets 7 possible starts 15, span 22, 0.5s
+488 FOUND 245 queens, sets 13 possible starts 39, span 8, 0.7s
+496 sets 0, none possible
+508 FOUND 255 queens, sets 15 possible starts 43, span 9, 0.6s
+516 FOUND 259 queens, sets 12 possible starts 41, span 13, 0.7s
+520 FOUND 261 queens, sets 19 possible starts 41, span 12, 0.7s
+528 FOUND 265 queens, sets 7 possible starts 14, span 10, 0.7s
+536 FOUND 269 queens, sets 20 possible starts 43, span 13, 0.7s
+540 not found, sets 19 possible starts 47, span 15, pairs 0 of 134, 0.9s | NONE
+540 not found, sets 19 possible starts 47, span 15, pairs 0 of 134, 11.1s | NO START
+548 FOUND 275 queens, sets 3 possible starts 5, span 11, 0.6s
+556 sets 0, none possible
+560 FOUND 281 queens, sets 12 possible starts 10, span 13, 0.8s
+568 FOUND 285 queens, sets 1 possible starts 6, span 35, 0.6s
+572 FOUND 287 queens, sets 9 possible starts 25, span 15, 0.6s
+576 FOUND 289 queens, sets 4 possible starts 8, span 18, 0.6s
+580 FOUND 291 queens, sets 10 possible starts 14, span 12, 0.7s
+588 FOUND 295 queens, sets 5 possible starts 7, span 39, 1.2s
+600 FOUND 301 queens, sets 4 possible starts 17, span 19, 0.7s
+608 not found, sets 11 possible starts 35, span 20, pairs 0 of 151, 1.0s | NONE
+608 FOUND 305 queens, sets 11 possible starts 35, span 20, 1.5s
+616 FOUND 309 queens, sets 23 possible starts 41, span 15, 0.9s
+620 FOUND 311 queens, sets 13 possible starts 42, span 28, 1.0s
+628 FOUND 315 queens, sets 15 possible starts 35, span 21, 0.9s
+636 sets 1, none possible
+640 FOUND 321 queens, sets 3 possible starts 7, span 17, 0.9s
+648 FOUND 325 queens, sets 24 possible starts 45, span 18, 1.0s
+656 FOUND 329 queens, sets 11 possible starts 29, span 16, 1.2s
+660 FOUND 331 queens, sets 11 possible starts 27, span 15, 0.9s
+668 FOUND 335 queens, sets 13 possible starts 30, span 18, 0.9s
+672 sets 1, none possible
+680 sets 3, none possible
+688 FOUND 345 queens, sets 22 possible starts 40, span 13, 1.4s
+692 FOUND 347 queens, sets 5 possible starts 16, span 18, 1.3s
+700 FOUND 351 queens, sets 9 possible starts 31, span 23, 1.4s
+708 FOUND 355 queens, sets 4 possible starts 15, span 46, 0.9s
+712 sets 0, none possible
+720 FOUND 361 queens, sets 7 possible starts 10, span 18, 0.9s
+724 FOUND 363 queens, sets 14 possible starts 19, span 15, 0.8s
+728 FOUND 365 queens, sets 5 possible starts 11, span 47, 1.1s
+732 FOUND 367 queens, sets 6 possible starts 22, span 14, 1.0s
+748 FOUND 375 queens, sets 24 possible starts 42, span 16, 1.3s
+752 FOUND 377 queens, sets 8 possible starts 27, span 14, 1.0s
+760 FOUND 381 queens, sets 18 possible starts 36, span 17, 1.1s
+764 FOUND 383 queens, sets 7 possible starts 18, span 16, 1.5s
+768 FOUND 385 queens, sets 2 possible starts 8, span 39, 1.1s
+772 FOUND 387 queens, sets 5 possible starts 19, span 33, 1.1s
+780 FOUND 391 queens, sets 7 possible starts 12, span 66, 3.2s
+788 FOUND 395 queens, sets 12 possible starts 23, span 15, 1.6s
+792 FOUND 397 queens, sets 5 possible starts 17, span 49, 1.0s
+800 sets 3, none possible
+804 FOUND 403 queens, sets 7 possible starts 26, span 47, 1.1s
+808 FOUND 405 queens, sets 5 possible starts 4, span 40, 1.1s
+812 FOUND 407 queens, sets 13 possible starts 34, span 18, 1.5s
+816 FOUND 409 queens, sets 4 possible starts 13, span 26, 1.1s
+820 FOUND 411 queens, sets 12 possible starts 27, span 23, 1.2s
+824 FOUND 413 queens, sets 9 possible starts 18, span 24, 2.3s
+832 sets 1, none possible
+836 not found, sets 2 possible starts 7, span 157, pairs 0 of 208, 10.2s | NONE
+836 not found, sets 2 possible starts 7, span 158, pairs 0 of 208, 20.3s | NONE
+840 not found, sets 7 possible starts 12, span 33, pairs 0 of 209, 0.9s | NO START
+840 FOUND 421 queens, sets 7 possible starts 12, span 34, 1.2s
+844 FOUND 423 queens, sets 21 possible starts 40, span 21, 2.7s
+852 FOUND 427 queens, sets 7 possible starts 16, span 21, 2.0s
+856 sets 0, none possible
+860 FOUND 431 queens, sets 6 possible starts 10, span 20, 2.5s
+864 not found, sets 10 possible starts 13, span 29, pairs 0 of 215, 10.5s | NONE
+864 not found, sets 10 possible starts 13, span 29, pairs 0 of 215, 20.7s | NONE
+872 FOUND 437 queens, sets 14 possible starts 21, span 33, 5.2s
+876 sets 1, none possible
+880 not found, sets 7 possible starts 12, span 24, pairs 0 of 219, 10.7s | NONE
+880 FOUND 441 queens, sets 7 possible starts 12, span 24, 13.9s
+884 sets 2, none possible
+892 sets 0, none possible
+896 sets 0, none possible
+900 FOUND 451 queens, sets 18 possible starts 34, span 18, 3.2s
+904 FOUND 453 queens, sets 11 possible starts 19, span 20, 1.8s
+908 FOUND 455 queens, sets 9 possible starts 19, span 37, 9.2s
+912 sets 1, none possible
+916 sets 4, none possible
+920 not found, sets 13 possible starts 25, span 28, pairs 0 of 229, 14.0s | NONE
+920 not found, sets 13 possible starts 25, span 28, pairs 0 of 229, 24.9s | NONE
+924 not found, sets 5 possible starts 8, span 48, pairs 0 of 230, 12.6s | NONE
+924 FOUND 463 queens, sets 5 possible starts 8, span 48, 21.8s
+928 not found, sets 2 possible starts 7, span 422, pairs 0 of 231, 10.5s | NO START
+928 not found, sets 2 possible starts 7, span 422, pairs 0 of 231, 12.1s | NO START
+932 FOUND 467 queens, sets 13 possible starts 18, span 23, 1.8s
+936 not found, sets 10 possible starts 13, span 30, pairs 0 of 233, 6.8s | NO START
+936 not found, sets 10 possible starts 13, span 30, pairs 0 of 233, 17.2s | NO START
+940 FOUND 471 queens, sets 11 possible starts 21, span 19, 2.5s
+944 FOUND 473 queens, sets 6 possible starts 10, span 32, 1.6s
+948 FOUND 475 queens, sets 4 possible starts 9, span 26, 1.8s
+952 not found, sets 6 possible starts 8, span 42, pairs 0 of 237, 0.9s | NO START
+952 not found, sets 6 possible starts 8, span 42, pairs 0 of 237, 11.1s | NONE
+956 not found, sets 6 possible starts 22, span 38, pairs 0 of 238, 2.5s | NO START
+956 FOUND 479 queens, sets 6 possible starts 22, span 38, 4.9s
+960 FOUND 481 queens, sets 3 possible starts 8, span 41, 2.9s
+964 sets 0, none possible
+968 FOUND 485 queens, sets 11 possible starts 23, span 27, 2.3s
+972 not found, sets 3 possible starts 11, span 49, pairs 0 of 242, 3.7s | NO START
+972 not found, sets 3 possible starts 11, span 49, pairs 0 of 242, 6.9s | NO START
+976 FOUND 489 queens, sets 16 possible starts 16, span 20, 5.0s
+984 FOUND 493 queens, sets 6 possible starts 5, span 27, 2.3s
+988 FOUND 495 queens, sets 5 possible starts 5, span 25, 1.0s
+992 FOUND 497 queens, sets 6 possible starts 16, span 28, 2.3s
+996 not found, sets 2 possible starts 4, span 90, pairs 0 of 248, 10.3s | NONE
+996 not found, sets 2 possible starts 4, span 90, pairs 0 of 248, 20.4s | NONE
+1000 sets 0, none possible
+1004 not found, sets 9 possible starts 20, span 26, pairs 0 of 250, 11.5s | NONE
+1004 not found, sets 9 possible starts 20, span 26, pairs 0 of 250, 22.2s | NONE
+1008 not found, sets 7 possible starts 8, span 96, pairs 0 of 251, 6.5s | NO START
+1008 not found, sets 7 possible starts 8, span 96, pairs 0 of 251, 7.3s | NO START
+1012 FOUND 507 queens, sets 10 possible starts 25, span 26, 9.6s
+1016 not found, sets 5 possible starts 19, span 54, pairs 0 of 253, 14.5s | NONE
+1016 not found, sets 5 possible starts 19, span 55, pairs 0 of 253, 25.1s | NONE
+1020 not found, sets 24 possible starts 43, span 24, pairs 0 of 254, 17.6s | NONE
+1020 FOUND 511 queens, sets 24 possible starts 43, span 24, 20.0s
+1024 not found, sets 6 possible starts 14, span 51, pairs 0 of 255, 10.6s | NONE
+1024 not found, sets 6 possible starts 14, span 51, pairs 0 of 255, 20.8s | NONE
+1028 sets 0, none possible
+1032 sets 0, none possible
+1036 not found, sets 2 possible starts 4, span 68, pairs 0 of 258, 2.0s | NO START
+1036 not found, sets 2 possible starts 4, span 68, pairs 0 of 258, 3.4s | NO START
+1040 FOUND 521 queens, sets 6 possible starts 20, span 43, 2.8s
+1044 FOUND 523 queens, sets 6 possible starts 16, span 28, 2.6s
+1048 FOUND 525 queens, sets 4 possible starts 4, span 48, 2.5s
+1052 sets 1, none possible
+1056 FOUND 529 queens, sets 4 possible starts 15, span 51, 3.5s
+1060 not found, sets 13 possible starts 29, span 30, pairs 0 of 264, 11.5s | NONE
+1060 not found, sets 13 possible starts 29, span 30, pairs 0 of 264, 22.5s | NONE
+1064 not found, sets 6 possible starts 16, span 25, pairs 0 of 265, 13.8s | NONE
+1064 not found, sets 6 possible starts 16, span 25, pairs 0 of 265, 24.6s | NONE
+1068 FOUND 535 queens, sets 7 possible starts 13, span 35, 12.5s
+1072 sets 0, none possible
+1076 not found, sets 1 possible starts 7, span 430, pairs 0 of 268, 8.0s | NO START
+1076 not found, sets 1 possible starts 7, span 430, pairs 0 of 268, 13.4s | NO START
+1084 not found, sets 3 possible starts 8, span 46, pairs 0 of 270, 14.3s | NO START
+1084 not found, sets 3 possible starts 8, span 46, pairs 0 of 270, 26.1s | NO START
+1088 FOUND 545 queens, sets 12 possible starts 34, span 38, 3.1s
+1092 FOUND 547 queens, sets 12 possible starts 20, span 46, 3.0s
+1096 FOUND 549 queens, sets 11 possible starts 35, span 32, 4.3s
+1104 sets 3, none possible
+1108 sets 0, none possible
+1112 sets 3, none possible
+1116 FOUND 559 queens, sets 11 possible starts 28, span 33, 3.1s
+1120 FOUND 561 queens, sets 17 possible starts 11, span 58, 8.2s
+1124 not found, sets 5 possible starts 7, span 219, pairs 0 of 280, 10.5s | NONE
+1124 not found, sets 5 possible starts 7, span 223, pairs 0 of 280, 20.5s | NONE
+1128 FOUND 565 queens, sets 7 possible starts 15, span 43, 6.9s
+1132 not found, sets 13 possible starts 17, span 79, pairs 0 of 282, 2.2s | NO START
+1132 not found, sets 13 possible starts 17, span 79, pairs 0 of 282, 12.3s | NONE
+1136 not found, sets 3 possible starts 11, span 94, pairs 0 of 283, 3.9s | NO START
+1136 not found, sets 3 possible starts 11, span 94, pairs 0 of 283, 17.6s | NO START
+1140 not found, sets 14 possible starts 23, span 44, pairs 0 of 284, 20.5s | NO START
+1140 not found, sets 14 possible starts 23, span 44, pairs 0 of 284, 33.6s | NO START
+1144 sets 0, none possible
+1148 not found, sets 12 possible starts 5, span 41, pairs 0 of 286, 13.3s | NONE
+1148 not found, sets 12 possible starts 5, span 41, pairs 0 of 286, 24.0s | NONE
+1152 not found, sets 6 possible starts 11, span 59, pairs 0 of 287, 5.1s | NO START
+1152 not found, sets 6 possible starts 11, span 59, pairs 0 of 287, 6.1s | NO START
+1156 not found, sets 8 possible starts 21, span 43, pairs 0 of 288, 11.1s | NONE
+1156 not found, sets 8 possible starts 21, span 43, pairs 0 of 288, 21.2s | NONE
+1164 FOUND 583 queens, sets 9 possible starts 10, span 28, 7.5s
+1168 not found, sets 12 possible starts 24, span 26, pairs 0 of 291, 11.7s | NONE
+1168 not found, sets 12 possible starts 24, span 26, pairs 0 of 291, 22.0s | NONE
+1172 sets 0, none possible
+1176 FOUND 589 queens, sets 22 possible starts 38, span 45, 8.5s
+1180 sets 0, none possible
+1184 not found, sets 7 possible starts 11, span 173, pairs 0 of 295, 9.1s | NO START
+1184 not found, sets 7 possible starts 11, span 173, pairs 0 of 295, 10.9s | NO START
+1188 not found, sets 12 possible starts 11, span 32, pairs 0 of 296, 15.5s | NONE
+1188 not found, sets 12 possible starts 11, span 33, pairs 0 of 296, 26.1s | NONE
+1192 sets 0, none possible
+1196 not found, sets 7 possible starts 19, span 55, pairs 0 of 298, 12.7s | NO START
+1196 not found, sets 7 possible starts 19, span 55, pairs 0 of 298, 19.3s | NO START
+1200 FOUND 601 queens, sets 16 possible starts 39, span 37, 19.1s
+found 177 of 240
