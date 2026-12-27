@@ -17,7 +17,7 @@ struct Dfs2{
   __attribute__((always_inline)) static float hi(float a,float b){ return a>b?a:b; }      // std::max is left as a call in a file as long as dostroyka.cpp, a third of the speed
   __attribute__((always_inline)) static float lo(float a,float b){ return a<b?a:b; }
   struct O{ uint16_t it[4]; uint8_t bit[4]; uint16_t r,c; float p; };
-  int n=0,items=0,hard=0,left=0,step=2,sweeps=8,deep=0; long nodes=0,dead=0,limit=40,cut=0; float beta=8,jit=.025f; uint32_t s1=1,s2=1;
+  int n=0,items=0,hard=0,left=0,low=0,step=2,sweeps=8,deep=0; long nodes=0,dead=0,limit=40,cut=0; float beta=8,jit=.025f; uint32_t s1=1,s2=1;
   enum{NI=1024,NO=8192,NQ=1<<18}; vector<O> ops; vector<array<uint16_t,64>> opts; vector<int8_t> av0; vector<uint64_t> mask0; vector<int> pick;
   const O*op=nullptr; const array<uint16_t,64>*opt=nullptr; uint64_t mask[NI]; int8_t av[NI]; float sum[NI],fac[NI],q[NO],al_q[NO]; uint16_t al_e[NO],killed[NO],taken[NI]; int prop[4*NO+NI],nk=0,nt=0,nq=0; vector<uint16_t> old_e; vector<float> old_q;
   __attribute__((always_inline)) static float unit(uint32_t s,int e){ uint32_t h=(s^(uint32_t(e)*0x9E3779B9u))*0x85EBCA6Bu; h^=h>>13; h*=0xC2B2AE35u; h^=h>>16; return (float(h&0x3fffffu)+.5f)/4194304.f; }
@@ -44,10 +44,10 @@ struct Dfs2{
       for(int i=2*n;i<items;i++){ const float a=av[i]; if(a<=0)F[i]=1; else if(i<hard)F[i]=S[i]>1e-12f?lo(10.f,hi(.1f,sqrtf(a/S[i]))):1; else F[i]=S[i]>a?hi(.1f,sqrtf(a/S[i])):1; }
       fill(S,S+n,0.f); for(int i=0;i<m;i++){ const O&x=o[E[i]]; Q[i]=lo(.995f,Q[i]*F[x.it[2]]*F[x.it[3]]); S[x.it[0]]+=Q[i]; } }
     for(int i=0;i<m;i++)q[E[i]]=Q[i]; }
-  bool rec(int last){ if(!left){ for(int i=2*n;i<hard;i++)if(av[i])return false; return true; } nodes++; if(dead>=limit)return false; const int q0=nq; if(last-left>=step&&left>=8&&nq+(int)ops.size()<NQ){ balance(); last=left; }
+  bool rec(int last){ if(!left){ for(int i=2*n;i<hard;i++)if(av[i])return false; return true; } nodes++; low=min(low,left); if(dead>=limit)return false; const int q0=nq; if(last-left>=step&&left>=8&&nq+(int)ops.size()<NQ){ balance(); last=left; }
     int bi=-1; float bs=1e30f; for(int i=0;i<hard;i++){ const int a=av[i]; if(a<=0)continue; const int d=__builtin_popcountll(mask[i])-a+1; if(d<=0){ dead++; undo_q(q0); return false; } float s=0,b=0; for(uint64_t m=mask[i];m;m&=m-1){ const float x=q[opt[i][__builtin_ctzll(m)]]; s+=x; b=hi(b,x); } const float sure=lo(1.f,(s>1e-12f?b/s:1.f/(d+a-1))*a),sc=1-sure+.01f*d+(jit>0?jit*unit(s2,i):0); if(sc<bs){bs=sc;bi=i;} }
     bool ok=false; if(bi>=0){ int e=-1; float b=-1e30f; for(uint64_t m=mask[bi];m;m&=m-1){ const int f=opt[bi][__builtin_ctzll(m)]; const float x=lo(.995f,hi(1e-6f,q[f])),s=beta*logf(x/(1-x))-logf(-logf(unit(s1,f))); if(s>b){b=s;e=f;} }
       const int k0=nk,t0=nt; int t=0; if(put(e,t)&&cascade(t))ok=rec(last); else dead++; if(!ok){ undo(k0,t0); if(dead<limit){ t=0; if(kill(e,t)&&cascade(t))ok=rec(last); else dead++; } if(!ok)undo(k0,t0); } }
     if(!ok)undo_q(q0); return ok; }
-  bool run(double b,long lim){ beta=b;limit=lim; nodes=dead=0; nk=nt=nq=0; left=n; copy(av0.begin(),av0.end(),av); copy(mask0.begin(),mask0.end(),mask); pick.assign(n,-1); for(size_t e=0;e<ops.size();e++)q[e]=ops[e].p; s1=rg();s2=rg(); int t=0; for(int i=0;i<hard;i++){ const int c=__builtin_popcountll(mask[i]); if(c<av[i])return false; if(c==av[i])prop[t++]=i; } return cascade(t)&&rec(left); }
+  bool run(double b,long lim){ beta=b;limit=lim; nodes=dead=0; nk=nt=nq=0; left=low=n; copy(av0.begin(),av0.end(),av); copy(mask0.begin(),mask0.end(),mask); pick.assign(n,-1); for(size_t e=0;e<ops.size();e++)q[e]=ops[e].p; s1=rg();s2=rg(); int t=0; for(int i=0;i<hard;i++){ const int c=__builtin_popcountll(mask[i]); if(c<av[i])return false; if(c==av[i])prop[t++]=i; } return cascade(t)&&rec(left); }
 };
