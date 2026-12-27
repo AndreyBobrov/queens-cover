@@ -1,7 +1,7 @@
 // Exact search for the main class of a leftover on an NVIDIA card: the method of perebor2.h, one solver per warp of 32 threads, all its state in shared memory.
-// The kernel is by Google Gemini (27 December 2026) and unchanged; the host part below makes it a library for dostroyka.cpp (DFS=2 with CARD=number of warps).
+// The kernel is by Google Gemini (27 December 2026) and unchanged but for wider fields (up to 159 numbers, for boards up to 2345); the host part below makes it a library for dostroyka.cpp (DFS=2 with CARD=number of warps).
 //  - rows and columns split the living pairs without overlap, so the balancing needs no atomic operations; the stack of the search lies in the registers of the warp;
-//  - limits: 127 numbers and 2047 pairs in the main class of a leftover; bigger ones are left to the processor.
+//  - limits: 159 numbers and 4095 pairs in the main class of a leftover; bigger ones are left to the processor.
 #include <cuda_runtime.h>
 #include <cuda_fp16.h>
 #include <algorithm>
@@ -17,8 +17,8 @@ using namespace std;
 typedef uint32_t u32;
 typedef uint64_t u64;
 
-static const int GPU_MAX_N = 128;
-static const int GPU_MAX_OP = 2047; // fits in 11 bits
+static const int GPU_MAX_N = 160;
+static const int GPU_MAX_OP = 4095; // fits in 12 bits
 static const int GPU_PROP_CAP = 384;
 static const int MAX_QDEPTH = 72;
 
@@ -46,7 +46,7 @@ struct GpuPar {
 struct HitRec {
   int lid;
   int nodes;
-  int8_t pick[GPU_MAX_N];
+  uint8_t pick[GPU_MAX_N];
 };
 
 // ==================== DEVICE HELPERS ====================
@@ -101,28 +101,28 @@ FN float hash_u01(u32 seed, int it) {
 // Frame packing into 1 u64 (58 bits used):
 // bi(9) | kt0(11) | pt0(7) | kt1(11) | pt1(7) | last_e(11) | phase(1) | did_sink(1)
 FN u64 pack_frame(int bi, int kt0, int pt0, int kt1, int pt1, int last_e, int phase, int did_sink) {
-  return (u64(bi & 0x1ff))
-       | (u64(kt0 & 0x7ff) << 9)
-       | (u64(pt0 & 0x7f)  << 20)
-       | (u64(kt1 & 0x7ff) << 27)
-       | (u64(pt1 & 0x7f)  << 38)
-       | (u64(last_e & 0x7ff) << 45)
-       | (u64(phase & 1)   << 56)
-       | (u64(did_sink & 1) << 57);
+  return (u64(bi & 0x3ff))
+       | (u64(kt0 & 0xfff) << 10)
+       | (u64(pt0 & 0xff)  << 22)
+       | (u64(kt1 & 0xfff) << 30)
+       | (u64(pt1 & 0xff)  << 42)
+       | (u64(last_e & 0xfff) << 50)
+       | (u64(phase & 1)   << 62)
+       | (u64(did_sink & 1) << 63);
 }
-FN int fr_bi(u64 f)       { return int(f & 0x1ffULL); }
-FN int fr_kt0(u64 f)      { return int((f >> 9) & 0x7ffULL); }
-FN int fr_pt0(u64 f)      { return int((f >> 20) & 0x7fULL); }
-FN int fr_kt1(u64 f)      { return int((f >> 27) & 0x7ffULL); }
-FN int fr_pt1(u64 f)      { return int((f >> 38) & 0x7fULL); }
-FN int fr_last_e(u64 f)   { return int((f >> 45) & 0x7ffULL); }
-FN int fr_phase(u64 f)    { return int((f >> 56) & 1ULL); }
-FN int fr_did_sink(u64 f) { return int((f >> 57) & 1ULL); }
+FN int fr_bi(u64 f)       { return int(f & 0x3ffULL); }
+FN int fr_kt0(u64 f)      { return int((f >> 10) & 0xfffULL); }
+FN int fr_pt0(u64 f)      { return int((f >> 22) & 0xffULL); }
+FN int fr_kt1(u64 f)      { return int((f >> 30) & 0xfffULL); }
+FN int fr_pt1(u64 f)      { return int((f >> 42) & 0xffULL); }
+FN int fr_last_e(u64 f)   { return int((f >> 50) & 0xfffULL); }
+FN int fr_phase(u64 f)    { return int((f >> 62) & 1ULL); }
+FN int fr_did_sink(u64 f) { return int((f >> 63) & 1ULL); }
 
 // Non-inlined warp helper for undo (called 3 times in DFS loop — prevents code/reg bloat!)
 __device__ __noinline__ void warp_undo(
     u32 L, int kt0, int pt0, int& kt, int& pt, int& left,
-    const OptGPU* c_op, u64* s_mask, int8_t* s_av, int8_t* s_pick,
+    const OptGPU* c_op, u64* s_mask, int8_t* s_av, uint8_t* s_pick,
     const uint16_t* s_ptrail, const uint16_t* g_ktrail)
 {
   const int old_pt = pt;
@@ -131,7 +131,7 @@ __device__ __noinline__ void warp_undo(
     while (p > pt0) {
       const int e = int(s_ptrail[--p]);
       const OptGPU o = load_opt(&c_op[e]);
-      s_pick[o.r] = -1;
+      s_pick[o.r] = 255;
       s_av[o.it0]++; s_av[o.it1]++; s_av[o.it2]++; s_av[o.it3]++;
     }
   }
@@ -305,7 +305,7 @@ __device__ __noinline__ bool warp_propagate(
     u32 L, int first_e, int n_hard, int& kt, int& pt, int& left, u32& loc_props,
     const OptGPU* c_op, const uint16_t* c_L, const int* c_st,
     u64* s_mask, int8_t* s_av, u32* s_wdeg, uint16_t* s_pq, u32* s_inq,
-    int8_t* s_pick, uint16_t* s_ptrail, u32* s_sc, uint16_t* g_ktrail)
+    uint8_t* s_pick, uint16_t* s_ptrail, u32* s_sc, uint16_t* g_ktrail)
 {
   const u32 lane_lt = (1u << L) - 1u;
 
@@ -325,7 +325,7 @@ __device__ __noinline__ bool warp_propagate(
     if (L == 0u) {
       s_ptrail[pt] = uint16_t(e);
       g_ktrail[kt] = uint16_t(e);
-      s_pick[o.r] = int8_t(o.c);
+      s_pick[o.r] = uint8_t(o.c);
       s_mask[o.it0] &= ~(1ULL << o.b0); s_av[o.it0]--;
       s_mask[o.it1] &= ~(1ULL << o.b1); s_av[o.it1]--;
       s_mask[o.it2] &= ~(1ULL << o.b2); s_av[o.it2]--;
@@ -482,7 +482,7 @@ __global__ void dfs_warp_v2_kernel(
   u32*      s_wdeg   = USE_WDEG ? (sm + P.o_wdeg) : nullptr;
   uint16_t* s_pq     = (uint16_t*)(sm + P.o_pq);
   u32*      s_inq    = sm + P.o_inq;
-  int8_t*   s_pick   = (int8_t*)(sm + P.o_pick);
+  uint8_t*  s_pick   = (uint8_t*)(sm + P.o_pick);
   uint16_t* s_ptrail = (uint16_t*)(sm + P.o_ptrail);
   u32*      s_sc     = sm + P.o_sc;
   __half*   s_q      = USE_SINK ? (__half*)(sm + P.o_q) : nullptr;
@@ -536,11 +536,11 @@ __global__ void dfs_warp_v2_kernel(
     if (USE_WDEG) {
       for (int it = int(L); it < n_hard; it += 32) s_wdeg[it] = 1u;
     }
-    for (int r = int(L); r < n; r += 32) s_pick[r] = -1;
+    for (int r = int(L); r < n; r += 32) s_pick[r] = 255;
     if (USE_SINK) {
       for (int e = int(L); e < n_op; e += 32) s_q[e] = __float2half(__ldg(&c_p[e]));
     }
-    if (L < 16u) s_inq[L] = 0u;
+    if (L < 20u) s_inq[L] = 0u;
 
     const u32 run_seed = xorshift32(rng);
     const u32 jit_seed = xorshift32(rng);
@@ -582,7 +582,7 @@ __global__ void dfs_warp_v2_kernel(
     };
 
     auto clear_q = [&]() {
-      if (L < 16u) s_inq[L] = 0u;
+      if (L < 20u) s_inq[L] = 0u;
       if (L == 0u) s_sc[0] = 0u;
       __syncwarp();
     };
@@ -655,7 +655,7 @@ __global__ void dfs_warp_v2_kernel(
           state = 2; continue;
         }
         nodes++;
-        if (over_limit()) break;
+        if (over_limit() || sp >= 126) break;                                 // the stack holds 128 frames
 
         int did_sink = 0;
         const int old_sink_left = last_sink_left;
@@ -807,7 +807,7 @@ __global__ void dfs_warp_v2_kernel(
           conflicts++;
           state = 4; // FAIL_FRAME
         } else if (s_av[bi] == 0 || (P.bin_branch && sp < 124)) {
-          set_frame(sp - 1, f | (1ULL << 56)); // phase = 1
+          set_frame(sp - 1, f | (1ULL << 62)); // phase = 1
           state = 0; // ENTER forced or binary-branch right child
         } else {
           state = 1; // TRY_NEXT
@@ -856,7 +856,7 @@ __global__ void dfs_warp_v2_kernel(
 }
 // ==================== HOST SIDE ====================
 #define TRY(x) do{ cudaError_t e_=(x); if(e_!=cudaSuccess){ snprintf(err,sizeof err,"CUDA: %s at line %d",cudaGetErrorString(e_),__LINE__); return err; } }while(0)
-static char err[256]; enum{ OPS=2048, ITEMS=512 };
+static char err[256]; enum{ OPS=4096, ITEMS=640 };
 static struct{ int warps=0,cap=0,tasks=0; InstMeta*meta; OptGPU*op; uint16_t*L; int*st; u64*mask; int8_t*av; float*w,*p; int*lid; uint16_t*trail; __half*save; HitRec*hits,*hh; u32*stats,*hs; GpuPar P; size_t sh=0; } G;
 static const auto KERNEL=&dfs_warp_v2_kernel<false,true>;
 const char*gp_open(int warps,int tasks){ G.warps=warps; G.cap=tasks; const size_t T=tasks; TRY(cudaMalloc(&G.meta,T*sizeof(InstMeta))); TRY(cudaMalloc(&G.op,T*OPS*sizeof(OptGPU))); TRY(cudaMalloc(&G.L,T*OPS*4*2)); TRY(cudaMalloc(&G.st,T*(ITEMS+1)*4)); TRY(cudaMalloc(&G.mask,T*ITEMS*8)); TRY(cudaMalloc(&G.av,T*ITEMS)); TRY(cudaMalloc(&G.w,T*OPS*4)); TRY(cudaMalloc(&G.p,T*OPS*4)); TRY(cudaMalloc(&G.lid,(size_t)warps*4));
@@ -869,7 +869,7 @@ const char*gp_load(const vector<GpTask>&T){ const int nt=min((int)T.size(),G.cap
   #define UP(d,v) TRY(cudaMemcpy(G.d,v.data(),v.size()*sizeof(v[0]),cudaMemcpyHostToDevice))
   UP(meta,me);UP(op,op);UP(L,L);UP(st,st);UP(mask,mask);UP(av,av);UP(w,w);UP(p,p); vector<int> lid(G.warps); for(int i=0;i<G.warps;i++)lid[i]=(long)i*nt/G.warps; UP(lid,lid);
   GpuPar&P=G.P; P=GpuPar{}; P.n_warps=G.warps;P.wpb=1;P.isel=18;P.order_mode=1;P.bin_branch=1;P.use_clim=1;P.sink_mode=1;P.sink_step=2;P.sink_sweeps=8;P.sink_swmin=4;P.sink_minl=8;P.sink_thr=.2f; P.it_pad=(mi+7)&~7;P.n_pad=(mn+7)&~7;P.op_pad=(mo+7)&~7;P.max_hits=max(16384,G.warps*4);P.n_left=nt;
-  int off=0; P.o_mask=off;off+=P.it_pad*2; P.o_av=off;off+=(P.it_pad+3)/4; P.o_wdeg=off; P.o_pq=off;off+=max((GPU_PROP_CAP*2+3)/4,(mm+7)&~7); P.o_inq=off;off+=16; P.o_pick=off;off+=(P.n_pad+3)/4; P.o_ptrail=off;off+=(P.n_pad*2+3)/4; P.o_sc=off;off+=4; off=(off+3)&~3; P.o_q=off;off+=(P.op_pad*2+3)/4; off=(off+3)&~3; P.sm_words_per_warp=off; G.sh=(size_t)off*4;
+  int off=0; P.o_mask=off;off+=P.it_pad*2; P.o_av=off;off+=(P.it_pad+3)/4; P.o_wdeg=off; P.o_pq=off;off+=max((GPU_PROP_CAP*2+3)/4,(mm+7)&~7); P.o_inq=off;off+=20; P.o_pick=off;off+=(P.n_pad+3)/4; P.o_ptrail=off;off+=(P.n_pad*2+3)/4; P.o_sc=off;off+=4; off=(off+3)&~3; P.o_q=off;off+=(P.op_pad*2+3)/4; off=(off+3)&~3; P.sm_words_per_warp=off; G.sh=(size_t)off*4;
   TRY(cudaFuncSetAttribute(KERNEL,cudaFuncAttributePreferredSharedMemoryCarveout,100)); return nullptr; }
 const char*gp_batch(uint32_t seed,int runs,int lim,float beta,float jit,vector<GpHit>&out,long&starts,long&nodes){ out.clear(); GpuPar&P=G.P; P.runs_per_warp=runs;P.clim=lim;P.beta=beta;P.jit=jit;P.base_seed=seed*2654435761u+1u; TRY(cudaMemset(G.stats,0,32));
   dfs_warp_v2_kernel<false,true><<<G.warps,32,G.sh>>>(P,G.meta,G.op,G.L,G.st,G.mask,G.av,G.w,G.p,G.lid,G.trail,G.save,G.hits,G.stats); TRY(cudaGetLastError()); TRY(cudaDeviceSynchronize()); TRY(cudaMemcpy(G.hs,G.stats,32,cudaMemcpyDeviceToHost)); unsigned long long n; memcpy(&n,&G.hs[2],8); nodes+=n; starts+=G.hs[1]; const int nh=min((int)G.hs[0],P.max_hits); if(!nh)return nullptr;
