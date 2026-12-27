@@ -194,7 +194,7 @@ int main(int ac,char**av){
       A=set<int>(S->Uh.begin(),S->Uh.end()); B=set<int>(S->Vh.begin(),S->Vh.end());
       vector<char> hu(r),hv(r); for(int i=0;i<r;i++){ hu[i]=A.count(u[i]); hv[i]=B.count(v[i]); }
       if(!QUICK){ if(S->o.solve(k,u,v,cap,&base,[&](int i,int j){ return hu[i]==hv[j]; },1e-6,60,-1e9)) break; continue; }
-      vector<char> on(whole.E); for(int e=0;e<whole.E;e++) on[e]=hu[whole.ei[e]]==hv[whole.ej[e]-r]; vector<float> x=whole.x0,p; if(whole.fit(on,wtar,x,p,1e-3,60)>.02){ cNoSplit++; continue; }   // an impossible split gives leftovers too, all of them bad
+      vector<char> on(whole.E); for(int e=0;e<whole.E;e++) on[e]=hu[whole.ei[e]]==hv[whole.ej[e]-r]; vector<float> x=whole.x0,p; if(!(whole.fit(on,wtar,x,p,1e-3,60)<=.02)){ cNoSplit++; continue; }   // an impossible split gives leftovers too, all of them bad
       Ostatok&o=S->o; o=Ostatok(); o.lu.assign(N+1,0); o.lv=o.lu; o.lm.assign(k+1,0); for(int i=0;i<r;i++){ o.lu[u[i]]=x[i]; o.lv[v[i]]=x[r+i]; } for(int q=0;q<whole.nm;q++) o.lm[whole.ml[q]]=x[2*r+q];
       for(int e=0;e<whole.E;e++) if(on[e]){ o.eu.push_back(whole.ei[e]); o.ev.push_back(whole.ej[e]-r); o.es.push_back(whole.ml[whole.es[e]-2*r]); o.ed.push_back(whole.ml[whole.ed[e]-2*r]); } o.p.assign(p.begin(),p.end());
       auto wide=[&](int a,int b){ return (double)(*max_element(x.begin()+a,x.begin()+b)-*min_element(x.begin()+a,x.begin()+b)); }; o.spread=max(max(wide(0,r),wide(r,2*r)),wide(2*r,2*r+whole.nm)); o.res=1e-3; break;
