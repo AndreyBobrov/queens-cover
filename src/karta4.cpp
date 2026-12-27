@@ -421,7 +421,7 @@ int main(int ac,char**av){
       G[c/NC]->put(c%NC,s,fresh?&S.C:0); ch[c].id=ids++; ch[c].miss=ch[c].pend=0; ch[c].quiet=0; (fresh?fresh_:again)++; return true; };
     auto give=[&](int c,shared_ptr<Split> S){ ch[c].sp=S; ch[c].dead=0; ch[c].split=0; return start(c,true); };
     { unique_lock<mutex> lk(mx); while((int)stock.size()<min(NT,NW)&&!hopeless&&el()<lim) cv.wait_for(lk,chrono::milliseconds(20)); if(stock.empty()){ lk.unlock(); puts("NONE"); return quit(1); } vector<shared_ptr<Split>> S(stock.begin(),stock.end()); stock.clear(); wanted=NW; lk.unlock();
-      for(int c=0;c<NT;c++){ if(!give(c,S[c%S.size()])){ puts("NO START"); return quit(3); } ch[c].renew=c>=(int)S.size(); } }
+      for(int c=0;c<NT;c++){ bool ok=false; for(size_t q=0;q<S.size()&&!ok;q++) ok=give(c,S[(c+q)%S.size()]); if(!ok){ puts("NO START"); return quit(3); } ch[c].renew=c>=(int)S.size(); } }
     const uint64_t SPLIT=1800000,QUIET=600000; const size_t ENOUGH=envi("ENOUGH",6*NW); const int PEND=10; const double t0_=el(); for(auto&g:G) g->begin();
     for(int g=0;el()<lim;g=(g+1)%SBOR){ Part&A=*G[g]; double z=el(); const int n=A.end(); tWait+=el()-z; mv+=A.O[1]; rounds++; z=el();
       vector<Res> R; { lock_guard<mutex> lk(mx); R.swap(back); } for(auto&q:R) if(ch[q.c].id==q.id){ Chain&c=ch[q.c]; c.pend--; c.miss=q.st?0:c.miss+1; }

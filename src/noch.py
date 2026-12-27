@@ -76,7 +76,10 @@ if __name__=='__main__':
         try:
             if s['S'] is None: s['S']=starts(n,max(12,os.cpu_count()-2 if os.environ.get('CHAINS') else 12))[:6]
             if not s['S']: print(n,'no starts',flush=True); del B_[n]; return
-            t1=time.time()-t; i=s['visits']%min(len(s['S']),int(os.environ.get('STARTS','2'))); r,c=s['S'][i]; s['span']=min(x[0] for x in s['S']); sd=seed+1000*s['visits']+n; ok,good,done,sol=visit(n,c,sec,sd,w4 or (4 if n<1500 else 5),wd or (8 if n<1500 else 7),f'{n}_{i+1}',os.path.exists(f'{H}/../zhurnal/aim/{n}_{i+1}.txt'))
+            t1=time.time()-t; i=s['visits']%min(len(s['S']),int(os.environ.get('STARTS','2'))); r,c=s['S'][i]; s['span']=min(x[0] for x in s['S']); sd=seed+1000*s['visits']+n; lk=open(os.environ['LOCK'],'w') if os.environ.get('LOCK') else None      # LOCK=file: one user of the card at a time (flock)
+            if lk: import fcntl; fcntl.flock(lk,fcntl.LOCK_EX)
+            ok,good,done,sol=visit(n,c,sec,sd,w4 or (4 if n<1500 else 5),wd or (8 if n<1500 else 7),f'{n}_{i+1}',os.path.exists(f'{H}/../zhurnal/aim/{n}_{i+1}.txt'))
+            if lk: lk.close()
             s['visits']+=1; s['time']+=sec; s['good']+=good; s['done']+=done; s['sol']+=sol
             print(time.strftime('%H:%M'),n,'FOUND' if ok else 'no',f"visit {s['visits']} start {i+1} span {r:.0f} turns {turns(c[3]):.2f} good {good} completed {done} solutions {sol} | starts {t1:.0f}s, all {time.time()-t:.0f}s",flush=True)
             if ok: found.append(n); del B_[n]
