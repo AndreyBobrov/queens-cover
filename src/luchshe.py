@@ -42,9 +42,9 @@ def climb(n,l,m,sec,W,seed,spans,top=48):
         spans[key]=9999
         if parity(k,c): D.append((key,c))
         if len(D)>=top: break
-    R=lp(k,[c[4:7] for _,c in D],2,W)
+    R=lp(k,[c[4:7] for _,c in D],2,W); ease=(C[0][0]+max(s for s,_,_ in G)) if C and G else None                # the stand-in for the centre queen counts too (board 1417: core -5, stand-in -19)
     for j in R: spans[D[j][0]]=R[j][0]
-    return sorted(((R[j][0],D[j][1]) for j in R),key=cost),(C[0][0] if C else None),again
+    return sorted(((R[j][0],D[j][1]) for j in R),key=cost),ease,again
 def improve(n,W,sec,most,near):
     t=time.time(); L=lines(n,W); f=Z+f'nachala/{n}.pkl'; os.makedirs(Z+'nachala',exist_ok=True); S=pickle.load(open(f,'rb')) if os.path.exists(f) else []
     if not S and L and L[0][0]<=most:                                            # the usual starts first: they have the small cores (4-8 queens), which are not looked for here; board 1369: 208 with one of them, 298 without
