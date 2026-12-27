@@ -73,7 +73,7 @@ Seconds of one processor thread per completed larger class:
 | 1121 | about 7 | 0.06 |
 | 1173 | about 48 | 1 |
 
-Boards 1237, 1257, 1273, 1293 and 1297 (span 103-110) had resisted an RTX 2080 Ti with swaps; with the exact search a laptop solved each in one visit of 3-4 minutes (1273 took two).
+Boards 1237, 1257, 1273, 1285, 1293 and 1297 (span 103-110) had resisted an RTX 2080 Ti with swaps; with the exact search a laptop solved four of them in one visit of 3-4 minutes, 1273 in two and 1285 in three (10 minutes).
 
 **Hard boards are not special.** The multipliers of the magnitudes have the same profile on all boards, on hard ones it is only taller. **Cards.** The card program exists for OpenGL and for CUDA (`src/karta_cuda.cu`); `src/sobrat.sh` builds everything for the card it finds, `src/arenda.sh` and `src/proverka_gpu.cu` check a rented machine. How the search developed and what did not help: [search-history.md](search-history.md); all experiments with numbers, in Russian: [itogi.md](itogi.md).
 
@@ -146,8 +146,8 @@ Tests of the list: on all boards up to 17 it contains the lines of every orthodo
 ## Join in
 1. Pick a board marked open in [BOARDS.md](BOARDS.md). You may open an issue to say you are working on it.
 2. Build: `src/sobrat.sh` (Linux, g++, Python 3, a graphics card with OpenGL 4.5 or CUDA; no Python packages).
-3. Search: `DFS=1 SBOR=1 STARTS=1 python3 src/noch.py 1285 1 240 240 12345 4 12` (board, hours, seconds of the first and of later visits, seed, threads for collecting and for completing). On a large NVIDIA card `SBOR=2 CHAINS=68`. Boards up to 450 are quicker with `python3 src/pravilo.py`.
-4. Check: `src/dve_proverki.sh rezultaty/q1285_643.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
+3. Search: `DFS=1 SBOR=1 STARTS=1 python3 src/noch.py 1349 1 240 240 12345 4 12` (board, hours, seconds of the first and of later visits, seed, threads for collecting and for completing). On a large NVIDIA card `SBOR=2 CHAINS=68`. Boards up to 450 are quicker with `python3 src/pravilo.py`.
+4. Check: `src/dve_proverki.sh rezultaty/q1349_675.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
 5. No luck? The settings you tried are useful too. A failed search does not prove that no placement exists.
 
 **Open questions we would like help with**

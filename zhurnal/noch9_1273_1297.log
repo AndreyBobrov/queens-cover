@@ -1,0 +1,6 @@
+13:37 1273 FOUND visit 1 start 1 span 103 turns 0.23 good 205 completed 0 solutions 1 | starts 31s, all 245s
+13:40 1297 FOUND visit 1 start 1 span 110 turns 0.40 good 216 completed 0 solutions 5 | starts 33s, all 168s
+13:45 1285 no visit 1 start 1 span 108 turns 0.13 good 197 completed 0 solutions 0 | starts 60s, all 301s
+13:49 1285 no visit 2 start 1 span 108 turns 0.13 good 238 completed 1 solutions 0 | starts 0s, all 241s
+13:50 1285 FOUND visit 3 start 1 span 108 turns 0.13 good 67 completed 0 solutions 8 | starts 0s, all 89s
+found 3 [1273, 1285, 1297] open []
