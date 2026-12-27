@@ -171,15 +171,16 @@ int main(int ac,char**av){
       vector<int> Up(U1.begin(),U1.begin()+ps), Vp(V1.begin(),V1.begin()+ps);
       sort(Up.begin(),Up.end()); sort(Vp.begin(),Vp.end());
       const int rem4 = BAL4 ? (big ? 1 : 2) : 1;
-      for(int q=0;q<20;q++){
+      const bool odd=pu[sm].empty();                                       // tasks of tri.py (n=4k+3): one class of doubled labels, 0 mod 4 goes with 2 mod 4 only, so both parts must be balanced exactly
+      for(int q=0;q<(odd?4000:20);q++){
         S->Uh.clear(); S->Vh.clear(); int c=0;
         for(int i=0;i<hh;i++){
           int a=(int)((long long)i*ps/hh), b=(int)((long long)(i+1)*ps/hh);
           int x=Up[a+rg()%max(1,b-a)], y=Vp[a+rg()%max(1,b-a)];
           S->Uh.push_back(x); S->Vh.push_back(y);
-          c+=((x&3)==rem4)-((y&3)==rem4);
+          c+=odd?((x&3)==0)-((y&3)==2):((x&3)==rem4)-((y&3)==rem4);
         }
-        if(abs(c)<=2) break;
+        if(abs(c)<=(odd?0:2)) break;
       }
       A=set<int>(S->Uh.begin(),S->Uh.end()); B=set<int>(S->Vh.begin(),S->Vh.end());
       vector<char> hu(r),hv(r); for(int i=0;i<r;i++){ hu[i]=A.count(u[i]); hv[i]=B.count(v[i]); }
