@@ -7,9 +7,15 @@ import json, os, re, subprocess, sys, tempfile, threading, time, traceback
 from math import exp
 H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); B=H+'/../build/'
 from nachala import starts, turns
-from reshatel import place
+from reshatel import place, flips
 from poisk import covers
 from obzor import second, name
+def links(Q):
+    """the loose ends of every version of the core, for dostroyka: magnitudes that miss a column, magnitudes that miss a row"""
+    out=[]
+    for R in flips(Q):
+        X={abs(x) for x,_ in R if x}; Y={abs(y) for _,y in R if y}; out+=[len(Y-X),*sorted(Y-X),len(X-Y),*sorted(X-Y)]
+    return ' '.join(map(str,[len(flips(Q))]+out))
 def visit(n,c,sec,seed,w4,wd,tag='',again=False):
     """-> (solved, good leftovers, main class completed, full solutions)"""
     k=(n-1)//4; _,_,ex,Q,U,V,A=c; inp=' '.join(map(str,[len(U)]+U+V+[len(A)]+A)); lock=threading.Lock(); st={'ok':False,'sol':0}; t=time.time()
@@ -38,7 +44,7 @@ def visit(n,c,sec,seed,w4,wd,tag='',again=False):
         ed=dict(os.environ,DUMP=f,MORE='1',VAR='12')
         if tag: os.makedirs(H+'/../zhurnal/aim',exist_ok=True); ed['AIMFILE']=f'{H}/../zhurnal/aim/{tag}.txt'      # the aim of stage 1 found in one visit serves the next one
         g=subprocess.Popen([B+'karta4',str(seed),str(sc),os.environ.get('CHAINS','24'),'800',str(w4)],stdin=open(d+'/in'),env=ed,**a)
-        p=subprocess.Popen([B+'dostroyka',f,str(sec),str(wd),'24','400000','0.45','0.80','0.025',str(seed)],env=dict(os.environ,MORE='1',FOLLOW='1'),**a)
+        p=subprocess.Popen([B+'dostroyka',f,str(sec),str(wd),'24','400000','0.45','0.80','0.025',str(seed)],env=dict(os.environ,MORE='1',FOLLOW='1',LINKS=links(Q),VAR=os.environ.get('VAR','80')),**a)
         T=[threading.Thread(target=follow,args=(g,'karta4: three stages on the graphics card')),threading.Thread(target=follow,args=(p,'karta4 for the leftovers, dostroyka: long work on the best of them'))]
         for x in T: x.start()
         while any(x.is_alive() for x in T) and time.time()-t<sec+20:
@@ -56,7 +62,7 @@ def visit(n,c,sec,seed,w4,wd,tag='',again=False):
         if os.environ.get('STAT'):                                                # STAT=file: the statistics that both programs print at the end of a visit, one JSON object per visit
             last=lambda z:(z.strip().split('\n') or [''])[-1]; sp=[]
             if os.path.exists(f): sp=sorted(float(l.split()[2]) for l in open(f) if l.startswith('R ') and len(l.split())>2)
-            json.dump({'n':n,'pairs':len(U),'core':len(Q),'turns':round(turns(Q),3),'seconds':round(time.time()-t),'solved':st['ok'],'solutions':st['sol'],'good':good,'leftover_spans':[round(x) for x in sp[:24]],'collect':last(eg),'complete':[l for l in e.strip().split('\n')[-2:]]},open(os.environ['STAT'],'a')); open(os.environ['STAT'],'a').write('\n')
+            json.dump({'n':n,'pairs':len(U),'core':len(Q),'turns':round(turns(Q),3),'seconds':round(time.time()-t),'solved':st['ok'],'solutions':st['sol'],'good':good,'leftover_spans':[round(x) for x in sp[:24]],'collect':last(eg),'complete':[l for l in e.strip().split('\n')[-3:]]},open(os.environ['STAT'],'a')); open(os.environ['STAT'],'a').write('\n')
         if early: raise RuntimeError(f'the search stopped after {time.time()-t:.0f} s, karta4 code {g.returncode}, dostroyka code {p.returncode}')
     m=re.search(r'main class completed (\d+)',e); return st['ok'],good,int(m[1]) if m else 0,st['sol']
 if __name__=='__main__':
