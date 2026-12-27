@@ -1,0 +1,11 @@
+09:24 1789 no visit 1 start 1 span 82 turns 0.67 good 1 completed 0 solutions 0 | starts 180s, all 251s
+09:26 1329 no visit 1 start 1 span 86 turns 0.07 good 16 completed 0 solutions 0 | starts 35s, all 105s
+09:29 1789 no visit 2 start 2 span 82 turns 0.67 good 4 completed 0 solutions 0 | starts 0s, all 180s
+09:32 1329 no visit 2 start 2 span 86 turns 0.07 good 20 completed 0 solutions 0 | starts 0s, all 180s
+09:35 1789 no visit 3 start 3 span 82 turns 0.67 good 4 completed 0 solutions 0 | starts 0s, all 180s
+09:38 1789 no visit 4 start 4 span 82 turns 0.67 good 1 completed 0 solutions 0 | starts 0s, all 180s
+09:41 1329 no visit 3 start 3 span 86 turns 0.07 good 34 completed 0 solutions 0 | starts 0s, all 180s
+09:44 1789 no visit 5 start 5 span 82 turns 0.67 good 1 completed 0 solutions 0 | starts 0s, all 180s
+09:47 1789 no visit 6 start 6 span 82 turns 0.67 good 3 completed 0 solutions 0 | starts 0s, all 180s
+09:50 1329 no visit 4 start 4 span 86 turns 0.07 good 30 completed 0 solutions 0 | starts 0s, all 180s
+python3 terminated by signal TERM.

@@ -29,7 +29,8 @@
 #include <malloc.h>
 
 
-struct Split{ Otsev sieve; once_flag sieve_ready; Ostatok o; vector<int> Uh,Vh,Um,Vm,U2,V2; vector<float> g1; vector<vector<int>> nb; vector<int> want; vector<uint32_t> C; };
+struct Split{ mutex rm; deque<vector<uint32_t>> ready; Otsev sieve;   // ready: starting pairs made in advance by the threads
+  once_flag sieve_ready; Ostatok o; vector<int> Uh,Vh,Um,Vm,U2,V2; vector<float> g1; vector<vector<int>> nb; vector<int> want; vector<uint32_t> C; };
 struct Hit{ int c; long id; shared_ptr<Split> sp; vector<int> own; };
 static FILE* DMP=nullptr; static std::mutex DMX;   // DUMP=file: every good leftover is written there for dostroyka.cpp
 struct Job{
@@ -69,6 +70,7 @@ int main(int ac,char**av){
   const double LNW=envd("LNW",0.0); // score = LNW*lnN - spread
   const int QALLOC=envi("QALLOC",1); // quartile-based GPU/CPU Stage-2 allocation on tight tasks
   const int CPU_ST2=envi("CPUST2", max(0, min(2, (NW - 4) / 3)));
+  const int SBOR=envi("SBOR",0), READY=SBOR?envi("READY",3):0;   // SBOR=g: only collect good leftovers (for dostroyka, DUMP), with g groups of NC chains: the card runs one group while the processor looks after another
   const bool more=getenv("MORE"); const int VAR=envi("VAR",1);
 
   int r; if(scanf("%d",&r)!=1) return 2;
@@ -153,7 +155,7 @@ int main(int ac,char**av){
   deque<shared_ptr<Split>> stock;
   vector<Res> back;
   double sp_hist[64]; int sp_n=0, sp_pos=0;
-  int making=0, wanted=NC, cpu_st2_busy=0, gpu_free_cnt=NC2; bool stop=false, hopeless=false; int nfound=0;
+  int making=0, wanted=NC*max(1,SBOR), cpu_st2_busy=0, gpu_free_cnt=NC2; bool stop=false, hopeless=false; int nfound=0;
   atomic<long> cSplit{0},cFeas{0},cGood{0},cTest{0},cWrong{0},cCpu{0},cCard{0},fCpu{0},fCard{0},cEndInf{0},cEndFail{0},cSieve{0},cPure{0};
   atomic<double> tSplit{0},tTest{0},tFin{0},tEnd{0};
   auto plus=[](atomic<double>&x,double d){ double o=x; while(!x.compare_exchange_weak(o,o+d)); };
@@ -232,6 +234,7 @@ int main(int ac,char**av){
     cGood++;
     if(DMP){ lock_guard<mutex> q(DMX); fprintf(DMP,"R %d %.2f %zu",k,so.spread,S.U2.size()); for(int x:S.U2)fprintf(DMP," %d",x); for(int y:S.V2)fprintf(DMP," %d",y); for(int m=1;m<=k;m++)fprintf(DMP," %d",rest[m]);
       fprintf(DMP," %d",H); for(int i=0;i<H;i++)fprintf(DMP," %d %d",S.Um[i],S.Vm[h.own[i]]); fputs("\n",DMP); fflush(DMP); }
+    if(SBOR) return nullptr;
     J->spread = so.spread; J->lnN = so.lnN; J->score = LNW * so.lnN - so.spread; J->bud = BUD;
     J->g.assign(N+1,0);
     { double mean=0; int cnt=0; for(int m=1;m<=k;m++) if(rest[m]>0){ mean+=so.lm[m]; cnt++; } mean/=max(1,cnt);
@@ -351,7 +354,7 @@ int main(int ac,char**av){
       const bool need=(int)stock.size()+making<wanted;
       if(!ends.empty()){ auto pr=move(ends.front()); ends.pop_front(); lk.unlock(); endings(*pr.first, pr.second); lk.lock(); continue; }
       if(need&&(todo.empty()||making<max(1,NW/2))){
-        making++; lk.unlock(); double z=el(); auto S=makeSplit(); plus(tSplit,el()-z); cSplit++; lk.lock(); making--;
+        making++; lk.unlock(); double z=el(); auto S=makeSplit(); if(S) for(int q=0;q<READY;q++){ auto s=state(S->Um,S->Vm,S->nb,S->want,S->g1,(float)T1); if(!s.empty()) S->ready.push_back(move(s)); } plus(tSplit,el()-z); cSplit++; lk.lock(); making--;
         if(S) stock.push_back(S);
         else if(cSplit>2*NW&&stock.empty()&&nfound==0) hopeless=true;
         cv.notify_all(); continue;
@@ -391,6 +394,27 @@ int main(int ac,char**av){
   vector<thread> pool; for(int w=0;w<NW;w++) pool.emplace_back(worker,w);
   auto quit=[&](int code){ {lock_guard<mutex> lk(mx); stop=true;} cv.notify_all(); for(auto&t:pool)t.join(); return code; };
 
+
+  if(SBOR){
+    rg.seed(seed*2654435761ULL+97); const int NT=NC*SBOR; vector<unique_ptr<Part>> G; for(int g=0;g<SBOR;g++){ G.push_back(make_unique<Part>(H,k,NC,ST,NC*(ST/SKIP+2))); if(!G[g]->build(1,k,SKIP,(float)ETA1,PEN1,(float)GCLAMP)) return quit(3); }
+    vector<Chain> ch(NT); long ids=0; double tWait=0,tStart=0,tHits=0,tFull=0; long late=0,fresh_=0,again=0,nh=0,drop=0,rounds=0; uint64_t mv=0;
+    auto start=[&](int c,bool fresh){ Split&S=*ch[c].sp; vector<uint32_t> s; { lock_guard<mutex> q(S.rm); if(!S.ready.empty()){ s=move(S.ready.front()); S.ready.pop_front(); } } if(s.empty()){ late++; s=state(S.Um,S.Vm,S.nb,S.want,S.g1,(float)T1); } if(s.empty()) return false;
+      G[c/NC]->put(c%NC,s,fresh?&S.C:0); ch[c].id=ids++; ch[c].miss=ch[c].pend=0; ch[c].quiet=0; (fresh?fresh_:again)++; return true; };
+    auto give=[&](int c,shared_ptr<Split> S){ ch[c].sp=S; ch[c].dead=0; ch[c].split=0; return start(c,true); };
+    { unique_lock<mutex> lk(mx); while((int)stock.size()<min(NT,NW)&&!hopeless&&el()<lim) cv.wait_for(lk,chrono::milliseconds(20)); if(stock.empty()){ lk.unlock(); puts("NONE"); return quit(1); } vector<shared_ptr<Split>> S(stock.begin(),stock.end()); stock.clear(); wanted=NW; lk.unlock();
+      for(int c=0;c<NT;c++){ if(!give(c,S[c%S.size()])){ puts("NO START"); return quit(3); } ch[c].renew=c>=(int)S.size(); } }
+    const uint64_t SPLIT=1800000,QUIET=600000; const size_t ENOUGH=envi("ENOUGH",6*NW); const int PEND=10; const double t0_=el(); for(auto&g:G) g->begin();
+    for(int g=0;el()<lim;g=(g+1)%SBOR){ Part&A=*G[g]; double z=el(); const int n=A.end(); tWait+=el()-z; mv+=A.O[1]; rounds++; z=el();
+      vector<Res> R; { lock_guard<mutex> lk(mx); R.swap(back); } for(auto&q:R) if(ch[q.c].id==q.id){ Chain&c=ch[q.c]; c.pend--; c.miss=q.st?0:c.miss+1; }
+      for(int c=g*NC;c<(g+1)*NC;c++){ ch[c].split+=ST; ch[c].quiet+=ST; }
+      vector<Hit> nw; for(int i=0;i<n;i++){ auto q=A.hit(i); q.first+=g*NC; Chain&c=ch[q.first]; c.quiet=0; nh++; if(c.pend>=PEND){ drop++; continue; } c.pend++; nw.push_back({q.first,c.id,c.sp,move(q.second)}); }
+      if(!nw.empty()){ { lock_guard<mutex> lk(mx); for(auto&h:nw) todo.push_back(move(h)); } cv.notify_all(); } tHits+=el()-z; z=el();
+      int want=max(2,NT/16); for(int i=g*NC;i<(g+1)*NC;i++){ Chain&c=ch[i]; const bool deadb=c.miss>=MISS_LIM||c.quiet>QUIET; if(deadb) c.dead++; if(c.dead>=2||c.split>SPLIT) c.renew=true;
+        if(c.renew){ shared_ptr<Split> S; { lock_guard<mutex> lk(mx); if(!stock.empty()){ S=stock.front(); stock.pop_front(); } } if(S&&give(i,S)){ c.renew=false; continue; } want++; } if(deadb) start(i,false); }
+      { lock_guard<mutex> lk(mx); wanted=want; } tStart+=el()-z; z=el(); for(;el()<lim;){ { lock_guard<mutex> lk(mx); if(todo.size()<ENOUGH) break; } this_thread::sleep_for(chrono::microseconds(500)); } tFull+=el()-z; A.begin(); }
+    for(auto&g:G) g->end(); const double tt=el(),run=tt-t0_; quit(0);
+    fprintf(stderr,"collecting: pairs %d and %d, %d groups of %d chains, %d threads, %.1f s | %.2e moves/s, %.1f ms per round | hits %ld, dropped %ld, tested %ld (sieved %ld, %ld by old proofs), feasible %ld, good %ld | splits %ld, starts %ld new %ld again, %ld not ready | the leading thread: waits for the card %.0f%%, starts %.0f%%, hits %.0f%%, waits for the tests %.0f%% | worker seconds: splits %.1f, tests %.1f of %.1f\n",
+      H,hh,SBOR,NC,NW,tt,mv/run,1000*run/max(1L,rounds),nh,drop,(long)cTest,(long)cSieve,(long)cPure,(long)cFeas,(long)cGood,(long)cSplit,fresh_,again,late,100*tWait/run,100*tStart/run,100*tHits/run,100*tFull/run,(double)tSplit,(double)tTest,NW*tt); return cGood?0:1; }
 
   Part A(H,k,NC,ST,NC*(ST/SKIP+2)), B(hh,k,max(1,NC2),ST2,max(1,NC2));
   if(!A.build(1,k,SKIP,(float)ETA1,PEN1,(float)GCLAMP)||(NC2&&!B.build(2,k,SKIP,(float)ETA2,-1,(float)GCLAMP))) return quit(3);
