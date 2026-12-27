@@ -1,7 +1,7 @@
 """A long unattended run over many boards n = 4k+1. The graphics card (karta4) collects good leftovers all the time, dostroyka completes the best of those seen so far on the other threads.
 First every board gets one short visit, in the order given; then the boards that came nearest to a solution are visited again, with other starts and seeds, until the time is up.
 usage: noch.py n,n,... hours [first visit, seconds=70] [later visits=150] [seed=1] [threads for karta4: 4, from n = 1500 on 5] [threads for dostroyka: 8 or 7]
-SPANMAX=130: boards whose best start has a larger span are passed over (with DFS=2 on an RTX 2080 Ti boards up to a span of about 120 take a minute or two, none above 125 has been solved).
+SPANMAX=130: boards whose best start has a larger span are passed over (with DFS=2 on an RTX 2080 Ti boards up to a span of about 120 take a minute or two, none above 125 has been solved). SPANS=file: the spans found are written there, one line "n span" per board, and a board that is known to be too tight is passed over at once.
 FRAC=0.28 with PM=2.3: fewer labels put aside, from a wider pool (0.32 and 2.0-2.08 without).
 CHAINS=n: chains on the card (24 suit a small one, a big one takes hundreds); CARD=n: dostroyka uses the card too, with n chains.
 One line per visit: good leftovers, main class completed (on how many leftovers), full solutions, and whether one of them gave queens. Every placement is checked twice before it is saved."""
@@ -77,9 +77,13 @@ if __name__=='__main__':
     def go(n,sec):
         s=B_[n]; t=time.time()
         try:
+            top=float(os.environ.get('SPANMAX','1e9')); note=os.environ.get('SPANS'); known={}
+            if note and os.path.exists(note): known={int(z[0]):float(z[1]) for z in map(str.split,open(note)) if len(z)>1 and z[0].isdigit()}
+            if s['S'] is None and known.get(n,0)>top: print(time.strftime('%H:%M'),n,f'tight, passed over: span {known[n]:.0f}, known',flush=True); del B_[n]; return
             if s['S'] is None: s['S']=starts(n,max(12,os.cpu_count()-2 if os.environ.get('CHAINS') else 12))[:6]
             if not s['S']: print(n,'no starts',flush=True); del B_[n]; return
-            if min(x[0] for x in s['S'])>float(os.environ.get('SPANMAX','1e9')): print(time.strftime('%H:%M'),n,f"tight, passed over: span {min(x[0] for x in s['S']):.0f} | starts {time.time()-t:.0f}s",flush=True); del B_[n]; return
+            if note and n not in known: open(note,'a').write(f"{n} {min(x[0] for x in s['S']):.1f}\n")
+            if min(x[0] for x in s['S'])>top: print(time.strftime('%H:%M'),n,f"tight, passed over: span {min(x[0] for x in s['S']):.0f} | starts {time.time()-t:.0f}s",flush=True); del B_[n]; return
             t1=time.time()-t; i=s['visits']%min(len(s['S']),int(os.environ.get('STARTS','2'))); r,c=s['S'][i]; s['span']=min(x[0] for x in s['S']); sd=seed+1000*s['visits']+n; lk=open(os.environ['LOCK'],'w') if os.environ.get('LOCK') else None      # LOCK=file: one user of the card at a time (flock)
             if lk: import fcntl; fcntl.flock(lk,fcntl.LOCK_EX)
             ok,good,done,sol=visit(n,c,sec,sd,w4 or (4 if n<1500 else 5),wd or (8 if n<1500 else 7),f'{n}_{i+1}',os.path.exists(f'{H}/../zhurnal/aim/{n}_{i+1}.txt'))
