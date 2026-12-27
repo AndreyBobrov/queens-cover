@@ -4,13 +4,13 @@
 How few queens can occupy or attack every square of an n×n board? For n = 4k+1 at least (n+1)/2 are needed (Weakley). **On which boards is (n+1)/2 enough, and is there one method that finds the placements?** Each board is a separate task, and an answer can be checked in seconds, so anyone can join, with or without an AI agent.
 
 ## Results so far
-Placements of (n+1)/2 queens, which is optimal, for 294 boards. 279 have n = 4k+1:
+Placements of (n+1)/2 queens, which is optimal, for 296 boards. 281 have n = 4k+1:
 
-**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-1213, 1221-1233, 1241-1249, 1261-1269, 1281, 1289, 1301-1321, 1329, 1337, 1357, 1393, 1413, 1421, 1465, 1493, 1525, 1533, 1585, 1677, 1765, 1789** (ranges in steps of 4; files in [rezultaty](rezultaty))
+**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-1233, 1241-1249, 1261-1269, 1281, 1289, 1301-1321, 1329, 1337, 1345, 1357, 1393, 1413, 1421, 1465, 1493, 1525, 1533, 1585, 1677, 1765, 1789** (ranges in steps of 4; files in [rezultaty](rezultaty))
 
-The other 15 have n = 4k+3: **211**, **223**, **271**, **295**, **311**, **315**, **323**, **327**, **331**, **347**, **355**, **363**, **367**, **431** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 1213 is now covered**; the first open one is 1217. The largest solved board is 1789. See [BOARDS.md](BOARDS.md).
+The other 15 have n = 4k+3: **211**, **223**, **271**, **295**, **311**, **315**, **323**, **327**, **331**, **347**, **355**, **363**, **367**, **431** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 1233 is now covered**; the first open one is 1237. The largest solved board is 1789. See [BOARDS.md](BOARDS.md).
 
-We did not find these 294 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
+We did not find these 296 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
 
 The other files in `rezultaty/` are boards that were already known; they served as tests.
 
@@ -34,7 +34,7 @@ Use coordinates centred on the board and halved, so rows and columns run from -k
    On large boards its queens stand in bad places, so we use stand-ins of eleven queens, of which there are hundreds of families (`zamena.txt`).
 3. **Natural places.** The fractional solution for the lines alone (`linii.cpp`) gives the odds of a queen on every square. Each core for the four extra diagonals (all with 4, 6 and 8 queens and a sample with 10, `uzly.cpp`) and each stand-in (`mesta.cpp`) is scored by the sum over its queens, and the best ones are joined.
 4. **Parity.** A large part of the starts (15 to 57% in our samples) can never be completed. The free odd rows and columns must equal, modulo 4, the sum of the remaining even diagonal numbers plus the number of odd pairs. On 800 starts this short test never rejected one that the full lattice test accepts, and it caught 195 of the 204 impossible ones.
-5. **The third kind of lines.** About one board in ten allows one extra pair of differences ±t and one extra pair of sums ±u instead of four extra sums (formula in the section on the upper limit). It leaves much more room. The queens on these two far lines must be placed first, as a core of four: each needs two free rows that fit together, and a search that leaves rows free one by one almost never leaves the right pairs. With few odd lines the stand-in of eleven queens is needed as well (`third` and `third_empty` in `nachala.py`). The span fell from 138 to 49 on board 1265 and from 82 to 60 on 1301. Of the solved boards above 1309 all but 1329, 1337, 1393 and 1413 have such lines. This kind gave 1129, 1181, 1209, 1221, 1229, 1313, 1321, 1493, 1525, 1533, 1585, 1677, 1789 with a queen in the centre, 1265, 1301, 1317, 1421, 1465, 1765 without.
+5. **The third kind of lines.** About one board in ten allows one extra pair of differences ±t and one extra pair of sums ±u instead of four extra sums (formula in the section on the upper limit). It leaves much more room. The queens on these two far lines must be placed first, as a core of four: each needs two free rows that fit together, and a search that leaves rows free one by one almost never leaves the right pairs. With few odd lines the stand-in of eleven queens is needed as well (`third` and `third_empty` in `nachala.py`). The span fell from 138 to 49 on board 1265 and from 82 to 60 on 1301. Of the solved boards above 1309 all but 1329, 1337, 1345, 1357, 1393 and 1413 have such lines. This kind gave 1129, 1181, 1209, 1221, 1229, 1313, 1321, 1493, 1525, 1533, 1585, 1677, 1789 with a queen in the centre, 1265, 1301, 1317, 1421, 1465, 1765 without.
 
 The gain is large. The span of the multipliers (small means roomy, see below) fell from 89 to 32 on board 761, from 98 to 38 on 793, from 95 to 36 on 853 and from 96 to 45 on 869. Board 265, the odd one out for the older rule, has starts with a span of 6.
 
@@ -174,12 +174,12 @@ Tests of the list: on all boards up to 17 it contains the lines of every orthodo
    mkdir -p build
    for p in otzhig otzhig2 otzhig90 uzly90 vstrecha zamena mesta detali sborka skachki90 skachki2 chasti chasti_peel ves ocenka ocenka4 uzly zapret zapret2 perebor proverka2; do g++ -O3 -march=native -std=c++17 -include array -include cmath -pthread -o build/$p src/$p.cpp; done
    ```
-3. Search: `python3 src/pravilo.py 1217 60 8 12345 16` (board, seconds per search, processes, seed, number of searches). `python3 src/polovina.py` takes the first four and lists cores by search instead of by formula.
-4. Check: `python3 check.py rezultaty/q1217_609.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
+3. Search: `python3 src/pravilo.py 1237 60 8 12345 16` (board, seconds per search, processes, seed, number of searches). `python3 src/polovina.py` takes the first four and lists cores by search instead of by formula.
+4. Check: `python3 check.py rezultaty/q1237_619.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
 5. No luck? The settings you tried are useful too. A failed search does not prove that no placement exists.
 
 **Open questions we would like help with**
-- Board 1217 and beyond: the search time still grows quickly with n. What would make it grow more slowly? The folder [zamer](zamer) has fixed instances, a benchmark and the times to beat.
+- Board 1237 and beyond: the search time still grows quickly with n. What would make it grow more slowly? The folder [zamer](zamer) has fixed instances, a benchmark and the times to beat.
 - Where do the sets of the third kind end? And can the numerical refutations of the other sets be turned into exact certificates?
 - Boards 79, 87, 95, 103, 111 and 119: can non-orthodox placements of (n+1)/2 queens be excluded without months of SAT solving?
 - Is there an independent proof of the lemma, or a formal one in Lean?
