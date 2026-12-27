@@ -383,3 +383,17 @@ python3 terminated by signal TERM.
 18:58 1661 lines 212 too tight
 18:59 1445 lines 250 too tight
 19:00 1497 lines 197 too tight
+19:01 1437 lines 209 too tight
+19:03 1521 lines 304 too tight
+19:05 1541 lines none too tight
+python3 terminated by signal TERM.
+--- доски по силам, где ядро ещё добавляет тесноты: дольше на каждую
+19:10:19 === 1277: lines 120, start 147; sets of lines: 120 120 165 272 399
+19:11:26     1277 set 1 (lines 120), core of 14 queens: span 416 (known before: 163)  weight -29, best -25 
+19:12:30     1277 set 1 (lines 120), core of 16 queens: span 158 (known before: 149)  weight -26, best -25 
+19:13:40     1277 set 2 (lines 120), core of 14 queens: span 306 (known before: 190)  weight -37, best -33 
+19:14:34     1277 set 2 (lines 120), core of 16 queens: span 200 (known before: 610)  weight -39, best -28 
+19:16:07     1277 set 1 (lines 120), core of 14 queens: span 363 (known before: 155)  weight -25, best -25 
+19:17:34     1277 set 1 (lines 120), core of 16 queens: span 167 (known before: 165)  weight -32, best -25 
+19:18:57     1277 set 1 (lines 120), core of 18 queens: span 177   weight -40, best -33 
+19:20:19     1277 set 2 (lines 120), core of 14 queens: span 175 (known before: 168)  weight -31, best -31 
