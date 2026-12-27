@@ -327,6 +327,7 @@ Placements of (n+1)/2 queens found here for n = 4k+1. Boards not listed were not
 | 1533 | 767 | [file](rezultaty/q1533_767.json) |
 | 1537 | 769 | [file](rezultaty/q1537_769.json) |
 | 1545 | 773 | [file](rezultaty/q1545_773.json) |
+| 1565 | 783 | [file](rezultaty/q1565_783.json) |
 | 1585 | 793 | [file](rezultaty/q1585_793.json) |
 | 1645 | 823 | [file](rezultaty/q1645_823.json) |
 | 1677 | 839 | [file](rezultaty/q1677_839.json) |
