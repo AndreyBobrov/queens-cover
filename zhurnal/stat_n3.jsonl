@@ -1,0 +1,2 @@
+{"n": 1273, "pairs": 311, "core": 15, "turns": 0.229, "seconds": 214, "solved": true, "solutions": 1, "good": 205, "leftover_spans": [37, 39, 39, 41, 41, 42, 42, 43, 44, 45, 45, 45, 45, 45, 46, 46, 46, 47, 47, 47, 47, 47, 48, 48], "collect": "", "complete": [""]}
+{"n": 1297, "pairs": 321, "core": 6, "turns": 0.4, "seconds": 135, "solved": true, "solutions": 5, "good": 216, "leftover_spans": [44, 44, 45, 45, 45, 45, 45, 46, 46, 46, 46, 47, 47, 48, 48, 48, 48, 48, 49, 49, 49, 49, 49, 50], "collect": "", "complete": [""]}
