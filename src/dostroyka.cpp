@@ -27,10 +27,10 @@ int main(int ac,char**av){
     l.may=std::move(o.may); l.ready=true; };
   const int VAR=env("VAR",more?12:1);                                           // endings per completed main class: every one links the pairs into other paths
   auto endings=[&](Rest&l,Eng&F){ const int k=l.k,N=l.N; vector<int> r(N+1,0); for(int m=1;m<=k;m++){ r[m]=l.rest[m]-F.c[m]; if(r[m]<0)return 0; } OcenkaOut o=run_ocenka(k,N,l.Us,l.Vs,r,none,none,false); if(o.res>=.0005)return 0;
-    vector<char> all(N+1,1); vector<float> t(r.begin(),r.end()),one(N+1,1.f); set<vector<int>> had; const double Ts[3]={.60,.75,.90};
-    for(int e=0;e<max(3,VAR+VAR/2)&&(int)had.size()<VAR&&!stop&&el()<lim;e++){ const double Te=had.empty()?Ts[e%3]:.75; vector<float> g(N+1,0); for(int m=1;m<=k;m++)if(r[m])g[m]=max(-25.f,min(25.f,(float)(-.5*Te*o.g[m]))); Eng G; G.init(l.Us,l.Vs,N,r,all,t,g,one,Te,.05,&o.may);
-      for(long q=0;q<(had.empty()?200000:30000)&&G.bad;q++){ if((q&1023)==0&&(stop||el()>=lim))break; G.step(); if(G.bad>0&&G.bad<=2&&G.try_finish_rec(1))break; }
-      if(G.bad){ if(had.empty()&&e>=2)break; continue; } if(!had.insert(G.own).second)continue; std::lock_guard<std::mutex> q(out); if(stop)break; if(had.size()==1)found++; printf("FOUND sec=%.2f finished on the processor, span %.0f, ending %zu\n",el(),l.sp,had.size());
+    vector<char> all(N+1,1); vector<float> t(r.begin(),r.end()),one(N+1,1.f); set<vector<int>> had; const double Ts[3]={.60,.50,.75}; const int hard_try=10;   // a completed main class is dear (25 million moves on board 1677), an ending costs 2-6 million there and next to nothing on smaller boards
+    for(int e=0;e<max(hard_try,VAR+VAR/2)&&(int)had.size()<VAR&&!stop&&el()<lim;e++){ const double Te=had.empty()?Ts[e%3]:.65; vector<float> g(N+1,0); for(int m=1;m<=k;m++)if(r[m])g[m]=max(-25.f,min(25.f,(float)(-.5*Te*o.g[m]))); Eng G; G.init(l.Us,l.Vs,N,r,all,t,g,one,Te,.05,&o.may);
+      for(long q=0;q<(had.empty()?400000:30000)&&G.bad;q++){ if((q&1023)==0&&(stop||el()>=lim))break; G.step(); if(G.bad>0&&G.bad<=4&&G.try_finish_rec(G.bad<=2?2:1))break; }
+      if(G.bad){ if(had.empty()&&e>=hard_try-1)break; continue; } if(!had.insert(G.own).second)continue; std::lock_guard<std::mutex> q(out); if(stop)break; if(had.size()==1)found++; printf("FOUND sec=%.2f finished on the processor, span %.0f, ending %zu\n",el(),l.sp,had.size());
       for(auto&p:l.first)printf("%d %d\n",p.first,p.second); for(int i=0;i<F.h;i++)printf("%d %d\n",F.X[i],F.Y[i]); for(int i=0;i<G.h;i++)printf("%d %d\n",G.X[i],G.Y[i]); puts(""); fflush(stdout); if(!more){stop=true;break;} }
     return (int)had.size(); };
   auto work=[&](int w){ rg.seed(seed*1000003ull+w*7919ull+17); while(!stop&&el()<lim){ auto lp=pick(); if(!lp){ std::this_thread::sleep_for(std::chrono::milliseconds(200)); continue; } Rest&l=*lp; prepare(l); tries++; vector<float> g0; { std::lock_guard<std::mutex> q(l.mx); g0=l.g; }
