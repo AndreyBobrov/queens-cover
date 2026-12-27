@@ -20,33 +20,41 @@ def middles(n,l):
     o=subprocess.run([B+'mesta',str(n),H+'/zamena.txt','20','300'],input=' '.join(l[7])+'\n'+' '.join(map(str,l[8]))+'\n',capture_output=True,text=True).stdout; R=[]
     for z in (x.split() for x in o.split('\n') if x): v=list(map(int,z[4:])); R.append((float(z[1])+4.1*len(v)/2,[(v[i],v[i+1]) for i in range(0,len(v),2)]))
     return sorted(R,key=lambda r:-r[0])[:60]
-def climb(n,l,m,sec,W,seed,top=48):
-    """the starts from the best cores of 2m queens for the lines l"""
+def climb(n,l,m,sec,W,seed,spans,top=48):
+    """the starts from the best cores of 2m queens for the lines l; spans: what has been rated before (it is not rated again) -> new starts, weight of the best core, best span of a known start met again"""
     k=(n-1)//4; r,kind,p,e,lu,lv,lm,_,_=l; q=k-p; o=subprocess.run([B+'yadro_mc',str(m),str(sec),str(W),str(seed),'2000'],input=' '.join(map(str,(k,2*p+2,2*q+1,2*p,2*q-1,*e,*lu,*lv,*lm))),capture_output=True,text=True).stdout; C=[]
     for z in (x.split() for x in o.split('\n') if x): v=list(map(int,z[1:])); C.append((float(z[0]),[(v[j],v[j+1]) for j in range(0,len(v),2)]))
     box=lambda Q:({abs(x) for x,_ in Q},{abs(y) for _,y in Q},{abs(y-x) for x,y in Q},{abs(x+y) for x,y in Q}); G=[(s,P,box(P)) for s,P in middles(n,l)]; A=[]
     for w,Q in C[:2000 if kind=='centre' else 150]:
         b=box(Q); A+=[(w+s,Q,P) for s,P,d in G if not any(x&y for x,y in zip(b,d))][:20]
-    had=set(); D=[]
+    had=set(); D=[]; again=9999
     for w,Q,P in sorted(A,key=lambda a:-a[0]):
         c=start(k,p,e,Q+P)
         if not c: continue
         key=(tuple(sorted(c[4])),tuple(sorted(c[5])),tuple(sorted(c[6])))
         if key in had: continue
         had.add(key)
-        if parity(k,c): D.append(c)
+        if key in spans: again=min(again,spans[key]); continue
+        spans[key]=9999
+        if parity(k,c): D.append((key,c))
         if len(D)>=top: break
-    R=lp(k,[c[4:7] for c in D],2,W); return sorted(((R[j][0],D[j]) for j in R),key=cost),(C[0][0] if C else None)
+    R=lp(k,[c[4:7] for _,c in D],2,W)
+    for j in R: spans[D[j][0]]=R[j][0]
+    return sorted(((R[j][0],D[j][1]) for j in R),key=cost),(C[0][0] if C else None),again
 def improve(n,W,sec,most,near):
     t=time.time(); L=lines(n,W); f=Z+f'nachala/{n}.pkl'; os.makedirs(Z+'nachala',exist_ok=True); S=pickle.load(open(f,'rb')) if os.path.exists(f) else []
     if not L or L[0][0]>most: print(time.strftime('%H:%M'),n,'lines',round(L[0][0]) if L else 'none','too tight',flush=True); return
     old=best=min((z[0] for z in S),default=9999); log_=[]; say=lambda *a: print(time.strftime('%H:%M:%S'),*a,flush=True)
     say(f'=== {n}: lines {L[0][0]:.0f}, start {best:.0f}; sets of lines:',*[round(l[0]) for l in L])
-    for turn in range(2):                                                        # the second round only where much is still to be gained: twice the time
+    g=Z+f'linii/{n}_bylo.pkl'; was=pickle.load(open(g,'rb')) if os.path.exists(g) else {'spans':{},'runs':{}}      # the memory: spans of all starts rated, and the best weight of every run
+    for turn in range(3):                                                        # the second round only where much is still to be gained: twice the time
         for i,l in enumerate(L):
             for m in (5,6,7,8) if turn==0 else (6,7,8):
                 if best-l[0]<near or l[0]>most+10: continue
-                R,w=climb(n,l,m,sec*(1+turn),W,11+17*turn); x=R[0][0] if R else 9999; say(f'    {n} set {i+1} (lines {l[0]:.0f}), core of {2*m} queens:',f'span {x:.0f}' if R else 'nothing',f'   <<< better than {best:.0f}' if x<best-.5 else '')
+                runs=was['runs'].setdefault((i,m),[])
+                if len(runs)>1 and (runs[-1]==runs[-2] or (runs[-1] is not None and runs[-2] is not None and abs(runs[-1]-runs[-2])<.02)): continue       # two independent searches ended at the same core: nothing better of this size
+                R,w,again=climb(n,l,m,sec*(1+turn),W,11+17*len(runs)+m,was['spans']); runs.append(w); pickle.dump(was,open(g,'wb')); x=R[0][0] if R else 9999
+                say(f'    {n} set {i+1} (lines {l[0]:.0f}), core of {2*m} queens:',f'span {x:.0f}' if R else 'nothing new',f'(known before: {again:.0f})' if again<9999 else '',f'   <<< better than {best:.0f}' if x<best-.5 else '','| this size is exhausted' if len(runs)>1 and w is not None and runs[-2] is not None and abs(runs[-1]-runs[-2])<.02 else '')
                 if R:
                     S=sorted(S+R[:6],key=cost)[:12]; x=min(z[0] for z in S); log_.append(f'{i}/{2*m}:{R[0][0]:.0f}')
                     if x<best-.5: best=x; pickle.dump(S,open(f+'.tmp','wb')); os.rename(f+'.tmp',f); note('tesnota.txt',n,best); os.environ.get('SEND') and subprocess.run(os.environ['SEND'].split()+[str(n)],capture_output=True)

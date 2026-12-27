@@ -24,3 +24,20 @@ python3 terminated by signal TERM.
 16:14:09 === 1277: lines 120, start 173; sets of lines: 120 120 165 272 399
 16:14:17     1277 set 1 (lines 120), core of 10 queens: nothing 
 16:14:27     1277 set 1 (lines 120), core of 12 queens: span 262 
+16:14:38     1277 set 1 (lines 120), core of 14 queens: span 263 
+16:14:49     1277 set 1 (lines 120), core of 16 queens: span 156    <<< better than 173
+16:14:58     1277 set 2 (lines 120), core of 10 queens: nothing 
+16:15:09     1277 set 2 (lines 120), core of 12 queens: span 321 
+16:15:20     1277 set 2 (lines 120), core of 14 queens: span 168 
+16:15:31     1277 set 2 (lines 120), core of 16 queens: span 241 
+16:15:50     1277 set 1 (lines 120), core of 12 queens: span 262 
+python3 terminated by signal TERM.
+--- новая версия, с памятью
+16:16:58 === 1277: lines 120, start 156; sets of lines: 120 120 165 272 399
+16:17:06     1277 set 1 (lines 120), core of 10 queens: nothing new   
+16:17:16     1277 set 1 (lines 120), core of 12 queens: span 262   
+16:17:27     1277 set 1 (lines 120), core of 14 queens: span 263   
+16:17:38     1277 set 1 (lines 120), core of 16 queens: span 178   
+16:17:47     1277 set 2 (lines 120), core of 10 queens: nothing new   
+16:17:57     1277 set 2 (lines 120), core of 12 queens: span 321   
+16:18:08     1277 set 2 (lines 120), core of 14 queens: span 222   
