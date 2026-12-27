@@ -11,6 +11,7 @@
 #include "chasti_peel.cpp"
 #undef main
 #include "ostatok.h"
+#include "otsev.h"
 #include "karta_shader.h"
 #include <atomic>
 #include <condition_variable>
@@ -24,7 +25,7 @@
 #include <malloc.h>
 
 
-struct Split{ Ostatok o; vector<int> Uh,Vh,Um,Vm,U2,V2; vector<float> g1; vector<vector<int>> nb; vector<int> want; vector<uint32_t> C; };
+struct Split{ Otsev sieve; once_flag sieve_ready; Ostatok o; vector<int> Uh,Vh,Um,Vm,U2,V2; vector<float> g1; vector<vector<int>> nb; vector<int> want; vector<uint32_t> C; };
 struct Hit{ int c; long id; shared_ptr<Split> sp; vector<int> own; };
 static FILE* DMP=nullptr; static std::mutex DMX;   // DUMP=file: every good leftover is written there for dostroyka.cpp
 struct Job{
@@ -59,7 +60,7 @@ int main(int ac,char**av){
   const double CF_ENV=envd("CF",0.0); // 0 = geometric midpoint 0.502*(min+max)
   const double GCLAMP=envd("GCLAMP",12.0);
   const double SPMAX=envd("SPMAX",0.0);
-  const int BAL4=envi("BAL4",0);
+  const int BAL4=envi("BAL4",0), SIEVE=envi("SIEVE",1);   // SIEVE=0: every leftover gets the full test
   const int PRIO=envi("PRIO",1);
   const double LNW=envd("LNW",0.0); // score = LNW*lnN - spread
   const int QALLOC=envi("QALLOC",1); // quartile-based GPU/CPU Stage-2 allocation on tight tasks
@@ -148,7 +149,7 @@ int main(int ac,char**av){
   vector<Res> back;
   double sp_hist[64]; int sp_n=0, sp_pos=0;
   int making=0, wanted=NC, cpu_st2_busy=0, gpu_free_cnt=NC2; bool stop=false, hopeless=false; int nfound=0;
-  atomic<long> cSplit{0},cFeas{0},cGood{0},cTest{0},cWrong{0},cCpu{0},cCard{0},fCpu{0},fCard{0},cEndInf{0},cEndFail{0};
+  atomic<long> cSplit{0},cFeas{0},cGood{0},cTest{0},cWrong{0},cCpu{0},cCard{0},fCpu{0},fCard{0},cEndInf{0},cEndFail{0},cSieve{0},cPure{0};
   atomic<double> tSplit{0},tTest{0},tFin{0},tEnd{0};
   auto plus=[](atomic<double>&x,double d){ double o=x; while(!x.compare_exchange_weak(o,o+d)); };
 
@@ -206,6 +207,8 @@ int main(int ac,char**av){
     for(int i=0;i<H;i++){ int x=S.Um[i], y=S.Vm[h.own[i]]; rest[(x+y)/2]--; rest[abs(x-y)/2]--; }
     for(int m=0;m<=k;m++) if(rest[m]<0||((S.want[m]&256)&&rest[m]!=0)){ cWrong++; return nullptr; }
     cTest++; double z=el(); Ostatok so;
+    if(SIEVE){ static thread_local Otsev::Work w; call_once(S.sieve_ready,[&]{ vector<char> can(k+1,0); for(int m=1;m<=k;m++) can[m]=!(S.want[m]&256); S.sieve.init(k,S.U2,S.V2,can,S.o.lu,S.o.lv,S.o.lm); });
+      const double stop=.5*S.sieve.G; if(S.sieve.run(rest,w,24,stop)<stop){ cSieve++; if(w.pure) cPure++; plus(tTest,el()-z); return nullptr; } }
     const bool can=so.solve(k,S.U2,S.V2,rest,&S.o,[](int,int){return true;},5e-5,50,-10)&&so.lnN>10;
     plus(tTest,el()-z);
     if(!can) return nullptr;
@@ -529,8 +532,8 @@ int main(int ac,char**av){
     else { st2_skip = 0; if(waiting>=ENOUGH) this_thread::sleep_for(chrono::milliseconds(1)); }
   }
   const double tt=el(), run=tt-tst; quit(0);
-  fprintf(stderr,"card4: ce=%d(%.3fk) PM=%.3f pairs %d and %d, %d + %d chains, %d workers, solutions %d in %.1f s | stage 1: %.2e moves/s, %.0f%% of the time, %.0f ms per round | stage 2: %.2e moves/s, %.0f%% of the time, %.0f ms per round | hits %ld, dropped %ld, tested %ld, feasible %ld, good %ld, stage 2 on the card %ld (solved %ld, endInf %ld, endFail %ld), by hand %ld (solved %ld), waiting %zu, WRONG %ld | splits %ld, restarts %ld | worker seconds: splits %.1f, tests %.1f, stage 2 %.1f, endings %.1f of %.1f\n",
-    ce,(double)ce/k,PM,H,hh,NC,NC2,NW,nfound,tt,mv1/max(b1,1e-9),100*b1/run,1000*b1/max(1L,r1),mv2/max(b2,1e-9),100*b2/run,1000*b2/max(1L,r2),nh,drop,(long)cTest,(long)cFeas,(long)cGood,(long)cCard,(long)fCard,(long)cEndInf,(long)cEndFail,(long)cCpu,(long)fCpu,jobs.size(),(long)cWrong,(long)cSplit,restarts,(double)tSplit,(double)tTest,(double)tFin,(double)tEnd,NW*tt);
+  fprintf(stderr,"card4: ce=%d(%.3fk) PM=%.3f pairs %d and %d, %d + %d chains, %d workers, solutions %d in %.1f s | stage 1: %.2e moves/s, %.0f%% of the time, %.0f ms per round | stage 2: %.2e moves/s, %.0f%% of the time, %.0f ms per round | hits %ld, dropped %ld, tested %ld (sieved %ld, %ld of them by old proofs), feasible %ld, good %ld, stage 2 on the card %ld (solved %ld, endInf %ld, endFail %ld), by hand %ld (solved %ld), waiting %zu, WRONG %ld | splits %ld, restarts %ld | worker seconds: splits %.1f, tests %.1f, stage 2 %.1f, endings %.1f of %.1f\n",
+    ce,(double)ce/k,PM,H,hh,NC,NC2,NW,nfound,tt,mv1/max(b1,1e-9),100*b1/run,1000*b1/max(1L,r1),mv2/max(b2,1e-9),100*b2/run,1000*b2/max(1L,r2),nh,drop,(long)cTest,(long)cSieve,(long)cPure,(long)cFeas,(long)cGood,(long)cCard,(long)fCard,(long)cEndInf,(long)cEndFail,(long)cCpu,(long)fCpu,jobs.size(),(long)cWrong,(long)cSplit,restarts,(double)tSplit,(double)tTest,(double)tFin,(double)tEnd,NW*tt);
   if(!nfound) puts("NONE");
   return nfound?0:1;
 }

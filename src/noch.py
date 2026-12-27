@@ -1,6 +1,6 @@
 """A long unattended run over many boards n = 4k+1. The graphics card (karta4) collects good leftovers all the time, dostroyka completes the best of those seen so far on the other threads.
 First every board gets one short visit, in the order given; then the boards that came nearest to a solution are visited again, with other starts and seeds, until the time is up.
-usage: noch.py n,n,... hours [first visit, seconds=70] [later visits=150] [seed=1] [threads for karta4=5] [threads for dostroyka=7]
+usage: noch.py n,n,... hours [first visit, seconds=70] [later visits=150] [seed=1] [threads for karta4: 4, from n = 1500 on 5] [threads for dostroyka: 8 or 7]
 One line per visit: good leftovers, main class completed (on how many leftovers), full solutions, and whether one of them gave queens. Every placement is checked twice before it is saved."""
 import json, os, re, subprocess, sys, tempfile, threading, time, traceback
 from math import exp
@@ -52,14 +52,14 @@ def visit(n,c,sec,seed,w4,wd):
         if early: raise RuntimeError(f'the search stopped after {time.time()-t:.0f} s, karta4 code {g.returncode}, dostroyka code {p.returncode}')
     m=re.search(r'main class completed (\d+)',e); return st['ok'],good,int(m[1]) if m else 0,st['sol']
 if __name__=='__main__':
-    a=sys.argv; end=time.time()+3600*float(a[2]); T1=float(a[3]) if len(a)>3 else 70; T2=float(a[4]) if len(a)>4 else 150; seed=int(a[5]) if len(a)>5 else 1; w4=int(a[6]) if len(a)>6 else 5; wd=int(a[7]) if len(a)>7 else 7; again=os.environ.get('ALL')
+    a=sys.argv; end=time.time()+3600*float(a[2]); T1=float(a[3]) if len(a)>3 else 70; T2=float(a[4]) if len(a)>4 else 150; seed=int(a[5]) if len(a)>5 else 1; w4=int(a[6]) if len(a)>6 else 0; wd=int(a[7]) if len(a)>7 else 0; again=os.environ.get('ALL')
     B_={n:{'S':None,'visits':0,'time':0.,'good':0,'done':0,'sol':0,'span':100.} for n in map(int,a[1].split(',')) if again or not os.path.exists(name(n))}; found=[]
     def go(n,sec):
         s=B_[n]; t=time.time()
         try:
             if s['S'] is None: s['S']=starts(n,12)[:6]
             if not s['S']: print(n,'no starts',flush=True); del B_[n]; return
-            t1=time.time()-t; i=s['visits']%len(s['S']); r,c=s['S'][i]; s['span']=min(x[0] for x in s['S']); sd=seed+1000*s['visits']+n; ok,good,done,sol=visit(n,c,sec,sd,w4,wd)
+            t1=time.time()-t; i=s['visits']%len(s['S']); r,c=s['S'][i]; s['span']=min(x[0] for x in s['S']); sd=seed+1000*s['visits']+n; ok,good,done,sol=visit(n,c,sec,sd,w4 or (4 if n<1500 else 5),wd or (8 if n<1500 else 7))
             s['visits']+=1; s['time']+=sec; s['good']+=good; s['done']+=done; s['sol']+=sol
             print(time.strftime('%H:%M'),n,'FOUND' if ok else 'no',f"visit {s['visits']} start {i+1} span {r:.0f} turns {turns(c[3]):.2f} good {good} completed {done} solutions {sol} | starts {t1:.0f}s, all {time.time()-t:.0f}s",flush=True)
             if ok: found.append(n); del B_[n]
