@@ -36,7 +36,7 @@ Use coordinates centred on the board and halved, so rows and columns run from -k
 4. **Parity.** A large part of the starts (15 to 57% in our samples) can never be completed. The free odd rows and columns must equal, modulo 4, the sum of the remaining even diagonal numbers plus the number of odd pairs. On 800 starts this short test never rejected one that the full lattice test accepts, and it caught 195 of the 204 impossible ones.
 5. **The third kind of lines.** About one board in ten allows one extra pair of differences ±t and one extra pair of sums ±u instead of four extra sums (formula in the section on the upper limit). It leaves much more room. The queens on these two far lines must be placed first, as a core of four: each needs two free rows that fit together, and a search that leaves rows free one by one almost never leaves the right pairs. With few odd lines the stand-in of eleven queens is needed as well (`third` and `third_empty` in `nachala.py`). The span fell from 138 to 49 on board 1265 and from 82 to 60 on 1301. Of the solved boards above 1309 all but 1329, 1337, 1345, 1357, 1365, 1373, 1385, 1393 and 1413 have such lines. This kind gave 1129, 1181, 1209, 1221, 1229, 1313, 1321, 1493, 1525, 1533, 1585, 1677, 1789 with a queen in the centre, 1265, 1301, 1317, 1421, 1465, 1765 without.
 
-The gain is large. The span of the multipliers (small means roomy, see below) fell from 89 to 32 on board 761, from 98 to 38 on 793, from 95 to 36 on 853 and from 96 to 45 on 869. Board 265, the odd one out for the older rule, has starts with a span of 6.
+The gain is large. The span of the multipliers (small means roomy) fell from 89 to 32 on board 761, from 98 to 38 on 793, from 95 to 36 on 853 and from 96 to 45 on 869. Board 265, the odd one out for the older rule, has starts with a span of 6.
 
 *What is not proved:* that such a start exists for every board below the bound, and that it can always be completed.
 
@@ -56,54 +56,30 @@ If none of these cores fits the board, there is a family of **eight-queen cores 
 
 *What is not proved.* The solutions of the equation may use diagonals or rows that the board does not have, the filter is numerical, and the last step is still a search. So this is a recipe that works on almost every board tried, not a theorem that placements exist.
 
-**An extra symmetry** (`povorot.py`, `sborka.cpp`, `skachki90.cpp`). Outside a knot the placement can also be symmetric under a turn by 90°, which halves the number of objects. This gave 17 of the boards, up to 721, before the search in step 4 existed. On the graphics card (`karta90.cpp`) it was slower than the ordinary search in our tests up to 833, so it is not used at present. It needs a special knot; a chain of odd diagonal numbers from A to B can close on its own only if A² + B² = 2 mod 16.
+### How the search works now
+Once the start is chosen, the difference numbers have to be matched with the sum numbers so that every magnitude comes out twice. `src/noch.py` runs all of it.
+
+1. **Collecting leftovers** (`src/karta4.cpp`, graphics card, written by Gemini). The pairs fall into two classes. The card places about two thirds of the larger class, the other numbers are set aside. Every arrangement without a conflict gives a leftover.
+2. **The sieve** (`src/otsev.h`). More than 99% of the leftovers cannot be completed. Cheap descent steps on the dual function prove it, and every proof rejects other leftovers as well.
+3. **Removing the bias** (`AIM` in `karta4`). Stage 1 holds the mean over all states, but only states without conflicts become leftovers, and their mean is different. On board 1133 this made every one of 30 thousand leftovers useless. Now the error is measured and the target moved, at most 25 times, because more makes it worse. Board 1133 then gave 400 good leftovers in 18 seconds and was solved in 43 seconds.
+4. **Completing by exact search** (`src/perebor_ostatka.h`, `DFS=1` in `src/dostroyka.cpp`). A number in a leftover has only about 10 possible partners, and only 8-11% of all swaps of two pairs are allowed. So instead of swapping, a search with backtracking takes the most constrained item first, tries its options by their weight in the fractional solution with some chance mixed in, and starts again after 5000 nodes.
+5. **Choosing leftovers.** How good a leftover is, is a matter of chance. Out of hundreds the 10 best are taken by two signs: a small span of the multipliers and a large estimated number of solutions.
+6. **The ending and the queens.** If two loose ends of the same kind are already joined inside the larger class, the solution can never be turned into queens. Such leftovers and solutions are dropped at once.
+
+Seconds of one processor thread per completed larger class:
+
+| Leftovers of board | Swaps | Exact search |
+|---|---:|---:|
+| 1121 | about 7 | 0.06 |
+| 1173 | about 48 | 1 |
+
+Boards 1237, 1257 and 1293 (span 103-110) had resisted an RTX 2080 Ti with swaps; with the exact search a laptop solved each in 4 minutes.
+
+**Hard boards are not special.** The multipliers of the magnitudes have the same profile on all boards, on hard ones it is only taller. **Cards.** The card program exists for OpenGL and for CUDA (`src/karta_cuda.cu`); `src/sobrat.sh` builds everything for the card it finds, `src/arenda.sh` and `src/proverka_gpu.cu` check a rented machine. How the search developed and what did not help: [search-history.md](search-history.md); all experiments with numbers, in Russian: [itogi.md](itogi.md).
 
 **Is there a pattern in the pairs?** Apparently not. We compared 60 placements that share one line set and one core (n = 241). Two of them have 3.7 of 57 pairs in common on average; independent random choices with the weights of the fractional solution would give 3.6. The mean log weight of the pairs is the expected one as well (-2.91). So the placements look like random samples, and there are very many of them. The weights are still useful: about half of all label pairs carry almost no weight, and the search now avoids them.
 
 A closed formula for all boards is impossible in any case: since about 0.500458·n queens are needed for large n, (n+1)/2 suffices on finitely many boards only.
-
-**Two parts instead of one** (`src/chasti.cpp`). A pair always joins diagonal numbers of one parity, so every placement splits into odd pairs (about 79%) and even pairs (about 21%), and the even pairs reach only the rows near the centre. The search now places the odd pairs first: they must fill the far rows exactly but may leave gaps near the centre, in the amount the even pairs can usually take. The even pairs then fill the gaps, a small problem of its own. In our test the second part could always be completed (24 of 24 runs on fixed leftovers at n = 673 and 24 of 24 at n = 801, each in at most 0.26 s). This removes about a third of the exact conditions from the hard part.
-
-Seconds of one processor thread per finished placement, rough figures from small samples:
-
-| n | search in one piece | two parts |
-|---:|---:|---:|
-| 601 | 48 | 2 |
-| 673 | about 190 | 5.5 |
-| 801 | none found in tests | about 80 |
-
-**Three stages** (`src/chasti_peel.cpp`, written by Gemini). The odd pairs are split once more: about 32% of the odd labels, a random half of those around 0.8k, are held back. Stage 1 places the other odd pairs, which leaves only about a quarter of the exact conditions. Before going on, the program tests in about a millisecond whether the leftover can still be completed, and drops most leftovers. Stage 2 places the held-back pairs, with an exact search over one or two exchanges when few violations remain; stage 3 places the even pairs. An earlier split of ours by the parity of the larger magnitude had failed, and we had wrongly blamed a lack of freedom.
-
-Paired runs at the same time on the same instances, 6 threads each, our own check with new seeds; seconds of one thread per solution:
-
-| n | two parts | three stages |
-|---:|---:|---:|
-| 673 | 4.3 (28 solutions) | 1.0 (116) |
-| 801 | 43 (10, measured earlier) | 5.5 (65) |
-| 901 | about 240 (only 2) | 10.7 (45) |
-
-In Gemini's paired runs from 601 to 901 the time doubled about every 79 steps of n, against 37 to 40 for the search in two parts.
-
-**Which boards are easy?** Look at the multipliers of the rows in the fractional solution. The five solved boards we looked at (785, 805, 861, 885, 905) each have a start whose multipliers span 27 to 48 units; two boards that resisted, 769 and 781, had none below 78 among the starts tried. Cores of eight queens gave 781 a start with 62, and the board was solved; for 769 nothing below 225 was found. `pravilo.py` now tries the starts with the smallest span first. The span is a guide, not a guarantee: 813 has a start with 23 and still resisted 24 runs of `chasti_peel`, while 821 (67), 837 (73) and 873 (73) were solved on the graphics card, as was 813 in the end. The boards that still failed (761, 769, 793, 853) had no start below 89; the general recipe above gave them better ones.
-
-**Three stages on the graphics card** (`src/karta3.cpp`). The card runs stage 1 for 24 different splits at once and writes down every leftover without stopping. Processor threads test the leftovers and prepare new splits. The good ones go back to the card for stage 2, two chains each, 96 chains at once; a chain that is one exchange away from a solution takes it at once. The processor adds the even pairs and does stage 2 itself when leftovers pile up. The test (`src/ostatok.h`) solves the same entropy equations as before with fewer unknowns and a good start, and gives up a hopeless leftover at once: about twice as fast as the old one on our samples, and it lost none of the good ones. For every solution up to 20 different endings are made, because the pairs of a solution cannot always be turned into queens (with a core of eight queens, by our estimate, three times in four they cannot). Unlike the older card programs it is not limited to n <= 1021.
-
-| instance | time | 12 threads, `chasti_peel` | stage 1 on the card, 10 threads | stages 1 and 2 on the card, 10 threads |
-|---|---:|---:|---:|---:|
-| 801 | 9 s | not measured | 40 solutions | 68 |
-| 901 | 2 x 14 s | 11 in 22 s | 29 and 20 | 56 and 41 |
-
-Boards 821 and 873, which every earlier search had failed on, took 6 and 15 seconds; 813 and 837 followed. Build: `g++ -Ofast -march=native -std=c++17 -pthread -o build/karta3 src/karta3.cpp -lEGL -lOpenGL`; the fast estimate of the starts: `g++ -Ofast -march=native -std=c++17 -o build/ocenka2 src/ocenka2.cpp` and `g++ -Ofast -march=native -std=c++17 -pthread -o build/linii src/linii.cpp`. `pravilo.py` uses both by itself when they are built.
-
-**The same three stages, faster on tight boards** (`src/karta4.cpp`, written by Gemini to our specification, 26-27 December 2026). Unlikely pairs are penalised instead of forbidden in stage 1; the labels put aside lie around the middle of their range; stage 2 starts from multipliers half as large, runs longer, and takes the leftovers with the smallest span first; the even pairs get a fractional solution of their own; the shader fits into 32 KB of shared memory. We tested it on four boards its author had not been told about, two seeds of 50 seconds each, both programs in turn: 1049 58 solutions against 23, 1117 36 against 0, 1145 68 against 11, 1185 38 against 9. Results vary a lot from seed to seed. `pravilo.py` uses it when it is built: `g++ -Ofast -march=native -std=c++17 -pthread -o build/karta4 src/karta4.cpp -lEGL -lOpenGL`; `CARD4=0` returns to `karta3`.
-
-**A quick sieve for the leftovers** (`src/otsev.h`, 27 December 2026). Over 99% of the leftovers of stage 1 cannot be completed, and the full test spent most of the processor time on them. Now one matrix serves a whole split, cheap descent steps on the dual function prove a leftover impossible, and each proof also rejects other leftovers of the same split. It is 5 to 8 times faster and loses none of the good ones.
-
-**NVIDIA cards** (`src/karta_cuda.cu`, 27 December 2026). The same card program for CUDA, with the rest of the code unchanged. It gives the same pairs as the OpenGL version, both on an RTX 2080 Ti and played on the processor by a small stand-in (`src/cuda_na_cpu.h`). On the RTX 2080 Ti stage 1 is 8 times and the completion of leftovers 6 times faster than on the laptop's Radeon 680M. `src/proverka_gpu.cu` tests whether a rented card is healthy. `src/sobrat.sh` builds everything for the card it finds, `src/arenda.sh` also checks and measures.
-
-**Long work on a few leftovers** (`src/dostroyka.cpp`, `src/upornye.py`; `CARD=96` lets the graphics card do it, which helps only if the card is not already busy with the first stage). Do the good leftovers that stage 2 gives up have a solution at all? On two boards most of those we tried do: given up to 28 seconds each, 18 of 24 leftovers of board 1121 were completed, and 6 of 12 of board 1173 in up to 45 seconds. So for stubborn boards the card collects leftovers for 25 seconds, and then all processor threads work for 40 seconds on the 24 leftovers with the smallest span. Board 1009, on which `karta4` alone had failed, was solved this way. Later the settings were tuned and the two parts made to run at the same time (`src/noch.py`, for long runs over many boards). Boards 1109, 1113, 1153, 1161, 1169 and 1201 were solved at this stage. A complete solution gives queens only when its paths join the right ends, once in 4 to 8 times on these boards, so starts with few loose ends are preferred and many solutions are taken from one leftover. Usage: `python3 src/upornye.py 1009 25 40 4 1`; build: `g++ -Ofast -march=native -std=c++17 -include array -include cmath -pthread -o build/dostroyka src/dostroyka.cpp`.
-
-**Graphics card** (`src/karta.cpp`, optional). The same search as an OpenGL 4.5 compute shader. One chain is served by a group of 256 invocations, and its price table lives in the card's fast shared memory. On an integrated Radeon 680M the card alone makes about 1.9 times as many moves per second as 12 processor threads (Ryzen 7 7735HS) at n = 401 and about the same number at 601 and 673. Card and processor together give about 1.7 times the processor alone at 673. If the program is built, `pravilo.py` uses it by itself (`CARD=0` turns it off). `src/karta2.cpp` (replaced by `karta3.cpp` above when both are built) does the same for the two-part search: the card places the odd pairs, the processor completes them. Alone it finished a placement in about 0.5 s on average at n = 601 and about 16 s at n = 801 (4 successes in 64 s), roughly the work of four to six processor threads. Build: `g++ -O3 -march=native -std=c++17 -o build/karta src/karta.cpp -lEGL -lOpenGL`, and the same for `karta2`. Both handle boards up to n = 1021.
 
 What is a proof and what is not: the placements are fully checked. The estimate in step 3 is a heuristic and does not prove that a placement is impossible.
 
@@ -169,18 +145,14 @@ Tests of the list: on all boards up to 17 it contains the lines of every orthodo
 
 ## Join in
 1. Pick a board marked open in [BOARDS.md](BOARDS.md). You may open an issue to say you are working on it.
-2. Build (Linux, g++, Python 3, no packages needed):
-   ```sh
-   mkdir -p build
-   for p in otzhig otzhig2 otzhig90 uzly90 vstrecha zamena mesta detali sborka skachki90 skachki2 chasti chasti_peel ves ocenka ocenka4 uzly zapret zapret2 perebor proverka2; do g++ -O3 -march=native -std=c++17 -include array -include cmath -pthread -o build/$p src/$p.cpp; done
-   ```
-3. Search: `python3 src/pravilo.py 1273 60 8 12345 16` (board, seconds per search, processes, seed, number of searches). `python3 src/polovina.py` takes the first four and lists cores by search instead of by formula.
-4. Check: `python3 check.py rezultaty/q1273_637.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
+2. Build: `src/sobrat.sh` (Linux, g++, Python 3, a graphics card with OpenGL 4.5 or CUDA; no Python packages).
+3. Search: `DFS=1 SBOR=1 STARTS=1 python3 src/noch.py 1273 1 240 240 12345 4 12` (board, hours, seconds of the first and of later visits, seed, threads for collecting and for completing). On a large NVIDIA card `SBOR=2 CHAINS=68`. Boards up to 450 are quicker with `python3 src/pravilo.py`.
+4. Check: `src/dve_proverki.sh rezultaty/q1273_637.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
 5. No luck? The settings you tried are useful too. A failed search does not prove that no placement exists.
 
 **Open questions we would like help with**
-- Board 1273 and beyond: the search time still grows quickly with n. What would make it grow more slowly? The folder [zamer](zamer) has fixed instances, a benchmark and the times to beat.
-- Where do the sets of the third kind end? And can the numerical refutations of the other sets be turned into exact certificates?
+- Board 1273 and beyond: completing tight leftovers is the bottleneck now. How can the exact search be made faster or wiser? And which starts have a span below 110 on the boards that are still open?
+- The last possible board seems to be 2345. Can the numerical refutations of the other sets be turned into exact certificates?
 - Boards 79, 87, 95, 103, 111 and 119: can non-orthodox placements of (n+1)/2 queens be excluded without months of SAT solving?
 - Is there an independent proof of the lemma, or a formal one in Lean?
 - For large n about 0.500458·n queens are needed ([Babichev and Babicheva](https://arxiv.org/abs/2612.30243)), so (n+1)/2 suffices on finitely many boards. Which is the last one?
