@@ -342,3 +342,27 @@ found 2 [1993, 1981] open []
 18:25 1685 no starts
 18:25 1693 no starts
 18:25 1697 tight, passed over: span 195
+18:27 1457 no visit 1 start 1 span 135 turns 0.13 good 330 completed 0 solutions 0 | starts 0s, all 95s
+18:29 1361 no visit 1 start 1 span 136 turns 0.07 good 335 completed 0 solutions 0 | starts 0s, all 96s
+18:30 1341 no visit 1 start 1 span 137 turns 0.23 good 422 completed 3 solutions 0 | starts 0s, all 96s
+18:31 1333 FOUND visit 1 start 1 span 138 turns 0.23 good 175 completed 0 solutions 2 | starts 0s, all 62s
+18:31 1609 tight, passed over: span 219
+18:32 1609 tight, passed over: span 219
+18:32 1509 no visit 1 start 1 span 144 turns 0.40 good 310 completed 0 solutions 0 | starts 0s, all 61s
+18:33 1341 no visit 2 start 1 span 137 turns 0.23 good 404 completed 0 solutions 0 | starts 0s, all 61s
+18:34 1341 no visit 3 start 1 span 137 turns 0.23 good 377 completed 0 solutions 0 | starts 0s, all 61s
+18:35 1341 no visit 4 start 1 span 137 turns 0.23 good 343 completed 0 solutions 0 | starts 0s, all 61s
+18:36 1341 no visit 5 start 1 span 137 turns 0.23 good 363 completed 1 solutions 2 | starts 0s, all 61s
+18:38 1341 no visit 6 start 1 span 137 turns 0.23 good 413 completed 0 solutions 0 | starts 0s, all 102s
+18:40 1341 no visit 7 start 1 span 137 turns 0.23 good 385 completed 0 solutions 0 | starts 0s, all 96s
+18:41 1341 no visit 8 start 1 span 137 turns 0.23 good 403 completed 0 solutions 0 | starts 0s, all 97s
+18:43 1341 no visit 9 start 1 span 137 turns 0.23 good 382 completed 0 solutions 0 | starts 0s, all 96s
+18:44 1409 better start: span 142
+18:44 1409 better start: span 136
+18:44 1341 no visit 10 start 1 span 137 turns 0.23 good 400 completed 0 solutions 0 | starts 0s, all 97s
+18:45 1409 no visit 1 start 1 span 136 turns 0.04 good 352 completed 28 solutions 0 | starts 0s, all 61s
+18:47 1409 no visit 1 start 1 span 136 turns 0.04 good 530 completed 0 solutions 0 | starts 0s, all 101s
+18:49 2033 no visit 1 start 1 span 148 turns 0.23 good 121 completed 0 solutions 0 | starts 0s, all 101s
+18:51 1409 no visit 2 start 1 span 136 turns 0.04 good 692 completed 0 solutions 0 | starts 0s, all 101s
+18:53 1409 no visit 3 start 1 span 136 turns 0.04 good 698 completed 1 solutions 0 | starts 0s, all 101s
+18:54 1409 FOUND visit 4 start 1 span 136 turns 0.04 good 477 completed 0 solutions 1 | starts 0s, all 93s

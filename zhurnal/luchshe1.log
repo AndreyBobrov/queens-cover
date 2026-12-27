@@ -193,3 +193,193 @@ python3 terminated by signal TERM.
 17:14:49 === 1277: lines 120, start 147; sets of lines: 120 120 165 272 399
 python3 terminated by signal TERM.
 python3 terminated by signal TERM.
+17:15:12 === 1277: lines 120, start 147; sets of lines: 120 120 165 272 399
+17:15:27     1277 set 1 (lines 120), core of 14 queens: span 155 (known before: 188)  weight -25, best -25 
+17:15:42     1277 set 1 (lines 120), core of 16 queens: span 164 (known before: 181)  weight -33, best -25 
+17:15:58     1277 set 2 (lines 120), core of 14 queens: span 456 (known before: 168)  weight -35, best -33 
+17:16:13     1277 set 2 (lines 120), core of 16 queens: span 161 (known before: 191)  weight -28, best -28 
+17:16:41     1277 set 1 (lines 120), core of 14 queens: span 295 (known before: 174)  weight -30, best -25 
+17:17:08     1277 set 1 (lines 120), core of 16 queens: span 161 (known before: 161)  weight -32, best -25 
+17:17:34     1277 set 1 (lines 120), core of 18 queens: span 190   weight -39, best -39 
+17:18:02     1277 set 2 (lines 120), core of 14 queens: span 223 (known before: 168)  weight -33, best -33 
+17:18:28     1277 set 2 (lines 120), core of 16 queens: span 164 (known before: 251)  weight -31, best -28 
+17:18:55     1277 set 2 (lines 120), core of 18 queens: span 185   weight -44, best -44 
+17:19:34     1277 set 1 (lines 120), core of 14 queens: span 329 (known before: 163)  weight -29, best -25 
+17:20:13     1277 set 1 (lines 120), core of 16 queens: span 165 (known before: 154)  weight -26, best -25 
+17:20:52     1277 set 1 (lines 120), core of 18 queens: span 175   weight -33, best -33 
+17:21:32     1277 set 2 (lines 120), core of 14 queens: span 225 (known before: 168)  weight -35, best -33 
+17:22:10     1277 set 2 (lines 120), core of 16 queens: span 159 (known before: 163)  weight -30, best -28 
+17:22:49     1277 set 2 (lines 120), core of 18 queens: span 191   weight -39, best -39 
+17:22 1277 lines 120 start 147 -> 147 0/14:155 0/16:164 1/14:456 1/16:161 0/14:295 0/16:161 0/18:190 1/14:223 1/16:164 1/18:185 0/14:329 0/16:165 0/18:175 1/14:225 1/16:159 1/18:191 458s
+17:24:04 === 1641: lines 164, start 162; sets of lines: 164 164 219 219 265 266 266 266
+17:24 1641 lines 164 start 162 -> 162  74s
+17:24:59 === 1561: lines 168, start 167; sets of lines: 168 210 302
+17:24 1561 lines 168 start 167 -> 167  55s
+17:25:38 === 1501: lines 143, start 169; sets of lines: 143 162 232
+17:25:46     1501 set 1 (lines 143), core of 10 queens: span 168     <<< better than 169 weight -19, best -19 | this size is exhausted
+17:26:00     1501 set 1 (lines 143), core of 12 queens: span 168   weight -17, best -17 
+17:26:20     1501 set 1 (lines 143), core of 14 queens: span 168     <<< better than 168 weight -19, best -19 
+17:26:40     1501 set 1 (lines 143), core of 16 queens: span 167   weight -19, best -19 
+17:26:56     1501 set 1 (lines 143), core of 12 queens: span 168 (known before: 167)  weight -17, best -17 | this size is exhausted
+17:27:26     1501 set 1 (lines 143), core of 14 queens: span 169 (known before: 166)  weight -19, best -19 
+17:27:57     1501 set 1 (lines 143), core of 16 queens: span 168 (known before: 168)  weight -19, best -19 
+17:28:29     1501 set 1 (lines 143), core of 18 queens: span 168   weight -19, best -19 
+17:29:12     1501 set 1 (lines 143), core of 14 queens: span 170 (known before: 166)  weight -19, best -19 
+17:29:57     1501 set 1 (lines 143), core of 16 queens: span 167 (known before: 165)  weight -19, best -19 
+17:30:41     1501 set 1 (lines 143), core of 18 queens: span 166   weight -20, best -19 
+17:30 1501 lines 143 start 169 -> 166 0/10:168 0/12:168 0/14:168 0/16:167 0/12:168 0/14:169 0/16:168 0/18:168 0/14:170 0/16:167 0/18:166 342s
+17:32:22 === 1621: lines 172, start 170; sets of lines: 172 172 172 173 173 173 199 297
+17:32 1621 lines 172 start 170 -> 170  100s
+17:34:57 === 1557: lines 151, start 179; sets of lines: 151 151 220 220 220 220 313 314
+17:35:14     1557 set 1 (lines 151), core of 10 queens: span 180   weight -21, best -21 | this size is exhausted
+17:35:30     1557 set 1 (lines 151), core of 12 queens: span 180   weight -21, best -21 | this size is exhausted
+17:35:52     1557 set 1 (lines 151), core of 14 queens: span 180   weight -22, best -22 
+17:36:13     1557 set 1 (lines 151), core of 16 queens: span 178   weight -23, best -23 
+17:36:23     1557 set 2 (lines 151), core of 10 queens: span 179   weight -22, best -22 | this size is exhausted
+17:36:36     1557 set 2 (lines 151), core of 12 queens: span 179   weight -23, best -23 | this size is exhausted
+17:36:58     1557 set 2 (lines 151), core of 14 queens: span 178   weight -23, best -23 
+17:37:20     1557 set 2 (lines 151), core of 16 queens: span 178   weight -23, best -23 
+17:37:55     1557 set 1 (lines 151), core of 14 queens: span 178 (known before: 178)  weight -21, best -21 
+17:38:30     1557 set 1 (lines 151), core of 16 queens: span 178   weight -22, best -22 
+python3 terminated by signal TERM.
+17:39:05 === 1621: lines 172, start 170; sets of lines: 172 172 172 173 173 173 199 297
+17:39 1621 lines 172 start 170 -> 170  0s
+17:39:05 === 1557: lines 151, start 178; sets of lines: 151 151 220 220 220 220 313 314
+17:39:22     1557 set 1 (lines 151), core of 14 queens: span 179 (known before: 178)  weight -22, best -21 
+17:39:40     1557 set 1 (lines 151), core of 16 queens: span 179 (known before: 178)  weight -22, best -22 
+17:39:58     1557 set 2 (lines 151), core of 14 queens: span 179 (known before: 178)  weight -22, best -22 
+17:40:16     1557 set 2 (lines 151), core of 16 queens: span 179 (known before: 182)  weight -24, best -23 
+17:40:46     1557 set 1 (lines 151), core of 14 queens: span 180 (known before: 177)  weight -22, best -21 
+17:41:16     1557 set 1 (lines 151), core of 16 queens: span 179 (known before: 178)  weight -22, best -22 
+17:41:46     1557 set 1 (lines 151), core of 18 queens: span 177     <<< better than 178 weight -23, best -23 
+17:42:17     1557 set 2 (lines 151), core of 14 queens: span 179 (known before: 178)  weight -23, best -22 
+17:42:47     1557 set 2 (lines 151), core of 16 queens: span 179 (known before: 178)  weight -24, best -23 
+17:43:17     1557 set 2 (lines 151), core of 18 queens: span 178   weight -25, best -25 
+17:43:59     1557 set 1 (lines 151), core of 14 queens: span 179 (known before: 177)  weight -21, best -21 
+17:44:41     1557 set 1 (lines 151), core of 16 queens: span 180 (known before: 177)  weight -22, best -22 
+17:45:23     1557 set 1 (lines 151), core of 18 queens: span 175     <<< better than 178 weight -24, best -23 
+17:46:05     1557 set 2 (lines 151), core of 14 queens: span 178 (known before: 178)  weight -22, best -22 
+17:46:47     1557 set 2 (lines 151), core of 16 queens: span 178 (known before: 178)  weight -23, best -23 
+17:47:28     1557 set 2 (lines 151), core of 18 queens: span 178   weight -25, best -25 
+17:47 1557 lines 151 start 178 -> 178 0/14:179 0/16:179 1/14:179 1/16:179 0/14:180 0/16:179 0/18:177 1/14:179 1/16:179 1/18:178 0/14:179 0/16:180 0/18:175 1/14:178 1/16:178 1/18:178 504s
+17:48:37 === 1513: lines 158, start 186; sets of lines: 158 162 324
+17:48:42     1513 set 1 (lines 158), core of 10 queens: span 187   weight -19, best -19 | this size is exhausted
+17:48:52     1513 set 1 (lines 158), core of 12 queens: span 183     <<< better than 186 weight -20, best -20 | this size is exhausted
+17:49:10     1513 set 1 (lines 158), core of 14 queens: span 182     <<< better than 183 weight -20, best -20 
+17:49:28     1513 set 1 (lines 158), core of 16 queens: span 184   weight -20, best -20 
+17:49:33     1513 set 2 (lines 162), core of 10 queens: span 208   weight -28, best -28 | this size is exhausted
+17:49:39     1513 set 2 (lines 162), core of 12 queens: span 208   weight -29, best -29 | this size is exhausted
+17:49:56     1513 set 2 (lines 162), core of 14 queens: span 207   weight -28, best -28 
+17:50:14     1513 set 2 (lines 162), core of 16 queens: span 208   weight -29, best -29 
+17:50:43     1513 set 1 (lines 158), core of 14 queens: span 183 (known before: 182)  weight -20, best -20 
+17:51:12     1513 set 1 (lines 158), core of 16 queens: span 184 (known before: 185)  weight -19, best -19 
+17:51:41     1513 set 1 (lines 158), core of 18 queens: span 182     <<< better than 182 weight -15, best -15 
+17:52:11     1513 set 2 (lines 162), core of 14 queens: span 208 (known before: 206)  weight -28, best -28 
+17:52:40     1513 set 2 (lines 162), core of 16 queens: span 204   weight -30, best -29 
+17:53:09     1513 set 2 (lines 162), core of 18 queens: span 204   weight -31, best -31 
+17:53:50     1513 set 1 (lines 158), core of 14 queens: span 184 (known before: 182)  weight -20, best -20 
+17:54:31     1513 set 1 (lines 158), core of 16 queens: span 183 (known before: 184)  weight -17, best -17 
+17:55:13     1513 set 1 (lines 158), core of 18 queens: span 185   weight -17, best -15 
+17:55:54     1513 set 2 (lines 162), core of 14 queens: span 208 (known before: 205)  weight -28, best -28 
+17:56:36     1513 set 2 (lines 162), core of 16 queens: span 207 (known before: 206)  weight -29, best -29 
+17:57:17     1513 set 2 (lines 162), core of 18 queens: span 205   weight -30, best -30 
+17:57 1513 lines 158 start 186 -> 182 0/10:187 0/12:183 0/14:182 0/16:184 1/10:208 1/12:208 1/14:207 1/16:208 0/14:183 0/16:184 0/18:182 1/14:208 1/16:204 1/18:204 0/14:184 0/16:183 0/18:185 1/14:208 1/16:207 1/18:205 589s
+17:57:29 === 1613: lines 152, start 187; sets of lines: 152 237 296 389
+17:57:36     1613 set 1 (lines 152), core of 10 queens: span 181     <<< better than 187 weight -24, best -24 | this size is exhausted
+17:57:50     1613 set 1 (lines 152), core of 12 queens: span 186   weight -25, best -25 
+17:58:10     1613 set 1 (lines 152), core of 14 queens: span 180     <<< better than 181 weight -25, best -25 
+17:58:30     1613 set 1 (lines 152), core of 16 queens: span 179   weight -26, best -26 
+17:58:46     1613 set 1 (lines 152), core of 12 queens: span 187 (known before: 179)  weight -25, best -25 | this size is exhausted
+17:59:17     1613 set 1 (lines 152), core of 14 queens: span 179 (known before: 178)  weight -25, best -25 
+17:59:50     1613 set 1 (lines 152), core of 16 queens: span 181   weight -25, best -25 
+18:00:21     1613 set 1 (lines 152), core of 18 queens: span 179   weight -25, best -25 
+18:01:04     1613 set 1 (lines 152), core of 14 queens: span 180 (known before: 178)  weight -25, best -25 
+18:01:47     1613 set 1 (lines 152), core of 16 queens: span 179 (known before: 180)  weight -25, best -25 
+18:02:30     1613 set 1 (lines 152), core of 18 queens: span 179   weight -25, best -25 
+18:02 1613 lines 152 start 187 -> 179 0/10:181 0/12:186 0/14:180 0/16:179 0/12:187 0/14:179 0/16:181 0/18:179 0/14:180 0/16:179 0/18:179 313s
+18:03:32 === 1573: lines 157, start 189; sets of lines: 157 343 343 343 348 354 360
+18:03:39     1573 set 1 (lines 157), core of 10 queens: span 190   weight -26, best -26 | this size is exhausted
+18:03:53     1573 set 1 (lines 157), core of 12 queens: span 189     <<< better than 189 weight -25, best -25 
+18:04:14     1573 set 1 (lines 157), core of 14 queens: span 189   weight -27, best -27 
+18:04:32     1573 set 1 (lines 157), core of 16 queens: span 187     <<< better than 189 weight -28, best -28 
+18:04:49     1573 set 1 (lines 157), core of 12 queens: span 187 (known before: 189)    <<< better than 189 weight -25, best -25 | this size is exhausted
+18:05:20     1573 set 1 (lines 157), core of 14 queens: span 189 (known before: 189)  weight -27, best -27 
+18:05:52     1573 set 1 (lines 157), core of 16 queens: span 187   weight -28, best -28 
+18:06:23     1573 set 1 (lines 157), core of 18 queens: span 188   weight -28, best -28 
+18:07:05     1573 set 1 (lines 157), core of 14 queens: span 188 (known before: 187)  weight -26, best -26 
+18:07:47     1573 set 1 (lines 157), core of 16 queens: span 189 (known before: 189)  weight -28, best -28 
+18:08:29     1573 set 1 (lines 157), core of 18 queens: span 189   weight -29, best -28 
+18:08 1573 lines 157 start 189 -> 187 0/10:190 0/12:189 0/14:189 0/16:187 0/12:187 0/14:189 0/16:187 0/18:188 0/14:188 0/16:189 0/18:189 359s
+18:08:50 === 1629: lines 168, start 207; sets of lines: 168 169 171 173
+18:08:58     1629 set 1 (lines 168), core of 10 queens: span 209   weight -22, best -22 | this size is exhausted
+18:09:07     1629 set 1 (lines 168), core of 12 queens: span 209   weight -23, best -23 | this size is exhausted
+18:09:25     1629 set 1 (lines 168), core of 14 queens: span 208   weight -20, best -20 
+18:09:45     1629 set 1 (lines 168), core of 16 queens: span 209   weight -21, best -21 
+18:09:53     1629 set 2 (lines 169), core of 10 queens: span 209   weight -25, best -25 | this size is exhausted
+18:10:07     1629 set 2 (lines 169), core of 12 queens: span 209   weight -28, best -28 
+18:10:27     1629 set 2 (lines 169), core of 14 queens: span 213   weight -29, best -29 
+18:10:46     1629 set 2 (lines 169), core of 16 queens: span 207   weight -30, best -30 
+18:10:54     1629 set 3 (lines 171), core of 10 queens: span 221   weight -29, best -29 | this size is exhausted
+18:11:08     1629 set 3 (lines 171), core of 12 queens: span 213   weight -30, best -30 
+18:11:28     1629 set 3 (lines 171), core of 14 queens: span 212   weight -30, best -30 
+18:11:47     1629 set 3 (lines 171), core of 16 queens: span 212   weight -29, best -29 
+18:11:55     1629 set 4 (lines 173), core of 10 queens: span 224   weight -29, best -29 | this size is exhausted
+18:12:04     1629 set 4 (lines 173), core of 12 queens: span 221   weight -31, best -31 | this size is exhausted
+18:12:23     1629 set 4 (lines 173), core of 14 queens: span 222   weight -26, best -26 
+18:12:43     1629 set 4 (lines 173), core of 16 queens: span 223   weight -32, best -32 
+18:13:03     1629 set 1 (lines 168), core of 14 queens: span 209 (known before: 207)  weight -20, best -20 | this size is exhausted
+18:13:35     1629 set 1 (lines 168), core of 16 queens: span 206 (known before: 208)    <<< better than 207 weight -21, best -21 
+18:14:07     1629 set 1 (lines 168), core of 18 queens: span 205     <<< better than 206 weight -21, best -21 
+18:14:28     1629 set 2 (lines 169), core of 12 queens: span 207 (known before: 209)  weight -28, best -28 | this size is exhausted
+18:14:59     1629 set 2 (lines 169), core of 14 queens: span 208 (known before: 207)  weight -27, best -27 
+18:15:31     1629 set 2 (lines 169), core of 16 queens: span 204 (known before: 218)    <<< better than 205 weight -30, best -30 
+18:16:02     1629 set 2 (lines 169), core of 18 queens: span 203     <<< better than 205 weight -28, best -28 
+18:16:18     1629 set 3 (lines 171), core of 12 queens: span 214 (known before: 213)  weight -30, best -30 | this size is exhausted
+18:16:49     1629 set 3 (lines 171), core of 14 queens: span 210 (known before: 211)  weight -30, best -30 
+18:17:21     1629 set 3 (lines 171), core of 16 queens: span 213   weight -31, best -29 
+18:17:52     1629 set 3 (lines 171), core of 18 queens: span 213   weight -34, best -34 
+18:18:23     1629 set 4 (lines 173), core of 14 queens: span 223 (known before: 223)  weight -30, best -26 
+18:18:54     1629 set 4 (lines 173), core of 16 queens: span 222 (known before: 238)  weight -31, best -31 
+18:19:26     1629 set 4 (lines 173), core of 18 queens: span 224   weight -29, best -29 
+18:20:10     1629 set 1 (lines 168), core of 16 queens: span 208 (known before: 207)  weight -21, best -21 
+18:20:53     1629 set 1 (lines 168), core of 18 queens: span 203     <<< better than 205 weight -23, best -21 
+18:21:38     1629 set 2 (lines 169), core of 14 queens: span 209 (known before: 205)  weight -28, best -27 
+18:22:22     1629 set 2 (lines 169), core of 16 queens: span 206 (known before: 213)  weight -28, best -28 
+18:23:05     1629 set 2 (lines 169), core of 18 queens: span 206   weight -33, best -28 
+18:23:48     1629 set 3 (lines 171), core of 14 queens: span 212 (known before: 208)  weight -30, best -30 
+18:24:32     1629 set 3 (lines 171), core of 16 queens: span 210 (known before: 214)  weight -30, best -29 
+18:25:15     1629 set 3 (lines 171), core of 18 queens: span 213   weight -31, best -31 
+18:25:59     1629 set 4 (lines 173), core of 14 queens: span 223 (known before: 223)  weight -26, best -26 
+18:26:57     1629 set 4 (lines 173), core of 16 queens: span 223 (known before: 223)  weight -31, best -31 
+18:27:51     1629 set 4 (lines 173), core of 18 queens: span 221   weight -29, best -29 
+18:27 1629 lines 168 start 207 -> 203 0/10:209 0/12:209 0/14:208 0/16:209 1/10:209 1/12:209 1/14:213 1/16:207 2/10:221 2/12:213 2/14:212 2/16:212 3/10:224 3/12:221 3/14:222 3/16:223 0/14:209 0/16:206 0/18:205 1/12:207 1/14:208 1/16:204 1/18:203 2/12:214 2/14:210 2/16:213 2/18:213 3/14:223 3/16:222 3/18:224 0/16:208 0/18:203 1/14:209 1/16:206 1/18:206 2/14:212 2/16:210 2/18:213 3/14:223 3/16:223 3/18:221 1162s
+18:29 1637 lines 213 too tight
+18:30:47 === 1609: lines 170, start 221; sets of lines: 170 224 288 361
+18:31:17     1609 set 1 (lines 170), core of 10 queens: span 226   weight -23, best -23 | this size is exhausted
+18:31:39     1609 set 1 (lines 170), core of 12 queens: span 219     <<< better than 221 weight -20, best -20 
+18:32:24     1609 set 1 (lines 170), core of 14 queens: span 217     <<< better than 219 weight -22, best -22 
+18:32:48     1609 set 1 (lines 170), core of 16 queens: span 220   weight -20, best -20 
+18:33:52     1609 set 1 (lines 170), core of 12 queens: span 220 (known before: 219)  weight -20, best -20 | this size is exhausted
+18:34:39     1609 set 1 (lines 170), core of 14 queens: span 221 (known before: 224)  weight -22, best -22 
+18:35:21     1609 set 1 (lines 170), core of 16 queens: span 221 (known before: 223)  weight -17, best -17 
+18:36:09     1609 set 1 (lines 170), core of 18 queens: span 221   weight -19, best -19 
+18:37:16     1609 set 1 (lines 170), core of 14 queens: span 217 (known before: 217)  weight -22, best -22 
+18:38:20     1609 set 1 (lines 170), core of 16 queens: span 217   weight -20, best -17 
+18:39:42     1609 set 1 (lines 170), core of 18 queens: span 221   weight -18, best -18 
+18:39 1609 lines 170 start 221 -> 217 0/10:226 0/12:219 0/14:217 0/16:220 0/12:220 0/14:221 0/16:221 0/18:221 0/14:217 0/16:217 0/18:221 596s
+18:42 1657 lines 220 too tight
+18:44:11 === 1409: lines 126, start 9999; sets of lines: 126
+18:44:11     1409 set 1 (lines 126), core of 10 queens: nothing new   weight -176, best -176 | this size is exhausted
+18:44:25     1409 set 1 (lines 126), core of 12 queens: span 142     <<< better than 9999 weight -18, best -18 | this size is exhausted
+18:44:44     1409 set 1 (lines 126), core of 14 queens: span 136     <<< better than 142 weight -19, best -19 
+18:45:10     1409 set 1 (lines 126), core of 16 queens: span 139   weight -20, best -20 
+18:45 1409 lines 126 start 9999 -> 136 0/12:142 0/14:136 0/16:139 152s
+18:47 1549 lines none too tight
+18:50 1569 lines none too tight
+18:53 1597 lines none too tight
+18:53 1617 lines none too tight
+18:54 1625 lines none too tight
+18:56 1653 lines none too tight
+18:58 1661 lines 212 too tight
+18:59 1445 lines 250 too tight
+19:00 1497 lines 197 too tight
