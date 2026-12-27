@@ -47,7 +47,13 @@ def visit(n,c,sec,seed,w4,wd,tag='',again=False):
         ed.pop('SHARE',None)                                                      # karta4 has a setting of the same name with another meaning (chains per split)
         kept=f'{H}/../zhurnal/aim/{tag}.ost'                                      # the best leftovers of all visits: how roomy a leftover comes out is pure chance, so the more to choose from the better
         if tag: os.makedirs(H+'/../zhurnal/aim',exist_ok=True)
-        if tag and not os.environ.get('AIMFRESH'): ed['AIMFILE']=f'{H}/../zhurnal/aim/{tag}.txt'      # the aim of stage 1 found in one visit serves the next one
+        aims=[x for x in os.environ.get('AIMS','').split(',') if x]; aim=None      # AIMS=0,0.4,0.7,1: strengths of the common aim (obshchaya_popravka.txt, the mean of 16 boards); 0: found anew in the visit. Every one is tried, then the one with the roomiest 12th leftover so far, every fifth visit the least tried
+        if tag and aims:
+            pa=f'{H}/../zhurnal/aim/{n}.vybor'; V_=json.load(open(pa)) if os.path.exists(pa) else {}; seen=lambda x:V_.get(x,[]); tried=sum(len(seen(x)) for x in aims)
+            aim=min(aims,key=lambda x:len(seen(x))) if any(not seen(x) for x in aims) or tried%5==4 else min(aims,key=lambda x:sum(seen(x))/len(seen(x)))
+            if float(aim)>0:
+                z=open(H+'/obshchaya_popravka.txt').read().split(); open(d+'/aim','w').write(' '.join(z[:3]+[f'{float(aim)*float(x):.5f}' for x in z[3:]])+'\n'); ed.update(AIMFROM=d+'/aim',AIMMAX='0')
+        if tag and not aims and not os.environ.get('AIMFRESH'): ed['AIMFILE']=f'{H}/../zhurnal/aim/{tag}.txt'      # the aim of stage 1 found in one visit serves the next one
         g=subprocess.Popen([B+'karta4',str(seed),str(sc),os.environ.get('CHAINS','24'),'800',str(w4)]+(['96','1600','0','0.72',os.environ['FRAC']] if os.environ.get('FRAC') else []),stdin=open(d+'/in'),env=ed,**a)
         p=subprocess.Popen([B+'dostroyka',f,str(sec),str(wd),os.environ.get('TOP','10' if os.environ.get('DFS') else '24'),'400000','0.45','0.80','0.025',str(seed)],env=dict(os.environ,MORE='1',FOLLOW='1',LINKS=links(Q),VAR=os.environ.get('VAR','80'),**({'ALSO':kept} if tag and not os.environ.get('FRESH') else {})),**a)
         T=[threading.Thread(target=follow,args=(g,'karta4: three stages on the graphics card')),threading.Thread(target=follow,args=(p,'karta4 for the leftovers, dostroyka: long work on the best of them'))]
@@ -62,6 +68,8 @@ def visit(n,c,sec,seed,w4,wd,tag='',again=False):
         if tag and not st['ok'] and os.path.exists(f):
             key=lambda l:float(l.split(' ',3)[2])/2-float(l.rsplit(' L ',1)[1]) if ' L ' in l else 1e9;      # the score of dostroyka.cpp
             L=[l for z in (kept,f) if os.path.exists(z) for l in open(z) if l.startswith('R ') and l.endswith('\n')]; open(kept+'.tmp','w').writelines(sorted(L,key=key)[:100]); os.rename(kept+'.tmp',kept)
+        if aim is not None and not st['ok'] and time.time()-t>sec*.8:
+            sp=sorted(float(l.split()[2]) for l in open(f) if l.startswith('R ') and len(l.split())>2) if os.path.exists(f) else []; V_.setdefault(aim,[]).append(round(sp[11],1) if len(sp)>11 else 300.); json.dump(V_,open(pa+'.tmp','w')); os.rename(pa+'.tmp',pa)
         early=time.time()-t<sec/2 and not st['ok']                                # a program that refused the task must not look like a hard board
         try: e=p.communicate(timeout=10)[1] or ''
         except Exception: p.kill(); e=''
@@ -70,7 +78,7 @@ def visit(n,c,sec,seed,w4,wd,tag='',again=False):
         if os.environ.get('STAT'):                                                # STAT=file: the statistics that both programs print at the end of a visit, one JSON object per visit
             last=lambda z:(z.strip().split('\n') or [''])[-1]; sp=[]
             if os.path.exists(f): sp=sorted(float(l.split()[2]) for l in open(f) if l.startswith('R ') and len(l.split())>2)
-            json.dump({'n':n,'pairs':len(U),'core':len(Q),'turns':round(turns(Q),3),'seconds':round(time.time()-t),'solved':st['ok'],'solutions':st['sol'],'good':good,'leftover_spans':[round(x) for x in sp[:24]],'collect':last(eg),'complete':[l for l in e.strip().split('\n')[-5:]]},open(os.environ['STAT'],'a')); open(os.environ['STAT'],'a').write('\n')
+            json.dump({'n':n,'pairs':len(U),'core':len(Q),'turns':round(turns(Q),3),'seconds':round(time.time()-t),'solved':st['ok'],'aim':aim,'solutions':st['sol'],'good':good,'leftover_spans':[round(x) for x in sp[:24]],'collect':last(eg),'complete':[l for l in e.strip().split('\n')[-5:]]},open(os.environ['STAT'],'a')); open(os.environ['STAT'],'a').write('\n')
         if early: raise RuntimeError(f'the search stopped after {time.time()-t:.0f} s, karta4 code {g.returncode}, dostroyka code {p.returncode}')
     m=re.search(r'main class completed (\d+)',e); return st['ok'],good,int(m[1]) if m else 0,st['sol']
 if __name__=='__main__':
