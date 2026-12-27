@@ -11,6 +11,8 @@
 using namespace std;
 const char* card_open();                       // nullptr, or what went wrong
 size_t card_memory();                          // bytes of fast (shared) memory one chain may use
+int card_max_H(int k);                         // largest H supported for a board with magnitude bound k
+int card_opt_mult(int H,int k);                // optimal blocks-per-SM multiplier for Stage 1 (1..4)
 struct Part{
   int H,OW,CW,MW,SZ,CS,n,steps,cap; vector<uint32_t> O; struct Dev; Dev*d=nullptr;
   Part(int h,int k,int n_,int st,int hits); ~Part();

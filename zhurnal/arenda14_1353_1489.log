@@ -366,3 +366,73 @@ found 2 [1993, 1981] open []
 18:51 1409 no visit 2 start 1 span 136 turns 0.04 good 692 completed 0 solutions 0 | starts 0s, all 101s
 18:53 1409 no visit 3 start 1 span 136 turns 0.04 good 698 completed 1 solutions 0 | starts 0s, all 101s
 18:54 1409 FOUND visit 4 start 1 span 136 turns 0.04 good 477 completed 0 solutions 1 | starts 0s, all 93s
+18:56 2033 no visit 2 start 1 span 148 turns 0.23 good 30 completed 0 solutions 0 | starts 0s, all 101s
+18:58 2033 no visit 3 start 1 span 148 turns 0.23 good 35 completed 0 solutions 0 | starts 0s, all 119s
+18:59 2033 no visit 4 start 1 span 148 turns 0.23 good 40 completed 0 solutions 0 | starts 0s, all 102s
+19:01 2033 no visit 5 start 1 span 148 turns 0.23 good 40 completed 0 solutions 0 | starts 0s, all 104s
+19:04 2033 no visit 6 start 1 span 148 turns 0.23 good 45 completed 0 solutions 0 | starts 0s, all 147s
+19:06 2033 no visit 7 start 1 span 148 turns 0.23 good 55 completed 0 solutions 0 | starts 0s, all 146s
+19:08 2033 no visit 8 start 1 span 148 turns 0.23 good 45 completed 0 solutions 0 | starts 0s, all 147s
+19:11 2033 no visit 9 start 1 span 148 turns 0.23 good 37 completed 0 solutions 0 | starts 0s, all 137s
+19:13 2033 no visit 10 start 1 span 148 turns 0.23 good 50 completed 0 solutions 0 | starts 0s, all 137s
+19:15 2033 no visit 11 start 1 span 148 turns 0.23 good 42 completed 0 solutions 0 | starts 0s, all 138s
+19:18 2033 no visit 12 start 1 span 148 turns 0.23 good 57 completed 0 solutions 0 | starts 0s, all 136s
+found 1 [1409] open [2033]
+19:18 1369 tight, passed over: span 208
+19:18 1389 tight, passed over: span 178
+19:18 1417 tight, passed over: span 218
+19:18 1437 tight, passed over: span 296, known
+19:18 1445 tight, passed over: span 254, known
+19:18 1497 tight, passed over: span 267, known
+19:18 1513 tight, passed over: span 182
+19:18 1521 tight, passed over: span 495, known
+19:18 1541 tight, passed over: span 348, known
+19:18 1549 no starts
+19:18 1557 tight, passed over: span 180
+19:18 1569 no starts
+19:18 1573 tight, passed over: span 187
+19:18 1577 tight, passed over: span 343
+19:18 1589 tight, passed over: span 323
+19:18 1597 no starts
+19:18 1605 tight, passed over: span 329
+19:18 1609 tight, passed over: span 219
+19:18 1613 tight, passed over: span 180
+19:18 1617 no starts
+19:18 1625 no starts
+19:18 1629 tight, passed over: span 205
+19:18 1637 tight, passed over: span 219
+19:18 1649 tight, passed over: span 367
+19:18 1653 no starts
+19:18 1657 tight, passed over: span 223
+19:18 1661 tight, passed over: span 210
+19:18 1665 tight, passed over: span 430
+19:18 1669 tight, passed over: span 292
+19:18 1673 no starts
+19:18 1681 no starts
+19:18 1685 no starts
+19:18 1693 no starts
+19:18 1697 tight, passed over: span 195
+19:19 1457 no visit 1 start 1 span 135 turns 0.13 good 409 completed 0 solutions 0 | starts 0s, all 76s
+19:21 1361 no visit 1 start 1 span 136 turns 0.07 good 434 completed 0 solutions 0 | starts 0s, all 119s
+19:23 1341 no visit 1 start 1 span 137 turns 0.23 good 514 completed 0 solutions 0 | starts 0s, all 129s
+19:25 1509 no visit 1 start 1 span 144 turns 0.40 good 476 completed 0 solutions 0 | starts 0s, all 96s
+19:26 1553 no visit 1 start 1 span 150 turns 0.13 good 284 completed 0 solutions 0 | starts 0s, all 76s
+19:28 1277 no visit 1 start 1 span 149 turns 0.04 good 1057 completed 0 solutions 0 | starts 0s, all 117s
+19:28 1457 FOUND visit 2 start 1 span 135 turns 0.13 good 239 completed 0 solutions 1 | starts 0s, all 27s
+19:30 1361 no visit 2 start 1 span 136 turns 0.07 good 693 completed 0 solutions 0 | starts 0s, all 92s
+20:10 1361 no visit 1 start 1 span 136 turns 0.07 good 2646 completed 0 solutions 0 | starts 0s, all 61s
+20:11 1341 no visit 1 start 1 span 137 turns 0.23 good 1686 completed 0 solutions 0 | starts 0s, all 61s
+20:12 1361 no visit 1 start 1 span 136 turns 0.07 good 2775 completed 0 solutions 0 | starts 0s, all 61s
+20:13 1341 no visit 1 start 1 span 137 turns 0.23 good 2375 completed 0 solutions 0 | starts 0s, all 61s
+20:14 1509 no visit 1 start 1 span 144 turns 0.40 good 2005 completed 0 solutions 0 | starts 0s, all 61s
+20:15 1553 no visit 1 start 1 span 150 turns 0.13 good 2433 completed 0 solutions 0 | starts 0s, all 61s
+20:16 1277 no visit 1 start 1 span 149 turns 0.04 good 3015 completed 1 solutions 0 | starts 0s, all 61s
+20:17 1593 no visit 1 start 1 span 148 turns 0.13 good 1563 completed 0 solutions 0 | starts 0s, all 61s
+20:18 1601 no visit 1 start 1 span 148 turns 0.23 good 1844 completed 2 solutions 0 | starts 0s, all 61s
+20:19 2033 no visit 1 start 1 span 148 turns 0.23 good 581 completed 0 solutions 0 | starts 0s, all 61s
+20:20 1473 no visit 1 start 1 span 149 turns 0.67 good 1715 completed 0 solutions 0 | starts 0s, all 61s
+20:21 1601 no visit 2 start 1 span 148 turns 0.23 good 1872 completed 0 solutions 0 | starts 0s, all 76s
+20:24 1277 no visit 2 start 1 span 149 turns 0.04 good 2586 completed 0 solutions 0 | starts 0s, all 151s
+20:25 1361 no visit 2 start 1 span 136 turns 0.07 good 3822 completed 0 solutions 0 | starts 0s, all 88s
+20:27 1601 no visit 3 start 1 span 148 turns 0.23 good 1714 completed 0 solutions 0 | starts 0s, all 87s
+20:28 1341 FOUND visit 2 start 1 span 137 turns 0.23 good 1159 completed 0 solutions 1 | starts 0s, all 43s

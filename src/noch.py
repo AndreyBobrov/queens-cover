@@ -44,6 +44,7 @@ def visit(n,c,sec,seed,w4,wd,tag='',again=False):
         with open(d+'/in','w') as z: z.write(inp)
         share=(os.environ.get('SHARE') or '1,1').split(','); sc=max(15,round(sec*float(share[-1] if again else share[0])))   # SHARE=0.7,0.5: collect for this part of the first visit and of later ones, then the card completes leftovers alone
         ed=dict(os.environ,DUMP=f,MORE='1',VAR='12')
+        ed.pop('SHARE',None)                                                      # karta4 has a setting of the same name with another meaning (chains per split)
         kept=f'{H}/../zhurnal/aim/{tag}.ost'                                      # the best leftovers of all visits: how roomy a leftover comes out is pure chance, so the more to choose from the better
         if tag: os.makedirs(H+'/../zhurnal/aim',exist_ok=True); ed['AIMFILE']=f'{H}/../zhurnal/aim/{tag}.txt'      # the aim of stage 1 found in one visit serves the next one
         g=subprocess.Popen([B+'karta4',str(seed),str(sc),os.environ.get('CHAINS','24'),'800',str(w4)]+(['96','1600','0','0.72',os.environ['FRAC']] if os.environ.get('FRAC') else []),stdin=open(d+'/in'),env=ed,**a)
