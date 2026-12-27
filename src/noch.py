@@ -75,9 +75,11 @@ def visit(n,c,sec,seed,w4,wd,tag='',again=False):
     m=re.search(r'main class completed (\d+)',e); return st['ok'],good,int(m[1]) if m else 0,st['sol']
 if __name__=='__main__':
     a=sys.argv; end=time.time()+3600*float(a[2]); T1=float(a[3]) if len(a)>3 else 70; T2=float(a[4]) if len(a)>4 else 150; seed=int(a[5]) if len(a)>5 else 1; w4=int(a[6]) if len(a)>6 else 0; wd=int(a[7]) if len(a)>7 else 0; again=os.environ.get('ALL')
+    again_=again
     B_={n:{'S':None,'visits':0,'time':0.,'good':0,'done':0,'sol':0,'span':100.} for n in map(int,a[1].split(',')) if again or not os.path.exists(name(n))}; found=[]
     def go(n,sec):
         s=B_[n]; t=time.time()
+        if not again_ and os.path.exists(name(n)): print(time.strftime('%H:%M'),n,'solved by another run',flush=True); B_.pop(n,None); return
         try:
             top=float(os.environ.get('SPANMAX','1e9')); note=os.environ.get('SPANS'); known={}
             if note and os.path.exists(note): known={int(z[0]):float(z[1]) for z in map(str.split,open(note)) if len(z)>1 and z[0].isdigit()}
