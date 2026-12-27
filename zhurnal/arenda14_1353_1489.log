@@ -304,3 +304,41 @@
 18:18 1341 no visit 5 start 1 span 137 turns 0.23 good 411 completed 0 solutions 0 | starts 0s, all 61s
 18:19 1333 no visit 5 start 1 span 138 turns 0.23 good 527 completed 0 solutions 0 | starts 0s, all 61s
 18:24 1993 FOUND visit 1 start 1 span 98 turns 0.23 good 38 completed 0 solutions 3 | starts 0s, all 102s
+18:25 1981 FOUND visit 1 start 1 span 111 turns 0.67 good 24 completed 0 solutions 1 | starts 0s, all 104s
+found 2 [1993, 1981] open []
+18:25 1369 tight, passed over: span 208
+18:25 1389 tight, passed over: span 178
+18:25 1417 tight, passed over: span 218
+18:25 1409 no starts
+18:25 1437 tight, passed over: span 296, known
+18:25 1445 tight, passed over: span 254, known
+18:25 1497 tight, passed over: span 267, known
+18:25 1513 tight, passed over: span 182
+18:25 1521 tight, passed over: span 495, known
+18:25 1541 tight, passed over: span 348, known
+18:25 1549 no starts
+18:25 1557 tight, passed over: span 180
+18:25 1569 no starts
+18:25 1573 tight, passed over: span 187
+18:25 1577 tight, passed over: span 343
+18:25 1589 tight, passed over: span 323
+18:25 1597 no starts
+18:25 1605 tight, passed over: span 329
+18:25 1609 tight, passed over: span 221
+18:25 1613 tight, passed over: span 180
+18:25 1617 no starts
+18:25 1625 no starts
+18:25 1629 tight, passed over: span 205
+18:25 1633 tight, passed over: span 308
+18:25 1637 tight, passed over: span 219
+18:25 1649 tight, passed over: span 367
+18:25 1653 no starts
+18:25 1657 tight, passed over: span 223
+18:25 1661 tight, passed over: span 210
+18:25 1665 tight, passed over: span 430
+18:25 1669 tight, passed over: span 292
+18:25 1673 no starts
+18:25 1681 no starts
+18:25 1685 no starts
+18:25 1693 no starts
+18:25 1697 tight, passed over: span 195
