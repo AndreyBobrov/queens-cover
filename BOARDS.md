@@ -271,10 +271,15 @@ Placements of (n+1)/2 queens found here for n = 4k+1. Boards not listed were not
 | 1241 | 621 | [file](rezultaty/q1241_621.json) |
 | 1245 | 623 | [file](rezultaty/q1245_623.json) |
 | 1261 | 631 | [file](rezultaty/q1261_631.json) |
+| 1265 | 633 | [file](rezultaty/q1265_633.json) |
 | 1281 | 641 | [file](rezultaty/q1281_641.json) |
 | 1289 | 645 | [file](rezultaty/q1289_645.json) |
+| 1301 | 651 | [file](rezultaty/q1301_651.json) |
+| 1309 | 655 | [file](rezultaty/q1309_655.json) |
 | 1313 | 657 | [file](rezultaty/q1313_657.json) |
+| 1317 | 659 | [file](rezultaty/q1317_659.json) |
 | 1321 | 661 | [file](rezultaty/q1321_661.json) |
+| 1465 | 733 | [file](rezultaty/q1465_733.json) |
 | 1493 | 747 | [file](rezultaty/q1493_747.json) |
 | 1525 | 763 | [file](rezultaty/q1525_763.json) |
 | 1585 | 793 | [file](rezultaty/q1585_793.json) |
