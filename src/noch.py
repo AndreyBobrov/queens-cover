@@ -44,10 +44,12 @@ def visit(n,c,sec,seed,w4,wd):
             if x.poll() is None: x.terminate()
         for x in T: x.join(10)
         good=sum(1 for _ in open(f)) if os.path.exists(f) else 0
+        early=time.time()-t<sec/2 and not st['ok']                                # a program that refused the task must not look like a hard board
         try: e=p.communicate(timeout=10)[1] or ''
         except Exception: p.kill(); e=''
         try: g.communicate(timeout=10)
         except Exception: g.kill()
+        if early: raise RuntimeError(f'the search stopped after {time.time()-t:.0f} s, karta4 code {g.returncode}, dostroyka code {p.returncode}')
     m=re.search(r'main class completed (\d+)',e); return st['ok'],good,int(m[1]) if m else 0,st['sol']
 if __name__=='__main__':
     a=sys.argv; end=time.time()+3600*float(a[2]); T1=float(a[3]) if len(a)>3 else 70; T2=float(a[4]) if len(a)>4 else 150; seed=int(a[5]) if len(a)>5 else 1; w4=int(a[6]) if len(a)>6 else 5; wd=int(a[7]) if len(a)>7 else 7; again=os.environ.get('ALL')

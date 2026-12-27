@@ -391,7 +391,7 @@ int main(int ac,char**av){
   vector<int> U1=pu[big], V1=pv[big];
   sort(U1.begin(),U1.end()); sort(V1.begin(),V1.end());
   if(T1<=0) T1=min(.50,max(.39,.55-(4*k+1-400)*.0006));
-  const int hh=(int)lrint(frac*U1.size()), H=(int)U1.size()-hh;
+  const int hh=max((int)lrint(frac*U1.size()),(int)U1.size()-255), H=(int)U1.size()-hh;  // row numbers are kept in a byte on the card, so big boards (from about 1780) set a few more aside
   if(H>255||hh<8||k>1000){ puts("TOO BIG"); return 2; }
 
   auto t0=chrono::steady_clock::now();
