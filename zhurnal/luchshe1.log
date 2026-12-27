@@ -53,3 +53,20 @@ python3 terminated by signal TERM.
 16:21:30     1277 set 2 (lines 120), core of 14 queens: span 216 (known before: 196)  | this size is exhausted
 python3 terminated by signal TERM.
 16:21:55 === 1277: lines 120, start 156; sets of lines: 120 120 165 272 399
+16:22:03     1277 set 1 (lines 120), core of 10 queens: nothing new   weight -219, best -219 | this size is exhausted
+16:22:14     1277 set 1 (lines 120), core of 14 queens: span 328 (known before: 163)  weight -29, best -29 
+16:22:25     1277 set 1 (lines 120), core of 16 queens: span 149 (known before: 695)    <<< better than 156 weight -24, best -24 
+16:22:34     1277 set 2 (lines 120), core of 10 queens: nothing new   weight -331, best -331 | this size is exhausted
+16:22:45     1277 set 2 (lines 120), core of 14 queens: span 334 (known before: 222)  weight -39, best -37 
+16:22:56     1277 set 2 (lines 120), core of 16 queens: span 203   weight -39, best -32 
+16:23:15     1277 set 1 (lines 120), core of 14 queens: span 273 (known before: 188)  weight -34, best -29 
+16:23:34     1277 set 1 (lines 120), core of 16 queens: span 180   weight -33, best -24 
+16:23:53     1277 set 2 (lines 120), core of 14 queens: span 413 (known before: 222)  weight -39, best -37 
+16:24:11     1277 set 2 (lines 120), core of 16 queens: span 217   weight -39, best -32 
+16:24:38     1277 set 1 (lines 120), core of 14 queens: span 196 (known before: 174)  weight -30, best -29 
+16:25:05     1277 set 1 (lines 120), core of 16 queens: span 157   weight -26, best -24 
+16:25:32     1277 set 2 (lines 120), core of 14 queens: span 183 (known before: 196)  weight -33, best -33 
+16:25:59     1277 set 2 (lines 120), core of 16 queens: span 163 (known before: 205)  weight -30, best -30 
+16:25 1277 lines 120 start 156 -> 147 0/14:328 0/16:149 1/14:334 1/16:203 0/14:273 0/16:180 1/14:413 1/16:217 0/14:196 0/16:157 1/14:183 1/16:163 244s
+16:25:59 === 1369: lines 172, start 9999; sets of lines: 172 210 211 211 211 215 217 237
+16:26:07     1369 set 1 (lines 172), core of 10 queens: nothing new   weight -215, best -215 
