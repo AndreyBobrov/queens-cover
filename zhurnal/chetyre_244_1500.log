@@ -1,0 +1,89 @@
+248 not found, sets 2 possible 1, kind B span 8, solution lines 0, 0.0s
+260 not found, sets 3 possible 1, kind A span 13, solution lines 0, 0.0s
+268 not found, sets 4 possible 2, kind A span 15, solution lines 0, 0.0s
+268 not found, sets 4 possible 2, kind A span 18, solution lines 0, 0.0s
+280 FOUND 141 queens, sets 2 possible 1, kind A span 14, 0.4s
+288 FOUND 145 queens, sets 7 possible 3, kind B span 9, 0.3s
+292 FOUND 147 queens, sets 4 possible 2, kind A span 25, 0.4s
+300 FOUND 151 queens, sets 3 possible 1, kind A span 13, 0.3s
+308 FOUND 155 queens, sets 7 possible 2, kind A span 16, 0.3s
+312 FOUND 157 queens, sets 3 possible 1, kind A span 63, 1.2s
+320 FOUND 161 queens, sets 1 possible 1, kind A span 46, 7.2s
+324 FOUND 163 queens, sets 3 possible 2, kind A span 24, 0.3s
+328 FOUND 165 queens, sets 3 possible 1, kind A span 51, 0.4s
+340 FOUND 171 queens, sets 5 possible 2, kind A span 15, 0.4s
+352 FOUND 177 queens, sets 3 possible 1, kind A span 36, 0.3s
+360 FOUND 181 queens, sets 2 possible 1, kind A span 18, 0.4s
+368 FOUND 185 queens, sets 5 possible 1, kind A span 33, 0.4s
+372 FOUND 187 queens, sets 5 possible 1, kind A span 31, 0.4s
+380 FOUND 191 queens, sets 12 possible 2, kind A span 25, 0.4s
+392 FOUND 197 queens, sets 1 possible 1, kind A span 26, 0.4s
+400 FOUND 201 queens, sets 2 possible 1, kind A span 27, 0.2s
+408 FOUND 205 queens, sets 8 possible 1, kind B span 55, 3.8s
+412 FOUND 207 queens, sets 6 possible 1, kind A span 24, 0.4s
+420 FOUND 211 queens, sets 8 possible 3, kind B span 21, 0.4s
+432 FOUND 217 queens, sets 6 possible 4, kind A span 22, 0.4s
+452 FOUND 227 queens, sets 12 possible 2, kind A span 47, 0.7s
+460 not found, sets 2 possible 1, kind A span 70, solution lines 0, 20.1s
+472 FOUND 237 queens, sets 4 possible 3, kind A span 23, 0.5s
+484 not found, sets 2 possible 1, kind A span 67, solution lines 0, 20.1s
+492 FOUND 247 queens, sets 13 possible 3, kind A span 25, 0.6s
+500 FOUND 251 queens, sets 4 possible 2, kind B span 28, 0.6s
+504 FOUND 253 queens, sets 1 possible 1, kind A span 53, 3.5s
+512 FOUND 257 queens, sets 4 possible 1, kind A span 30, 0.9s
+524 FOUND 263 queens, sets 5 possible 1, kind A span 52, 0.8s
+532 FOUND 267 queens, sets 138 possible 1, kind A span 37, 9.8s
+544 FOUND 273 queens, sets 2 possible 1, kind A span 37, 0.7s
+552 FOUND 277 queens, sets 5 possible 3, kind B span 28, 0.7s
+564 FOUND 283 queens, sets 3 possible 1, kind A span 33, 0.7s
+584 FOUND 293 queens, sets 2 possible 1, kind A span 49, 0.7s
+592 FOUND 297 queens, sets 8 possible 2, kind B span 29, 0.6s
+596 FOUND 299 queens, sets 8 possible 2, kind A span 58, 0.8s
+604 FOUND 303 queens, sets 8 possible 2, kind A span 32, 0.7s
+612 FOUND 307 queens, sets 8 possible 3, kind B span 38, 0.7s
+624 FOUND 313 queens, sets 2 possible 1, kind A span 34, 0.7s
+632 FOUND 317 queens, sets 3 possible 1, kind B span 33, 1.6s
+636 not found, sets 2 possible 1, kind A span 94, solution lines 0, 20.1s
+644 FOUND 323 queens, sets 3 possible 1, kind B span 40, 0.6s
+652 FOUND 327 queens, sets 7 possible 1, kind B span 33, 4.9s
+664 FOUND 333 queens, sets 2 possible 1, kind A span 47, 12.8s
+676 FOUND 339 queens, sets 2 possible 1, kind A span 57, 1.6s
+684 FOUND 343 queens, sets 6 possible 2, kind A span 55, 2.5s
+696 FOUND 349 queens, sets 2 possible 1, kind A span 49, 1.6s
+704 FOUND 353 queens, sets 5 possible 2, kind B span 27, 1.2s
+716 FOUND 359 queens, sets 5 possible 2, kind A span 51, 1.7s
+736 FOUND 369 queens, sets 2 possible 1, kind A span 43, 1.3s
+740 FOUND 371 queens, sets 2 possible 1, kind A span 66, 1.5s
+744 FOUND 373 queens, sets 6 possible 2, kind B span 30, 1.1s
+756 FOUND 379 queens, sets 9 possible 2, kind B span 38, 1.2s
+776 FOUND 389 queens, sets 5 possible 4, kind A span 53, 2.0s
+784 FOUND 393 queens, sets 8 possible 1, kind B span 45, 2.1s
+796 FOUND 399 queens, sets 3 possible 1, kind A span 58, 6.8s
+808 not found, sets 1 possible 1, kind A span 93, solution lines 0, 20.2s
+816 not found, sets 6 possible 1, kind A span 75, solution lines 0, 20.8s
+828 FOUND 415 queens, sets 7 possible 3, kind A span 67, 17.7s
+848 FOUND 425 queens, sets 2 possible 1, kind A span 56, 9.4s
+868 FOUND 435 queens, sets 3 possible 1, kind A span 58, 13.9s
+888 FOUND 445 queens, sets 2 possible 1, kind A span 58, 17.5s
+928 not found, sets 2 possible 1, kind A span 71, solution lines 0, 20.1s
+948 not found, sets 6 possible 1, kind A span 94, solution lines 0, 20.2s
+980 FOUND 491 queens, sets 4 possible 1, kind A span 71, 7.2s
+1000 not found, sets 2 possible 1, kind A span 81, solution lines 0, 20.3s
+1020 not found, sets 3 possible 1, kind A span 78, solution lines 0, 20.5s
+1028 not found, sets 7 possible 1, kind B span 51, solution lines 0, 21.5s
+1060 not found, sets 7 possible 2, kind A span 90, solution lines 0, 21.6s
+1060 not found, sets 7 possible 2, kind A span 103, solution lines 0, 41.7s
+1080 FOUND 541 queens, sets 6 possible 2, kind B span 67, 8.0s
+1100 FOUND 551 queens, sets 7 possible 1, kind B span 61, 4.8s
+1160 FOUND 581 queens, sets 3 possible 1, kind B span 60, 7.0s
+1180 not found, sets 8 possible 1, kind B span 64, solution lines 0, 20.5s
+1192 not found, sets 11 possible 4, kind B span 81, solution lines 0, 20.8s
+1192 not found, sets 11 possible 4, kind A span 122, solution lines 0, 41.5s
+1192 not found, sets 11 possible 4, kind A span 125, solution lines 0, 61.9s
+1212 not found, sets 13 possible 3, kind B span 74, solution lines 0, 22.1s
+1212 not found, sets 13 possible 3, kind A span 166, solution lines 0, 42.2s
+1212 not found, sets 13 possible 3, kind A span 192, solution lines 0, 62.3s
+1232 not found, sets 4 possible 1, kind B span 89, solution lines 0, 20.3s
+1332 not found, sets 12 possible 2, kind B span 88, solution lines 0, 21.1s
+1332 not found, sets 12 possible 2, kind B span 137, solution lines 0, 41.7s
+found 62 of 81

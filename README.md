@@ -8,7 +8,7 @@ Placements of (n+1)/2 queens, which is optimal, for 287 boards. 274 have n = 4k+
 
 **205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-1129, 1137-1185, 1193-1213, 1221-1233, 1241-1249, 1261-1269, 1281, 1289, 1301, 1309-1321, 1329, 1337, 1393, 1421, 1465, 1493, 1525, 1533, 1585, 1677, 1765, 1789** (ranges in steps of 4; files in [rezultaty](rezultaty))
 
-The other 13 have n = 4k+3: **211**, **223**, **271**, **295**, **311**, **315**, **323**, **327**, **331**, **347**, **363**, **367** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 1129 is now covered**; the first open one is 1133. The largest solved board is 1789. See [BOARDS.md](BOARDS.md).
+The other 13 have n = 4k+3: **211**, **223**, **271**, **295**, **311**, **315**, **323**, **327**, **331**, **347**, **363**, **367** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 1129 is now covered**; the first open one is 1133. The largest solved board is 1789. See [BOARDS.md](BOARDS.md). Boards of the other kinds, 4k+2 and 4k among them, are collected in [OTHER_BOARDS.md](OTHER_BOARDS.md).
 
 We did not find these 287 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
 

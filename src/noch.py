@@ -48,8 +48,12 @@ def visit(n,c,sec,seed,w4,wd):
         early=time.time()-t<sec/2 and not st['ok']                                # a program that refused the task must not look like a hard board
         try: e=p.communicate(timeout=10)[1] or ''
         except Exception: p.kill(); e=''
-        try: g.communicate(timeout=10)
-        except Exception: g.kill()
+        try: eg=g.communicate(timeout=10)[1] or ''
+        except Exception: g.kill(); eg=''
+        if os.environ.get('STAT'):                                                # STAT=file: the statistics that both programs print at the end of a visit, one JSON object per visit
+            last=lambda z:(z.strip().split('\n') or [''])[-1]; sp=[]
+            if os.path.exists(f): sp=sorted(float(l.split()[2]) for l in open(f) if l.startswith('R ') and len(l.split())>2)
+            json.dump({'n':n,'pairs':len(U),'core':len(Q),'turns':round(turns(Q),3),'seconds':round(time.time()-t),'solved':st['ok'],'solutions':st['sol'],'good':good,'leftover_spans':[round(x) for x in sp[:24]],'collect':last(eg),'complete':[l for l in e.strip().split('\n')[-2:]]},open(os.environ['STAT'],'a')); open(os.environ['STAT'],'a').write('\n')
         if early: raise RuntimeError(f'the search stopped after {time.time()-t:.0f} s, karta4 code {g.returncode}, dostroyka code {p.returncode}')
     m=re.search(r'main class completed (\d+)',e); return st['ok'],good,int(m[1]) if m else 0,st['sol']
 if __name__=='__main__':
