@@ -82,8 +82,10 @@ int main(int ac,char**av){
   vector<int> cap(N+1,0); for(int m=1;m<=k;m++) cap[m]=2;
   for(int i=0,x;i<na;i++){ if(scanf("%d",&x)!=1) return 2; cap[x]--; }
   vector<int> pu[2],pv[2];
-  for(int x:u) pu[x&1].push_back(x);
-  for(int x:v) pv[x&1].push_back(x);
+  // the two classes of pairs: both labels even or both odd; for the doubled labels of tri.py (n=4k+3, all even) 0 mod 4 goes with 2 mod 4 and the other way round
+  bool dbl=true; for(int x:u) dbl&=x%2==0; for(int x:v) dbl&=x%2==0; auto cu=[dbl](int x){ return dbl?(x>>1)&1:x&1; }; auto cw=[dbl](int y){ return dbl?((y>>1)&1)^1:y&1; };
+  for(int x:u) pu[cu(x)].push_back(x);
+  for(int x:v) pv[cw(x)].push_back(x);
   if(pu[0].size()!=pv[0].size()){ puts("BADPARITY"); return 2; }
   const int big=pu[1].size()>=pu[0].size(), sm=!big;
   vector<int> U1=pu[big], V1=pv[big];
@@ -171,16 +173,15 @@ int main(int ac,char**av){
       vector<int> Up(U1.begin(),U1.begin()+ps), Vp(V1.begin(),V1.begin()+ps);
       sort(Up.begin(),Up.end()); sort(Vp.begin(),Vp.end());
       const int rem4 = BAL4 ? (big ? 1 : 2) : 1;
-      const bool odd=pu[sm].empty();                                       // tasks of tri.py (n=4k+3): one class of doubled labels, 0 mod 4 goes with 2 mod 4 only, so both parts must be balanced exactly
-      for(int q=0;q<(odd?4000:20);q++){
+      for(int q=0;q<20;q++){
         S->Uh.clear(); S->Vh.clear(); int c=0;
         for(int i=0;i<hh;i++){
           int a=(int)((long long)i*ps/hh), b=(int)((long long)(i+1)*ps/hh);
           int x=Up[a+rg()%max(1,b-a)], y=Vp[a+rg()%max(1,b-a)];
           S->Uh.push_back(x); S->Vh.push_back(y);
-          c+=odd?((x&3)==0)-((y&3)==2):((x&3)==rem4)-((y&3)==rem4);
+          c+=((x&3)==rem4)-((y&3)==rem4);
         }
-        if(abs(c)<=(odd?0:2)) break;
+        if(abs(c)<=2) break;
       }
       A=set<int>(S->Uh.begin(),S->Uh.end()); B=set<int>(S->Vh.begin(),S->Vh.end());
       vector<char> hu(r),hv(r); for(int i=0;i<r;i++){ hu[i]=A.count(u[i]); hv[i]=B.count(v[i]); }
@@ -195,7 +196,7 @@ int main(int ac,char**av){
     for(size_t e=0;e<S->o.p.size();e++){
       int x=u[S->o.eu[e]], y=v[S->o.ev[e]]; float p=S->o.p[e];
       if(p>.001f) may[x][y]=1;
-      if((x&1)!=big||A.count(x)){ next[S->o.es[e]]+=p; next[S->o.ed[e]]+=p; }
+      if(cu(x)!=big||A.count(x)){ next[S->o.es[e]]+=p; next[S->o.ed[e]]+=p; }
     }
     double mean=0; int cnt=0;
     for(int m=1;m<=k;m++) if(cap[m]>0){ mean+=S->o.lm[m]; cnt++; } mean/=cnt;
@@ -235,7 +236,7 @@ int main(int ac,char**av){
     for(size_t e=0;e<so.p.size();e++){
       int x=S.U2[so.eu[e]], y=S.V2[so.ev[e]]; float p=so.p[e];
       if(p>.001f){ J->may[x][y]=1; du[x]++; dv[y]++; }
-      if((x&1)!=big){ even[so.es[e]]+=p; even[so.ed[e]]+=p; }
+      if(cu(x)!=big){ even[so.es[e]]+=p; even[so.ed[e]]+=p; }
     }
     for(int x:S.Uh) if(!du[x]) return nullptr;
     for(int y:S.Vh) if(!dv[y]) return nullptr;
