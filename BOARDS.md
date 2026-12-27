@@ -263,9 +263,20 @@ Placements of (n+1)/2 queens found here for n = 4k+1. Boards not listed were not
 | 1201 | 601 | [file](rezultaty/q1201_601.json) |
 | 1205 | 603 | [file](rezultaty/q1205_603.json) |
 | 1209 | 605 | [file](rezultaty/q1209_605.json) |
+| 1213 | 607 | [file](rezultaty/q1213_607.json) |
 | 1221 | 611 | [file](rezultaty/q1221_611.json) |
+| 1225 | 613 | [file](rezultaty/q1225_613.json) |
 | 1229 | 615 | [file](rezultaty/q1229_615.json) |
+| 1233 | 617 | [file](rezultaty/q1233_617.json) |
+| 1241 | 621 | [file](rezultaty/q1241_621.json) |
+| 1245 | 623 | [file](rezultaty/q1245_623.json) |
+| 1261 | 631 | [file](rezultaty/q1261_631.json) |
+| 1281 | 641 | [file](rezultaty/q1281_641.json) |
+| 1289 | 645 | [file](rezultaty/q1289_645.json) |
+| 1313 | 657 | [file](rezultaty/q1313_657.json) |
 | 1321 | 661 | [file](rezultaty/q1321_661.json) |
+| 1493 | 747 | [file](rezultaty/q1493_747.json) |
+| 1525 | 763 | [file](rezultaty/q1525_763.json) |
 
 ## Boards n = 4k+3
 
