@@ -1,4 +1,5 @@
 // karta4.cpp: Improved GPU+CPU three-stage search based on karta3.cpp. Written by Gemini (26 December 2026).
+// Collecting without the big table, the quick sieve, the early dropping of tight leftovers and all the AVX2 code are by Google Gemini, 27 December 2026 (SBOR=2).
 // Key general improvements:
 // 1. Compact <32 KB LDS layout (2 WG/CU on RDNA2 up to H=162) + compact active Stage-2 dispatch.
 // 2. Soft `may` penalty (+1500) in Stage 1 only (keeps swap graph connected on tight/even splits; hard `may` in Stage 2).
@@ -98,18 +99,213 @@ static inline double fast_otsev_constant(const Otsev& O, const vector<float>& x)
   for(int i = 0; i < 2 * O.n; i++) F -= X[i];
   return F;
 }
-static inline void fast_otsev_precond(const Otsev& O, const float* q, float* o, Otsev::Work& w){
-  const int n = O.n, M = O.M, E = O.E;
+struct Split{ vector<float> ex; int ver=0; mutex rm; deque<vector<uint32_t>> ready; Otsev sieve;   // ready: starting pairs made in advance by the threads
+  vector<uint16_t> pb, pc, pd; vector<int> roff0, roff1; int E0=0;
+  once_flag sieve_ready; mutex xpm; vector<double> xp_C; vector<float> xp_lm, xp_x; int xp_stride=0, xp_wcap=0; atomic<int> xcnt{0};
+  mutex sm_seen; unordered_set<Key128,Key128H> seen_rest;
+  Ostatok o; vector<int> Uh,Vh,Um,Vm,U2,V2; vector<float> g1; vector<vector<int>> nb; vector<int> want; vector<uint32_t> C; };
+static inline void fast_sieve_init(Split& S, int k_, const vector<char>& can, int XPOOL){
+  Otsev& O = S.sieve;
+  O.k = k_; O.n = (int)S.U2.size();
+  const int n = O.n;
+  O.mi.assign(k_ + 1, -1); O.ml.clear();
+  for(int m = 1; m <= k_; m++) if(can[m]){ O.mi[m] = (int)O.ml.size(); O.ml.push_back(m); }
+  O.nm = (int)O.ml.size(); O.R = 2 * n + O.nm; O.M = n + O.nm;
+  const int nm = O.nm, R = O.R, M = O.M;
+  O.ei.clear(); O.ej.clear(); O.es.clear(); O.ed.clear();
+  for(int i = 0; i < n; i++){
+    const int x = S.U2[i];
+    for(int j = 0; j < n; j++){
+      const int y = S.V2[j];
+      if((x ^ y) & 1) continue;
+      const int s = (x + y) / 2, d = abs(x - y) / 2;
+      if(s > k_ || d < 1 || s == d || O.mi[s] < 0 || O.mi[d] < 0) continue;
+      O.ei.push_back(i); O.ej.push_back(n + j); O.es.push_back(2*n + O.mi[s]); O.ed.push_back(2*n + O.mi[d]);
+    }
+  }
+  O.E = (int)O.ei.size();
+  const int E = O.E;
+  O.x0.resize(R);
+  for(int i = 0; i < n; i++){ O.x0[i] = (float)S.o.lu[S.U2[i]]; O.x0[n + i] = (float)S.o.lv[S.V2[i]]; }
+  for(int q = 0; q < nm; q++) O.x0[2*n + q] = (float)S.o.lm[O.ml[q]];
+  O.wt.resize(E); O.Di.assign(n, .02f);
+  const size_t W = (size_t)((M + 7) & ~7);
+  static thread_local vector<float> L, c, obuf;
+  L.assign(W * (size_t)M, 0.f); c.assign(W + 8, 0.f); obuf.assign(W + 8, 0.f);
+  for(int i = 0; i < M; i++) L[(size_t)i * W + i] = .02f;
+  int nz[2048];
+  for(int e = 0, i = 0; i < n; i++){
+    fill(c.begin(), c.begin() + M, 0.f);
+    int lo = M;
+    for(; e < E && O.ei[e] == i; e++){
+      const double z = (double)O.x0[i] + O.x0[O.ej[e]] + O.x0[O.es[e]] + O.x0[O.ed[e]], p = 1.0 / (1.0 + exp(-z));
+      const float w = (float)(p * (1.0 - p));
+      O.wt[e] = w; O.Di[i] += w;
+      const int a = O.ej[e] - n, b = O.es[e] - n, d = O.ed[e] - n;
+      c[a] += w; c[b] += w; c[d] += w; lo = min(lo, a);
+      L[(size_t)a * W + a] += w; L[(size_t)b * W + b] += w; L[(size_t)d * W + d] += w;
+      L[(size_t)b * W + a] += w; L[(size_t)d * W + a] += w;
+      L[(size_t)max(b, d) * W + min(b, d)] += w;
+    }
+    int nnz = 0;
+    for(int a = lo; a < M; a++) if(c[a] != 0.f) nz[nnz++] = a;
+    const float invD = 1.f / O.Di[i];
+    const float* cp = c.data();
+    const int t0 = lo & ~7;
+    for(int idx = 0; idx < nnz; idx++){
+      const int a = nz[idx];
+      const float y = cp[a] * invD;
+      float* Lp = &L[(size_t)a * W];
+      int t = t0;
+#ifdef __AVX2__
+      const __m256 vy = _mm256_set1_ps(y);
+      for(; t + 7 <= a; t += 8) _mm256_storeu_ps(Lp + t, _mm256_fnmadd_ps(vy, _mm256_loadu_ps(cp + t), _mm256_loadu_ps(Lp + t)));
+#endif
+      for(; t <= a; t++) Lp[t] -= y * cp[t];
+    }
+  }
+  double ld = 0.0;
+  for(int i = 0; i < n; i++){ ld += log((double)O.Di[i]); O.Di[i] = 1.f / O.Di[i]; }
+  int i0 = 0;
+#ifdef __AVX2__
+  for(; i0 + 3 < M; i0 += 4){
+    float *a0 = &L[(size_t)i0 * W], *a1 = a0 + W, *a2 = a1 + W, *a3 = a2 + W;
+    for(int j = 0; j < i0; j++){
+      const float* b = &L[(size_t)j * W];
+      __m256 s0 = _mm256_setzero_ps(), s1 = s0, s2 = s0, s3 = s0;
+      int t = 0;
+      for(; t + 7 < j; t += 8){
+        const __m256 bv = _mm256_loadu_ps(b + t);
+        s0 = _mm256_fmadd_ps(_mm256_loadu_ps(a0 + t), bv, s0);
+        s1 = _mm256_fmadd_ps(_mm256_loadu_ps(a1 + t), bv, s1);
+        s2 = _mm256_fmadd_ps(_mm256_loadu_ps(a2 + t), bv, s2);
+        s3 = _mm256_fmadd_ps(_mm256_loadu_ps(a3 + t), bv, s3);
+      }
+      const __m256 u0 = _mm256_hadd_ps(s0, s1), u1 = _mm256_hadd_ps(s2, s3), u2 = _mm256_hadd_ps(u0, u1);
+      const __m128 d4 = _mm_add_ps(_mm256_castps256_ps128(u2), _mm256_extractf128_ps(u2, 1));
+      float vf[4]; _mm_storeu_ps(vf, d4);
+      float y0 = a0[j] - vf[0], y1 = a1[j] - vf[1], y2 = a2[j] - vf[2], y3 = a3[j] - vf[3];
+      for(; t < j; t++){ const float bt = b[t]; y0 -= a0[t]*bt; y1 -= a1[t]*bt; y2 -= a2[t]*bt; y3 -= a3[t]*bt; }
+      const float bj = b[j];
+      a0[j] = y0 * bj; a1[j] = y1 * bj; a2[j] = y2 * bj; a3[j] = y3 * bj;
+    }
+    for(int i = i0; i < i0 + 4; i++){
+      float* a = &L[(size_t)i * W];
+      for(int j = i0; j < i; j++){
+        const float* b = &L[(size_t)j * W];
+        __m256 s0 = _mm256_setzero_ps(); int t = 0;
+        for(; t + 7 < j; t += 8) s0 = _mm256_fmadd_ps(_mm256_loadu_ps(a + t), _mm256_loadu_ps(b + t), s0);
+        float y = a[j] - hsum256_ps(s0);
+        for(; t < j; t++) y -= a[t] * b[t];
+        a[j] = y * b[j];
+      }
+      __m256 s0 = _mm256_setzero_ps(); int t = 0;
+      for(; t + 7 < i; t += 8){ const __m256 av = _mm256_loadu_ps(a + t); s0 = _mm256_fmadd_ps(av, av, s0); }
+      float y = a[i] - hsum256_ps(s0);
+      for(; t < i; t++) y -= a[t] * a[t];
+      y = max(y, 1e-4f); ld += log((double)y); a[i] = 1.f / sqrtf(y);
+    }
+  }
+#endif
+  for(int i = i0; i < M; i++){
+    float* a = &L[(size_t)i * W];
+    for(int j = 0; j < i; j++){
+      const float* b = &L[(size_t)j * W]; float y = a[j];
+      for(int t = 0; t < j; t++) y -= a[t] * b[t];
+      a[j] = y * b[j];
+    }
+    float y = a[i]; for(int t = 0; t < i; t++) y -= a[t] * a[t];
+    y = max(y, 1e-4f); ld += log((double)y); a[i] = 1.f / sqrtf(y);
+  }
+  O.G = 0.5 * (ld + R * log(2.0 * M_PI));
+  O.tri.clear(); O.row.assign(M + 1, 0);
+  O.tri.reserve((size_t)M * (M + 16) / 2);
+  float* op = obuf.data();
+  for(int i = 0; i < M; i++){
+    const int limi = (i + 8) & ~7;
+    memset(op, 0, (size_t)limi * sizeof(float));
+    float* a = &L[(size_t)i * W];
+    for(int t = 0; t < i; t++){
+      const float y = a[t]; if(y == 0.f) continue;
+      const float* b = &L[(size_t)t * W];
+      int q = 0;
+#ifdef __AVX2__
+      const __m256 vy = _mm256_set1_ps(y);
+      const int limt = (t + 8) & ~7;
+      for(; q < limt; q += 8) _mm256_storeu_ps(op + q, _mm256_fnmadd_ps(vy, _mm256_loadu_ps(b + q), _mm256_loadu_ps(op + q)));
+#else
+      for(; q <= t; q++) op[q] -= y * b[q];
+#endif
+    }
+    const float y = a[i];
+    int q = 0;
+#ifdef __AVX2__
+    const __m256 vy = _mm256_set1_ps(y);
+    for(; q + 7 < i; q += 8){
+      const __m256 v = _mm256_mul_ps(_mm256_loadu_ps(op + q), vy);
+      _mm256_storeu_ps(a + q, v); _mm256_storeu_ps(op + q, v);
+    }
+#endif
+    for(; q < i; q++){ const float v = op[q] * y; a[q] = v; op[q] = v; }
+    a[i] = y; op[i] = y;
+    for(int r = i + 1; r < limi; r++) op[r] = 0.f;
+    O.row[i] = (int)O.tri.size();
+    O.tri.resize((size_t)O.row[i] + (size_t)limi);
+    uint16_t* dst = O.tri.data() + O.row[i];
+#ifdef __AVX2__
+    for(int r = 0; r < limi; r += 8) _mm_storeu_si128((__m128i*)(dst + r), _mm256_cvtps_ph(_mm256_loadu_ps(op + r), 0));
+#else
+    for(int r = 0; r <= i; r += 8) _mm_storeu_si128((__m128i*)(dst + r), _mm256_cvtps_ph(_mm256_loadu_ps(op + r), 0));
+#endif
+  }
+  O.C0 = fast_otsev_constant(O, O.x0);
+  // Partition edges into Bucket 0 (wt > 1e-3, sorted by ei) and Bucket 1 (wt <= 1e-3, sorted by ei)
+  vector<uint16_t> nei(E), nej(E), nes(E), ned(E); vector<float> nwt(E);
+  S.roff0.assign(n + 1, 0); S.roff1.assign(n + 1, 0);
+  int cnt0 = 0;
+  for(int e = 0; e < E; e++) if(O.wt[e] > 1e-3f) cnt0++;
+  S.E0 = cnt0;
+  S.pb.resize(cnt0); S.pc.resize(cnt0); S.pd.resize(cnt0);
+  int p0 = 0, p1 = cnt0;
+  for(int e = 0, i = 0; i < n; i++){
+    S.roff0[i] = p0; S.roff1[i] = p1;
+    for(; e < E && O.ei[e] == i; e++){
+      if(O.wt[e] > 1e-3f){
+        nei[p0] = O.ei[e]; nej[p0] = O.ej[e]; nes[p0] = O.es[e]; ned[p0] = O.ed[e]; nwt[p0] = O.wt[e];
+        S.pb[p0] = (uint16_t)(O.ej[e] - n); S.pc[p0] = (uint16_t)(O.es[e] - n); S.pd[p0] = (uint16_t)(O.ed[e] - n);
+        p0++;
+      } else {
+        nei[p1] = O.ei[e]; nej[p1] = O.ej[e]; nes[p1] = O.es[e]; ned[p1] = O.ed[e]; nwt[p1] = O.wt[e];
+        p1++;
+      }
+    }
+  }
+  S.roff0[n] = p0; S.roff1[n] = p1;
+  O.ei.swap(nei); O.ej.swap(nej); O.es.swap(nes); O.ed.swap(ned); O.wt.swap(nwt);
+  if(XPOOL > 0){
+    S.xp_stride = (nm + 7) & ~7;
+    S.xp_wcap = min(XPOOL, 256);
+    S.xp_C.resize(XPOOL);
+    S.xp_lm.assign((size_t)XPOOL * S.xp_stride, 0.f);
+    S.xp_x.assign((size_t)S.xp_wcap * R, 0.f);
+  }
+}
+static inline void fast_otsev_precond_bkt(const Split& S, const float* q, float* o, Otsev::Work& w){
+  const Otsev& O = S.sieve;
+  const int n = O.n, M = O.M;
   w.r.assign(M + 8, 0.f); w.y.assign(M + 8, 0.f);
   float *r = w.r.data(), *y = w.y.data();
-  const uint16_t *a = O.ei.data(), *b = O.ej.data(), *c = O.es.data(), *d = O.ed.data();
-  const float *Di = O.Di.data(), *wt = O.wt.data();
+  const uint16_t *pb = S.pb.data(), *pc = S.pc.data(), *pd = S.pd.data();
+  const float *Di = O.Di.data(), *pw = O.wt.data();
+  const int* r0 = S.roff0.data();
   memcpy(r, q + n, M * sizeof(float));
-  float t[4096];
-  for(int i = 0; i < n; i++) t[i] = q[i] * Di[i];
-  for(int e = 0; e < E; e++){
-    const float v = wt[e] * t[a[e]];
-    r[b[e]-n] -= v; r[c[e]-n] -= v; r[d[e]-n] -= v;
+  for(int i = 0; i < n; i++){
+    const float ti = q[i] * Di[i];
+    const int e0 = r0[i], e1 = r0[i + 1];
+    for(int e = e0; e < e1; e++){
+      const float v = pw[e] * ti;
+      r[pb[e]] -= v; r[pc[e]] -= v; r[pd[e]] -= v;
+    }
   }
   const uint16_t* tri = O.tri.data();
   const int* row = O.row.data();
@@ -164,132 +360,416 @@ static inline void fast_otsev_precond(const Otsev& O, const float* q, float* o, 
   O.precond(q, o, w); return;
 #endif
   memcpy(o + n, y, M * sizeof(float));
-  for(int j = 0; j < n; j++) t[j] = q[j];
-  for(int e = 0; e < E; e++) t[a[e]] -= wt[e] * (y[b[e]-n] + y[c[e]-n] + y[d[e]-n]);
-  for(int j = 0; j < n; j++) o[j] = t[j] * Di[j];
+  for(int j = 0; j < n; j++){
+    float acc = q[j];
+    const int e0 = r0[j], e1 = r0[j + 1];
+    for(int e = e0; e < e1; e++) acc -= pw[e] * (y[pb[e]] + y[pc[e]] + y[pd[e]]);
+    o[j] = acc * Di[j];
+  }
 }
-struct WarmPt{ vector<float> x; double C; };
-struct Split{ vector<float> ex; int ver=0; mutex rm; deque<vector<uint32_t>> ready; Otsev sieve;   // ready: starting pairs made in advance by the threads
-  once_flag sieve_ready; mutex xpm; vector<double> xp_C; vector<float> xp_lm; int xp_stride=0; atomic<int> xcnt{0};
-  mutex wm; vector<WarmPt> wpool; size_t wmade=0;
-  mutex sm_seen; unordered_set<Key128,Key128H> seen_rest;
-  Ostatok o; vector<int> Uh,Vh,Um,Vm,U2,V2; vector<float> g1; vector<vector<int>> nb; vector<int> want; vector<uint32_t> C; };
-static inline double fast_sieve_run(Split& S, const vector<int>& rest, Otsev::Work& w, int maxit, double stop, double& outC){
+static inline double fast_sieve_run(Split& S, const vector<int>& rest, Otsev::Work& w, int maxit, double stop, double& outC, int warm_idx, bool deepen, int& out_it){
   const Otsev& O = S.sieve;
   const int n = O.n, nm = O.nm, R = O.R, E = O.E;
   w.tar.assign(R, 1.f);
   for(int q = 0; q < nm; q++) w.tar[2*n + q] = (float)rest[O.ml[q]];
   const float* T = w.tar.data();
-  auto bound = [&](const vector<float>& x, double C){
-    const float *l = &x[2*n], *r = &T[2*n];
-    float q = 0; for(int t = 0; t < nm; t++) q += l[t] * r[t];
-    return C - q;
-  };
-  bool warm = false; w.x = O.x0; w.pure = false;
-  {
-    lock_guard<mutex> g(S.wm);
-    double bv = bound(O.x0, O.C0); int bi = -1;
-    for(size_t i = 0; i < S.wpool.size(); i++){
-      const double v = bound(S.wpool[i].x, S.wpool[i].C);
-      if(v < bv){ bv = v; bi = (int)i; if(v < stop) break; }
-    }
-    if(bi >= 0){ if(bv < stop){ w.pure = true; return bv; } w.x = S.wpool[bi].x; warm = true; }
+  bool warm = false; w.pure = false;
+  if(warm_idx >= 0){
+    w.x.resize(R);
+    memcpy(w.x.data(), S.xp_x.data() + (size_t)warm_idx * R, (size_t)R * sizeof(float));
+    warm = true;
+  } else {
+    w.x = O.x0;
   }
-  for(auto* v : {&w.g, &w.ng, &w.nx, &w.d, &w.q}) v->resize(R);
-  w.z.resize(E); w.dz.resize(E);
+  const int Rpad = (R + 7) & ~7;
+  for(auto* v : {&w.g, &w.ng, &w.nx, &w.d, &w.q}) v->resize(Rpad, 0.f);
+  w.z.resize(E + 16); w.dz.resize(E + 16);
   if(!warm) for(int q = 0; q < nm; q++) if(!rest[O.ml[q]]) w.x[2*n + q] -= 4.f;
-  w.s.clear(); w.yy.clear(); w.rho.clear();
+  constexpr int LBM = 24;
+  static thread_local vector<float> lb_s, lb_y, Pbuf[2];
+  static thread_local vector<uint8_t> Abuf[2];
+  if((int)lb_s.size() < LBM * Rpad){ lb_s.assign(LBM * Rpad, 0.f); lb_y.assign(LBM * Rpad, 0.f); }
+  const int nblk = (E + 7) >> 3;
+  if((int)Pbuf[0].size() < E + 16){ Pbuf[0].assign(E + 16, 0.f); Pbuf[1].assign(E + 16, 0.f); }
+  if((int)Abuf[0].size() < nblk + 2){ Abuf[0].assign(nblk + 2, 0); Abuf[1].assign(nblk + 2, 0); }
+  float lb_rho[LBM], al[LBM];
+  int lb_head = 0, lb_cnt = 0;
   const uint16_t *a = O.ei.data(), *b = O.ej.data(), *c = O.es.data(), *d = O.ed.data();
+  const int *r0 = S.roff0.data(), *r1 = S.roff1.data();
   auto sums = [&](const vector<float>& x, vector<float>& z){
     const float* X = x.data(); float* o = z.data();
-    for(int e = 0; e < E; e++) o[e] = X[a[e]] + X[b[e]] + X[c[e]] + X[d[e]];
+    for(int i = 0; i < n; i++){
+      const float xi = X[i]; const int e0 = r0[i], e1 = r0[i + 1];
+      for(int e = e0; e < e1; e++) o[e] = xi + X[b[e]] + X[c[e]] + X[d[e]];
+    }
+    for(int i = 0; i < n; i++){
+      const float xi = X[i]; const int e0 = r1[i], e1 = r1[i + 1];
+      for(int e = e0; e < e1; e++) o[e] = xi + X[b[e]] + X[c[e]] + X[d[e]];
+    }
   };
   auto lin = [&](const vector<float>& x){
     double F = 0; const float* X = x.data();
     for(int i = 0; i < R; i++) F += (double)X[i] * T[i];
     return F;
   };
-  auto along = [&](float t){
+  auto along_dphi = [&](float t, int bi, double& sum_pdz){
     const float *z = w.z.data(), *v = w.dz.data();
-    double F = 0.0;
+    float* P = Pbuf[bi].data(); uint8_t* A = Abuf[bi].data();
+    double F = 0.0, D = 0.0;
 #ifdef __AVX2__
-    const __m256 vt = _mm256_set1_ps(t);
-    __m256 acc0 = _mm256_setzero_ps(), acc1 = acc0;
-    int e = 0;
-    for(; e + 15 < E; e += 16){
-      const __m256 y0 = _mm256_fnmadd_ps(vt, _mm256_loadu_ps(v + e), _mm256_loadu_ps(z + e));
-      const __m256 y1 = _mm256_fnmadd_ps(vt, _mm256_loadu_ps(v + e + 8), _mm256_loadu_ps(z + e + 8));
-      acc0 = _mm256_add_ps(acc0, fast_softplus_avx2(y0));
-      acc1 = _mm256_add_ps(acc1, fast_softplus_avx2(y1));
-      if((e & 2047) == 0){ F += hsum256_ps(_mm256_add_ps(acc0, acc1)); acc0 = acc1 = _mm256_setzero_ps(); }
+    const __m256 vt = _mm256_set1_ps(t), vcut = _mm256_set1_ps(-11.5f);
+    const __m256 zero = _mm256_setzero_ps(), one = _mm256_set1_ps(1.f), two = _mm256_set1_ps(2.f), v16 = _mm256_set1_ps(16.f);
+    const __m256 absmask = _mm256_castsi256_ps(_mm256_set1_epi32(0x7fffffff));
+    const __m256 c5 = _mm256_set1_ps(-2.3443656e-02f), c4 = _mm256_set1_ps(1.0013973e-01f),
+                 c3 = _mm256_set1_ps(-2.0907954e-01f), c2 = _mm256_set1_ps(3.2484958e-01f),
+                 c1 = _mm256_set1_ps(-4.9931465e-01f), c0 = _mm256_set1_ps(9.9999059e-01f);
+    __m256 accF = zero, accD = zero;
+    int e = 0, blk = 0;
+    for(; e + 7 < E; e += 8, blk++){
+      const __m256 dv = _mm256_loadu_ps(v + e);
+      const __m256 y = _mm256_fnmadd_ps(vt, dv, _mm256_loadu_ps(z + e));
+      const int mask = _mm256_movemask_ps(_mm256_cmp_ps(y, vcut, _CMP_GT_OQ));
+      A[blk] = (uint8_t)mask;
+      if(!mask) continue;
+      const __m256 u = fast_exp_avx2(_mm256_sub_ps(zero, _mm256_min_ps(_mm256_and_ps(y, absmask), v16)));
+      __m256 poly = _mm256_fmadd_ps(c5, u, c4);
+      poly = _mm256_fmadd_ps(poly, u, c3);
+      poly = _mm256_fmadd_ps(poly, u, c2);
+      poly = _mm256_fmadd_ps(poly, u, c1);
+      poly = _mm256_fmadd_ps(poly, u, c0);
+      accF = _mm256_add_ps(accF, _mm256_fmadd_ps(u, poly, _mm256_max_ps(y, zero)));
+      const __m256 den = _mm256_add_ps(one, u);
+      const __m256 rcp = _mm256_rcp_ps(den);
+      const __m256 inv = _mm256_mul_ps(rcp, _mm256_fnmadd_ps(den, rcp, two));
+      const __m256 sig = _mm256_mul_ps(_mm256_blendv_ps(u, one, _mm256_cmp_ps(y, zero, _CMP_GE_OQ)), inv);
+      _mm256_storeu_ps(P + e, sig);
+      accD = _mm256_fmadd_ps(sig, dv, accD);
+      if((e & 2047) == 0){ F += hsum256_ps(accF); D += hsum256_ps(accD); accF = accD = zero; }
     }
-    F += hsum256_ps(_mm256_add_ps(acc0, acc1));
-    for(; e < E; e++){ const float y = z[e] - t * v[e], u = min(y, 30.f); F += logf(1.f + expf(u)) + (y - u); }
+    F += hsum256_ps(accF); D += hsum256_ps(accD);
+    for(; e < E; e++){
+      const float y = z[e] - t * v[e], u = min(y, 30.f);
+      F += logf(1.f + expf(u)) + (y - u);
+      const float sig = (y > -11.5f) ? (1.f / (1.f + expf(-y))) : 0.f;
+      P[e] = sig; D += sig * v[e];
+    }
 #else
-    for(int e = 0; e < E; e++){ const float y = z[e] - t * v[e], u = min(y, 30.f); F += logf(1.f + expf(u)) + (y - u); }
+    for(int e = 0; e < E; e++){
+      const float y = z[e] - t * v[e], u = min(y, 30.f);
+      F += logf(1.f + expf(u)) + (y - u);
+      const float sig = 1.f / (1.f + expf(-max(y, -80.f)));
+      P[e] = sig; D += sig * v[e];
+    }
 #endif
+    sum_pdz = D;
     return F;
   };
-  auto grad = [&](vector<float>& g){
-    float* G = g.data(); const float* z = w.z.data();
-    static thread_local vector<float> p; p.resize(E + 16); float* P = p.data();
+  auto finish_grad = [&](vector<float>& g, float sf, int bi){
+    float* G = g.data(); float* z = w.z.data(); const float *dz = w.dz.data(), *P = Pbuf[bi].data();
+    if(sf != 0.f){
+      int e = 0;
 #ifdef __AVX2__
-    const __m256 one = _mm256_set1_ps(1.f), zero = _mm256_setzero_ps(), vlo = _mm256_set1_ps(-80.f);
-    int e = 0;
-    for(; e + 7 < E; e += 8){
-      const __m256 zv = _mm256_max_ps(_mm256_loadu_ps(z + e), vlo);
-      const __m256 ev = fast_exp_avx2(_mm256_sub_ps(zero, zv));
-      _mm256_storeu_ps(P + e, _mm256_div_ps(one, _mm256_add_ps(one, ev)));
-    }
-    for(; e < E; e++) P[e] = 1.f / (1.f + expf(-max(z[e], -80.f)));
-#else
-    for(int e = 0; e < E; e++) P[e] = 1.f / (1.f + expf(-max(z[e], -80.f)));
+      const __m256 vsf = _mm256_set1_ps(sf);
+      for(; e + 7 < E; e += 8) _mm256_storeu_ps(z + e, _mm256_fnmadd_ps(vsf, _mm256_loadu_ps(dz + e), _mm256_loadu_ps(z + e)));
 #endif
-    for(int i = 0; i < R; i++) G[i] = -T[i];
-    for(int e = 0; e < E; e++){ const float q = P[e]; G[a[e]] += q; G[b[e]] += q; G[c[e]] += q; G[d[e]] += q; }
-  };
-  fill(w.dz.begin(), w.dz.end(), 0.f);
-  sums(w.x, w.z); double l = lin(w.x), f = along(0.f) - l; grad(w.g);
-  float al[64]; maxit = min(maxit, 60);
-  for(int it = 0; it < maxit && f >= stop; it++){
-    w.q = w.g; const int K = (int)w.s.size();
-    for(int i = K - 1; i >= 0; i--){
-      const float *s = w.s[i].data(), *y = w.yy[i].data();
-      float v = 0; for(int t = 0; t < R; t++) v += s[t] * w.q[t];
-      v *= w.rho[i]; al[i] = v;
-      for(int t = 0; t < R; t++) w.q[t] -= v * y[t];
+      for(; e < E; e++) z[e] -= sf * dz[e];
     }
-    fast_otsev_precond(O, w.q.data(), w.d.data(), w);
-    for(int i = 0; i < K; i++){
-      const float *s = w.s[i].data(), *y = w.yy[i].data();
-      float v = 0; for(int t = 0; t < R; t++) v += y[t] * w.d[t];
-      v = al[i] - v * w.rho[i];
-      for(int t = 0; t < R; t++) w.d[t] += v * s[t];
+    for(int i = 0; i < R; i++) G[i] = -T[i];
+#ifdef __AVX2__
+    const uint8_t* A = Abuf[bi].data();
+    int e = 0, blk = 0;
+    for(; e + 7 < E; e += 8, blk++){
+      int mask = A[blk];
+      while(mask){
+        const int lane = __builtin_ctz(mask); mask &= mask - 1;
+        const int ee = e + lane; const float q = P[ee];
+        G[a[ee]] += q; G[b[ee]] += q; G[c[ee]] += q; G[d[ee]] += q;
+      }
+    }
+    for(; e < E; e++){ const float q = P[e]; if(q != 0.f){ G[a[e]] += q; G[b[e]] += q; G[c[e]] += q; G[d[e]] += q; } }
+#else
+    for(int e = 0; e < E; e++){ const float q = P[e]; G[a[e]] += q; G[b[e]] += q; G[c[e]] += q; G[d[e]] += q; }
+#endif
+  };
+  fill(w.dz.begin(), w.dz.begin() + E, 0.f);
+  sums(w.x, w.z);
+  int cur = 0, nxt = 1;
+  double l = lin(w.x), pdz = 0.0, f = along_dphi(0.f, cur, pdz) - l;
+  finish_grad(w.g, 0.f, cur);
+  const double stop_save = deepen ? (-0.50 * O.G) : stop;
+  const int extra_lim = deepen ? 5 : 0;
+  maxit = min(maxit, 60);
+  int it = 0, extra = 0;
+  for(; it < maxit && (f >= stop || (f >= stop_save && extra < extra_lim)); it++){
+    if(f < stop) extra++;
+    memcpy(w.q.data(), w.g.data(), R * sizeof(float));
+    for(int t = R; t < Rpad; t++) w.q[t] = 0.f;
+    for(int k = 0; k < lb_cnt; k++){
+      const int slot = (lb_head - 1 - k + LBM) % LBM;
+      const float *s = lb_s.data() + slot * Rpad, *y = lb_y.data() + slot * Rpad;
+      float* qd = w.q.data();
+#ifdef __AVX2__
+      __m256 acc = _mm256_setzero_ps();
+      for(int t = 0; t < Rpad; t += 8) acc = _mm256_fmadd_ps(_mm256_loadu_ps(s + t), _mm256_loadu_ps(qd + t), acc);
+      const float v = hsum256_ps(acc) * lb_rho[slot];
+      al[k] = v;
+      const __m256 vv = _mm256_set1_ps(v);
+      for(int t = 0; t < Rpad; t += 8) _mm256_storeu_ps(qd + t, _mm256_fnmadd_ps(vv, _mm256_loadu_ps(y + t), _mm256_loadu_ps(qd + t)));
+#else
+      float v = 0; for(int t = 0; t < R; t++) v += s[t] * qd[t];
+      v *= lb_rho[slot]; al[k] = v;
+      for(int t = 0; t < R; t++) qd[t] -= v * y[t];
+#endif
+    }
+    fast_otsev_precond_bkt(S, w.q.data(), w.d.data(), w);
+    for(int t = R; t < Rpad; t++) w.d[t] = 0.f;
+    for(int k = lb_cnt - 1; k >= 0; k--){
+      const int slot = (lb_head - 1 - k + LBM) % LBM;
+      const float *s = lb_s.data() + slot * Rpad, *y = lb_y.data() + slot * Rpad;
+      float* dd = w.d.data();
+#ifdef __AVX2__
+      __m256 acc = _mm256_setzero_ps();
+      for(int t = 0; t < Rpad; t += 8) acc = _mm256_fmadd_ps(_mm256_loadu_ps(y + t), _mm256_loadu_ps(dd + t), acc);
+      const float v = al[k] - hsum256_ps(acc) * lb_rho[slot];
+      const __m256 vv = _mm256_set1_ps(v);
+      for(int t = 0; t < Rpad; t += 8) _mm256_storeu_ps(dd + t, _mm256_fmadd_ps(vv, _mm256_loadu_ps(s + t), _mm256_loadu_ps(dd + t)));
+#else
+      float v = 0; for(int t = 0; t < R; t++) v += y[t] * dd[t];
+      v = al[k] - v * lb_rho[slot];
+      for(int t = 0; t < R; t++) dd[t] += v * s[t];
+#endif
     }
     double sl = 0; for(int t = 0; t < R; t++) sl += (double)w.d[t] * w.g[t];
     if(sl <= 1e-6) break;
     sums(w.d, w.dz); const double ld = lin(w.d);
-    double st = 1, nf = 0; bool ok = false;
-    for(int h = 0; h < 12 && !ok; h++){ nf = along((float)st) - l + st * ld; ok = nf <= f - 1e-4 * st * sl; if(!ok) st *= .4; }
-    if(!ok) break;
-    if(st == 1) for(int h = 0; h < 12 && nf >= stop; h++){ const double tf = along((float)(2*st)) - l + 2*st*ld; if(tf >= nf) break; nf = tf; st *= 2; }
-    for(int t = 0; t < R; t++) w.nx[t] = w.x[t] - (float)st * w.d[t];
-    if(nf < stop){
-      w.x.swap(w.nx);
-      outC = fast_otsev_constant(O, w.x) + 0.05;
-      { lock_guard<mutex> g(S.wm); if(S.wpool.size() < 64) S.wpool.push_back({w.x, outC}); else S.wpool[S.wmade % 64] = {w.x, outC}; S.wmade++; }
-      return nf;
+    double st = 1, nf = 0, dphi = 0; bool ok = false;
+    for(int h = 0; h < 12 && !ok; h++){
+      nf = along_dphi((float)st, nxt, pdz) - l + st * ld;
+      dphi = ld - pdz;
+      ok = nf <= f - 1e-4 * st * sl;
+      if(!ok) st *= .4;
     }
-    const float sf = (float)st; for(int e = 0; e < E; e++) w.z[e] -= sf * w.dz[e];
-    l -= st * ld; grad(w.ng);
-    vector<float> s(R), y(R); float sy = 0;
-    for(int t = 0; t < R; t++){ s[t] = w.nx[t] - w.x[t]; y[t] = w.ng[t] - w.g[t]; sy += s[t] * y[t]; }
-    if(sy > 1e-8f){ w.s.push_back(move(s)); w.yy.push_back(move(y)); w.rho.push_back(1.f / sy); }
+    if(!ok) break;
+    swap(cur, nxt);
+    if(st == 1 && nf >= stop_save && dphi < 0.0){
+      for(int h = 0; h < 12 && nf >= stop_save; h++){
+        const double tf = along_dphi((float)(2*st), nxt, pdz) - l + 2*st*ld;
+        if(tf >= nf) break;
+        nf = tf; st *= 2; swap(cur, nxt);
+        if(ld - pdz >= 0.0) break;
+      }
+    }
+    for(int t = 0; t < R; t++) w.nx[t] = w.x[t] - (float)st * w.d[t];
+    if(nf < stop && (nf < stop_save || extra >= extra_lim)){
+      w.x.swap(w.nx); f = nf; it++; break;
+    }
+    l -= st * ld; finish_grad(w.ng, (float)st, cur);
+    float *sd = lb_s.data() + lb_head * Rpad, *yd = lb_y.data() + lb_head * Rpad;
+    float sy = 0;
+    for(int t = 0; t < R; t++){ const float ds = w.nx[t] - w.x[t], dy = w.ng[t] - w.g[t]; sd[t] = ds; yd[t] = dy; sy += ds * dy; }
+    for(int t = R; t < Rpad; t++){ sd[t] = 0.f; yd[t] = 0.f; }
+    if(sy > 1e-8f){ lb_rho[lb_head] = 1.f / sy; lb_head = (lb_head + 1) % LBM; if(lb_cnt < LBM) lb_cnt++; }
     w.x.swap(w.nx); w.g.swap(w.ng);
-    if(f - nf < 1e-3){ f = nf; break; }
+    if(f - nf < 1e-3){ f = nf; it++; break; }
     f = nf;
   }
+  out_it = it;
+  if(f < stop) outC = fast_otsev_constant(O, w.x) + 0.05;
   return f;
+}
+struct WholePre{ vector<uint16_t> pb, pc, pd; vector<float> pw; vector<int> roff0; };
+static inline void build_whole_pre(const Otsev& O, WholePre& WP){
+  const int n = O.n, E = O.E;
+  WP.roff0.assign(n + 1, 0);
+  int cnt = 0; for(int e = 0; e < E; e++) if(O.wt[e] > 1e-3f) cnt++;
+  WP.pb.resize(cnt); WP.pc.resize(cnt); WP.pd.resize(cnt); WP.pw.resize(cnt);
+  int p0 = 0;
+  for(int e = 0, i = 0; i < n; i++){
+    WP.roff0[i] = p0;
+    for(; e < E && O.ei[e] == i; e++) if(O.wt[e] > 1e-3f){
+      WP.pb[p0] = (uint16_t)(O.ej[e] - n); WP.pc[p0] = (uint16_t)(O.es[e] - n); WP.pd[p0] = (uint16_t)(O.ed[e] - n); WP.pw[p0] = O.wt[e]; p0++;
+    }
+  }
+  WP.roff0[n] = p0;
+}
+static inline double fast_whole_fit(const Otsev& O, const WholePre& WP, const vector<char>& on, const vector<float>& tar, vector<float>& x, vector<float>& p, double tol, int maxit){
+  const int n = O.n, M = O.M, R = O.R, E = O.E, Rpad = (R + 7) & ~7;
+  static thread_local vector<uint16_t> a, b, c, d;
+  a.clear(); b.clear(); c.clear(); d.clear();
+  for(int e = 0; e < E; e++) if(on[e]){ a.push_back(O.ei[e]); b.push_back(O.ej[e]); c.push_back(O.es[e]); d.push_back(O.ed[e]); }
+  const int F = (int)a.size();
+  static thread_local vector<float> z, dz, g, ng, dd, q, wr, wy, lb_s, lb_y;
+  static thread_local vector<double> td;
+  z.resize(F + 16); dz.resize(F + 16); p.resize(F);
+  g.assign(Rpad, 0.f); ng.assign(Rpad, 0.f); dd.assign(Rpad, 0.f); q.assign(Rpad, 0.f);
+  wr.assign(M + 8, 0.f); wy.assign(M + 8, 0.f); td.resize(R);
+  constexpr int LBM = 30;
+  if((int)lb_s.size() < LBM * Rpad){ lb_s.assign(LBM * Rpad, 0.f); lb_y.assign(LBM * Rpad, 0.f); }
+  double lb_rho[LBM], al[LBM];
+  int lb_head = 0, lb_cnt = 0;
+  const uint16_t *ea = a.data(), *eb = b.data(), *ec = c.data(), *ed = d.data();
+  const float* T = tar.data();
+  double res = 1e9;
+  auto grad = [&](vector<float>& G){
+    float *zp = z.data(), *pp = p.data(), *Gp = G.data(); double* tp = td.data();
+    int e = 0;
+#ifdef __AVX2__
+    const __m256 one = _mm256_set1_ps(1.f), two = _mm256_set1_ps(2.f), zero = _mm256_setzero_ps(), vlo = _mm256_set1_ps(-80.f);
+    for(; e + 7 < F; e += 8){
+      const __m256 ev = fast_exp_avx2(_mm256_sub_ps(zero, _mm256_max_ps(_mm256_loadu_ps(zp + e), vlo)));
+      const __m256 den = _mm256_add_ps(one, ev), rcp = _mm256_rcp_ps(den);
+      _mm256_storeu_ps(pp + e, _mm256_mul_ps(rcp, _mm256_fnmadd_ps(den, rcp, two)));
+    }
+#endif
+    for(; e < F; e++) pp[e] = 1.f / (1.f + expf(-max(zp[e], -80.f)));
+    for(int i = 0; i < R; i++) tp[i] = -(double)T[i];
+    for(int e2 = 0; e2 < F; e2++){ const float v = pp[e2]; tp[ea[e2]] += v; tp[eb[e2]] += v; tp[ec[e2]] += v; tp[ed[e2]] += v; }
+    res = 0.0;
+    for(int i = 0; i < R; i++){ Gp[i] = (float)tp[i]; res = max(res, fabs(tp[i])); }
+  };
+  auto along = [&](float t){
+    const float *zp = z.data(), *vp = dz.data(); double s = 0.0;
+#ifdef __AVX2__
+    const __m256 vt = _mm256_set1_ps(t), vcut = _mm256_set1_ps(-12.f);
+    __m256 a0 = _mm256_setzero_ps(), a1 = a0; int e = 0;
+    for(; e + 15 < F; e += 16){
+      const __m256 y0 = _mm256_fnmadd_ps(vt, _mm256_loadu_ps(vp + e), _mm256_loadu_ps(zp + e));
+      const __m256 y1 = _mm256_fnmadd_ps(vt, _mm256_loadu_ps(vp + e + 8), _mm256_loadu_ps(zp + e + 8));
+      if(_mm256_movemask_ps(_mm256_cmp_ps(y0, vcut, _CMP_GT_OQ))) a0 = _mm256_add_ps(a0, fast_softplus_avx2(y0));
+      if(_mm256_movemask_ps(_mm256_cmp_ps(y1, vcut, _CMP_GT_OQ))) a1 = _mm256_add_ps(a1, fast_softplus_avx2(y1));
+      if((e & 2047) == 0){ s += hsum256_ps(_mm256_add_ps(a0, a1)); a0 = a1 = _mm256_setzero_ps(); }
+    }
+    s += hsum256_ps(_mm256_add_ps(a0, a1));
+    for(; e < F; e++){ const float y = zp[e] - t * vp[e], u = min(y, 30.f); s += logf(1.f + expf(u)) + (y - u); }
+#else
+    for(int e = 0; e < F; e++){ const float y = zp[e] - t * vp[e], u = min(y, 30.f); s += logf(1.f + expf(u)) + (y - u); }
+#endif
+    return s;
+  };
+  const uint16_t *pb = WP.pb.data(), *pc = WP.pc.data(), *pd = WP.pd.data();
+  const float *pw = WP.pw.data(), *Di = O.Di.data();
+  const int *r0 = WP.roff0.data(), *row = O.row.data();
+  const uint16_t* tri = O.tri.data();
+  auto precond = [&](const float* qi, float* oo){
+    fill(wr.begin(), wr.end(), 0.f); fill(wy.begin(), wy.end(), 0.f);
+    float *r = wr.data(), *y = wy.data();
+    memcpy(r, qi + n, M * sizeof(float));
+    for(int i = 0; i < n; i++){
+      const float ti = qi[i] * Di[i];
+      for(int e = r0[i]; e < r0[i + 1]; e++){ const float v = pw[e] * ti; r[pb[e]] -= v; r[pc[e]] -= v; r[pd[e]] -= v; }
+    }
+#ifdef __AVX2__
+    int i = 0;
+    for(; i + 3 < M; i += 4){
+      const uint16_t *h0 = tri + row[i], *h1 = tri + row[i+1], *h2 = tri + row[i+2], *h3 = tri + row[i+3];
+      const int m0 = (i + 8) & ~7, m3 = (i + 3 + 8) & ~7;
+      __m256 s0 = _mm256_setzero_ps(), s1 = s0, s2 = s0, s3 = s0;
+      for(int j = 0; j < m0; j += 8){
+        const __m256 rv = _mm256_loadu_ps(r + j);
+        s0 = _mm256_fmadd_ps(_mm256_cvtph_ps(_mm_loadu_si128((const __m128i*)(h0 + j))), rv, s0);
+        s1 = _mm256_fmadd_ps(_mm256_cvtph_ps(_mm_loadu_si128((const __m128i*)(h1 + j))), rv, s1);
+        s2 = _mm256_fmadd_ps(_mm256_cvtph_ps(_mm_loadu_si128((const __m128i*)(h2 + j))), rv, s2);
+        s3 = _mm256_fmadd_ps(_mm256_cvtph_ps(_mm_loadu_si128((const __m128i*)(h3 + j))), rv, s3);
+      }
+      if(m3 > m0){
+        const __m256 rv = _mm256_loadu_ps(r + m0);
+        if((((i+1)+8)&~7) > m0) s1 = _mm256_fmadd_ps(_mm256_cvtph_ps(_mm_loadu_si128((const __m128i*)(h1 + m0))), rv, s1);
+        if((((i+2)+8)&~7) > m0) s2 = _mm256_fmadd_ps(_mm256_cvtph_ps(_mm_loadu_si128((const __m128i*)(h2 + m0))), rv, s2);
+        s3 = _mm256_fmadd_ps(_mm256_cvtph_ps(_mm_loadu_si128((const __m128i*)(h3 + m0))), rv, s3);
+      }
+      const __m256 t0 = _mm256_hadd_ps(s0, s1), t1 = _mm256_hadd_ps(s2, s3), t2 = _mm256_hadd_ps(t0, t1);
+      const __m128 d4 = _mm_add_ps(_mm256_castps256_ps128(t2), _mm256_extractf128_ps(t2, 1));
+      float vf[4]; _mm_storeu_ps(vf, d4);
+      const __m256 v0 = _mm256_set1_ps(vf[0]), v1 = _mm256_set1_ps(vf[1]), v2 = _mm256_set1_ps(vf[2]), v3 = _mm256_set1_ps(vf[3]);
+      for(int j = 0; j < m0; j += 8){
+        __m256 yv = _mm256_loadu_ps(y + j);
+        yv = _mm256_fmadd_ps(_mm256_cvtph_ps(_mm_loadu_si128((const __m128i*)(h0 + j))), v0, yv);
+        yv = _mm256_fmadd_ps(_mm256_cvtph_ps(_mm_loadu_si128((const __m128i*)(h1 + j))), v1, yv);
+        yv = _mm256_fmadd_ps(_mm256_cvtph_ps(_mm_loadu_si128((const __m128i*)(h2 + j))), v2, yv);
+        yv = _mm256_fmadd_ps(_mm256_cvtph_ps(_mm_loadu_si128((const __m128i*)(h3 + j))), v3, yv);
+        _mm256_storeu_ps(y + j, yv);
+      }
+      if(m3 > m0){
+        __m256 yv = _mm256_loadu_ps(y + m0);
+        if((((i+1)+8)&~7) > m0) yv = _mm256_fmadd_ps(_mm256_cvtph_ps(_mm_loadu_si128((const __m128i*)(h1 + m0))), v1, yv);
+        if((((i+2)+8)&~7) > m0) yv = _mm256_fmadd_ps(_mm256_cvtph_ps(_mm_loadu_si128((const __m128i*)(h2 + m0))), v2, yv);
+        yv = _mm256_fmadd_ps(_mm256_cvtph_ps(_mm_loadu_si128((const __m128i*)(h3 + m0))), v3, yv);
+        _mm256_storeu_ps(y + m0, yv);
+      }
+    }
+    for(; i < M; i++){
+      const uint16_t* h = tri + row[i]; __m256 s0 = _mm256_setzero_ps(); const int m = i + 1;
+      for(int j = 0; j < m; j += 8) s0 = _mm256_fmadd_ps(_mm256_cvtph_ps(_mm_loadu_si128((const __m128i*)(h + j))), _mm256_loadu_ps(r + j), s0);
+      const __m256 v = _mm256_set1_ps(hsum256_ps(s0));
+      for(int j = 0; j < m; j += 8) _mm256_storeu_ps(y + j, _mm256_fmadd_ps(_mm256_cvtph_ps(_mm_loadu_si128((const __m128i*)(h + j))), v, _mm256_loadu_ps(y + j)));
+    }
+#else
+    Otsev::Work ww; O.precond(qi, oo, ww); return;
+#endif
+    memcpy(oo + n, y, M * sizeof(float));
+    for(int j = 0; j < n; j++){
+      float acc = qi[j];
+      for(int e = r0[j]; e < r0[j + 1]; e++) acc -= pw[e] * (y[pb[e]] + y[pc[e]] + y[pd[e]]);
+      oo[j] = acc * Di[j];
+    }
+  };
+  { const float* X = x.data(); float* zp = z.data(); for(int e = 0; e < F; e++) zp[e] = X[ea[e]] + X[eb[e]] + X[ec[e]] + X[ed[e]]; }
+  fill(dz.begin(), dz.begin() + F, 0.f);
+  grad(g); double f = along(0.f);
+  for(int it = 0; it < maxit && res > tol; it++){
+    memcpy(q.data(), g.data(), R * sizeof(float));
+    for(int t = R; t < Rpad; t++) q[t] = 0.f;
+    for(int k = 0; k < lb_cnt; k++){
+      const int slot = (lb_head - 1 - k + LBM) % LBM;
+      const float *s = lb_s.data() + slot * Rpad, *yy = lb_y.data() + slot * Rpad; float* qd = q.data();
+#ifdef __AVX2__
+      __m256 acc = _mm256_setzero_ps(); for(int t = 0; t < Rpad; t += 8) acc = _mm256_fmadd_ps(_mm256_loadu_ps(s + t), _mm256_loadu_ps(qd + t), acc);
+      const double v = (double)hsum256_ps(acc) * lb_rho[slot]; al[k] = v;
+      const __m256 vv = _mm256_set1_ps((float)v);
+      for(int t = 0; t < Rpad; t += 8) _mm256_storeu_ps(qd + t, _mm256_fnmadd_ps(vv, _mm256_loadu_ps(yy + t), _mm256_loadu_ps(qd + t)));
+#else
+      double v = 0; for(int t = 0; t < R; t++) v += (double)s[t] * qd[t]; v *= lb_rho[slot]; al[k] = v;
+      for(int t = 0; t < R; t++) qd[t] -= (float)v * yy[t];
+#endif
+    }
+    precond(q.data(), dd.data());
+    for(int t = R; t < Rpad; t++) dd[t] = 0.f;
+    for(int k = lb_cnt - 1; k >= 0; k--){
+      const int slot = (lb_head - 1 - k + LBM) % LBM;
+      const float *s = lb_s.data() + slot * Rpad, *yy = lb_y.data() + slot * Rpad; float* dp = dd.data();
+#ifdef __AVX2__
+      __m256 acc = _mm256_setzero_ps(); for(int t = 0; t < Rpad; t += 8) acc = _mm256_fmadd_ps(_mm256_loadu_ps(yy + t), _mm256_loadu_ps(dp + t), acc);
+      const double v = al[k] - (double)hsum256_ps(acc) * lb_rho[slot];
+      const __m256 vv = _mm256_set1_ps((float)v);
+      for(int t = 0; t < Rpad; t += 8) _mm256_storeu_ps(dp + t, _mm256_fmadd_ps(vv, _mm256_loadu_ps(s + t), _mm256_loadu_ps(dp + t)));
+#else
+      double v = 0; for(int t = 0; t < R; t++) v += (double)yy[t] * dp[t]; v = al[k] - v * lb_rho[slot];
+      for(int t = 0; t < R; t++) dp[t] += (float)v * s[t];
+#endif
+    }
+    double sl = 0, ld = 0;
+    for(int t = 0; t < R; t++){ sl += (double)dd[t] * g[t]; ld += (double)dd[t] * T[t]; }
+    if(sl <= 0) break;
+    { const float* dp = dd.data(); float* dzp = dz.data(); for(int e = 0; e < F; e++) dzp[e] = dp[ea[e]] + dp[eb[e]] + dp[ec[e]] + dp[ed[e]]; }
+    double st = 1, nf = f; bool ok = false;
+    for(int h = 0; h < 12 && !ok; h++){ nf = along((float)st) + st * ld; ok = nf <= f - 1e-4 * st * sl + 1e-3; if(!ok) st *= .4; }
+    if(!ok) break;
+    float *sd = lb_s.data() + lb_head * Rpad, *yd = lb_y.data() + lb_head * Rpad;
+    for(int t = 0; t < R; t++){ const float ds = -(float)st * dd[t]; sd[t] = ds; x[t] += ds; }
+    for(int t = R; t < Rpad; t++){ sd[t] = 0.f; yd[t] = 0.f; }
+    { const float sf = (float)st; float* zp = z.data(); const float* dzp = dz.data(); int e = 0;
+#ifdef __AVX2__
+      const __m256 vsf = _mm256_set1_ps(sf);
+      for(; e + 7 < F; e += 8) _mm256_storeu_ps(zp + e, _mm256_fnmadd_ps(vsf, _mm256_loadu_ps(dzp + e), _mm256_loadu_ps(zp + e)));
+#endif
+      for(; e < F; e++) zp[e] -= sf * dzp[e]; }
+    f = nf - st * ld; grad(ng);
+    double sy = 0;
+    for(int t = 0; t < R; t++){ const float dy = ng[t] - g[t]; yd[t] = dy; sy += (double)sd[t] * dy; }
+    if(sy > 1e-9){ lb_rho[lb_head] = 1.0 / sy; lb_head = (lb_head + 1) % LBM; if(lb_cnt < LBM) lb_cnt++; }
+    g.swap(ng);
+  }
+  return res;
 }
 struct Hit{ int c; long id; shared_ptr<Split> sp; vector<int> own; };
 static FILE* DMP=nullptr; static std::mutex DMX;   // DUMP=file: every good leftover is written there for dostroyka.cpp
@@ -333,7 +813,8 @@ int main(int ac,char**av){
   const int CPU_ST2=envi("CPUST2", max(0, min(2, (NW - 4) / 3)));
   const int NCM_ENV=envi("NCM",0);
   const double KAPC=envd("KAPC",0.48), KAPH=envd("KAPH",1.65), STOPF=envd("STOPF",0.50);
-  const int XPOOL=envi("XPOOL",1024), DEDUP=envi("DEDUP",1), FASTSIEVE=envi("FASTSIEVE",1);
+  const int XPOOL=envi("XPOOL",1024), DEDUP=envi("DEDUP",1), FASTSIEVE=envi("FASTSIEVE",1), WARM=envi("WARM",0);
+  const double EARLYSP=envd("EARLYSP",1.35); const int EARLYIT=envi("EARLYIT",2);
   const int AIMFIX=envi("AIMFIX",1);
   if(envd("T1",0)>0) T1=envd("T1",0);
   const bool more=getenv("MORE"); const int VAR=envi("VAR",1);
@@ -376,8 +857,8 @@ int main(int ac,char**av){
 
   Ostatok base; base.solve(k,u,v,cap,nullptr,[](int,int){return true;},1e-6,60,-1e9);
 
-  const int QUICK=envi("QUICK",1); Otsev whole; vector<float> wtar;            // QUICK=0: every split by Newton's method
-  if(QUICK){ vector<char> can(k+1,0); for(int m=1;m<=k;m++) can[m]=cap[m]>0; whole.init(k,u,v,can,base.lu,base.lv,base.lm); wtar.assign(whole.R,1.f); for(int q=0;q<whole.nm;q++) wtar[2*r+q]=cap[whole.ml[q]]; }
+  const int QUICK=envi("QUICK",1); Otsev whole; WholePre wpre; vector<float> wtar;            // QUICK=0: every split by Newton's method
+  if(QUICK){ vector<char> can(k+1,0); for(int m=1;m<=k;m++) can[m]=cap[m]>0; whole.init(k,u,v,can,base.lu,base.lv,base.lm); build_whole_pre(whole,wpre); wtar.assign(whole.R,1.f); for(int q=0;q<whole.nm;q++) wtar[2*r+q]=cap[whole.ml[q]]; }
 
   // Geometric midpoint of U1 (avoids the asymmetric 0.805k cliff!)
   const int ce = CF_ENV > 0 ? (int)lrint(CF_ENV * k) : (int)lrint(0.502 * (U1.front() + U1.back()));
@@ -437,9 +918,19 @@ int main(int ac,char**av){
   vector<Res> back;
   double sp_hist[64]; int sp_n=0, sp_pos=0;
   int making=0, wanted=max(2,(NC_SBOR*max(1,SBOR)+SHARE-1)/SHARE), cpu_st2_busy=0, gpu_free_cnt=NC2; bool stop=false, hopeless=false; int nfound=0;
-  atomic<long> cSplit{0},cFeas{0},cGood{0},cTest{0},cWrong{0},cDup{0},cCpu{0},cCard{0},fCpu{0},fCard{0},cEndInf{0},cEndFail{0},cSieve{0},cPure{0},cNoSplit{0};
+  atomic<long> cSplit{0},cFeas{0},cGood{0},cTest{0},cWrong{0},cDup{0},cCpu{0},cCard{0},fCpu{0},fCard{0},cEndInf{0},cEndFail{0},cSieve{0},cPure{0},cNoSplit{0},cOcalls{0},cOiters{0},cEarlySp{0},cLbgCalls{0},cLbgIters{0};
+  mutex sp12_mx; vector<double> top12_sp; atomic<double> sp12_val{1e9};
+  auto record_good_sp=[&](double sp){
+    lock_guard<mutex> lk(sp12_mx);
+    auto it=lower_bound(top12_sp.begin(),top12_sp.end(),sp);
+    if(top12_sp.size()<12||it!=top12_sp.end()){
+      top12_sp.insert(it,sp);
+      if(top12_sp.size()>12) top12_sp.resize(12);
+      if(top12_sp.size()==12) sp12_val.store(top12_sp[11],memory_order_relaxed);
+    }
+  };
   unordered_set<Key128,Key128H> dumped_keys;
-  atomic<double> tSplit{0},tTest{0},tFin{0},tEnd{0};
+  atomic<double> tSplit{0},tTest{0},tXpool{0},tLbfgs{0},tOst{0},tFin{0},tEnd{0};
   auto plus=[](atomic<double>&x,double d){ double o=x; while(!x.compare_exchange_weak(o,o+d)); };
 
   // The leftovers of stage 1 are biased: it holds the mean use of every magnitude at the value of the fractional solution over ALL states, but reports only the states without an excess, and these leave more of the large
@@ -471,7 +962,7 @@ int main(int ac,char**av){
       A=set<int>(S->Uh.begin(),S->Uh.end()); B=set<int>(S->Vh.begin(),S->Vh.end());
       vector<char> hu(r),hv(r); for(int i=0;i<r;i++){ hu[i]=A.count(u[i]); hv[i]=B.count(v[i]); }
       if(!QUICK){ if(S->o.solve(k,u,v,cap,&base,[&](int i,int j){ return hu[i]==hv[j]; },1e-6,60,-1e9)) break; continue; }
-      vector<char> on(whole.E); for(int e=0;e<whole.E;e++) on[e]=hu[whole.ei[e]]==hv[whole.ej[e]-r]; vector<float> x=whole.x0,p; if(!(whole.fit(on,wtar,x,p,1e-3,60)<=.02)){ cNoSplit++; continue; }   // an impossible split gives leftovers too, all of them bad
+      vector<char> on(whole.E); for(int e=0;e<whole.E;e++) on[e]=hu[whole.ei[e]]==hv[whole.ej[e]-r]; vector<float> x=whole.x0,p; if(!(fast_whole_fit(whole,wpre,on,wtar,x,p,1e-3,60)<=.02)){ cNoSplit++; continue; }   // an impossible split gives leftovers too, all of them bad
       Ostatok&o=S->o; o=Ostatok(); o.lu.assign(N+1,0); o.lv=o.lu; o.lm.assign(k+1,0); for(int i=0;i<r;i++){ o.lu[u[i]]=x[i]; o.lv[v[i]]=x[r+i]; } for(int q=0;q<whole.nm;q++) o.lm[whole.ml[q]]=x[2*r+q];
       for(int e=0;e<whole.E;e++) if(on[e]){ o.eu.push_back(whole.ei[e]); o.ev.push_back(whole.ej[e]-r); o.es.push_back(whole.ml[whole.es[e]-2*r]); o.ed.push_back(whole.ml[whole.ed[e]-2*r]); } o.p.assign(p.begin(),p.end());
       auto wide=[&](int a,int b){ return (double)(*max_element(x.begin()+a,x.begin()+b)-*min_element(x.begin()+a,x.begin()+b)); }; o.spread=max(max(wide(0,r),wide(r,2*r)),wide(2*r,2*r+whole.nm)); o.res=1e-3; break;
@@ -501,6 +992,7 @@ int main(int ac,char**av){
       S->want[m]=cap[m]|(sf?0:256);
     }
     S->C=instance(S->Um,S->Vm,may,S->want,kap,tau,S->nb);
+    if(SIEVE){ vector<char> can(k+1,0); for(int m=1;m<=k;m++) can[m]=!(S->want[m]&256); fast_sieve_init(*S,k,can,XPOOL); }
     return S;
   };
 
@@ -517,15 +1009,21 @@ int main(int ac,char**av){
       if(!ins){ cDup++; return nullptr; }
     }
     double z=el(); Ostatok so;
-    if(SIEVE){ static thread_local Otsev::Work w; call_once(S.sieve_ready,[&]{ vector<char> can(k+1,0); for(int m=1;m<=k;m++) can[m]=!(S.want[m]&256); S.sieve.init(k,S.U2,S.V2,can,S.o.lu,S.o.lv,S.o.lm);
-        if(XPOOL>0){ S.xp_stride=(S.sieve.nm+7)&~7; S.xp_C.resize(XPOOL); S.xp_lm.assign((size_t)XPOOL*S.xp_stride,0.f); } });
+    const Ostatok* ws_from = &S.o;
+    int ws_sweeps = 10;
+    if(SIEVE){ static thread_local Otsev::Work w;
+      if(!S.sieve.E) call_once(S.sieve_ready,[&]{ vector<char> can(k+1,0); for(int m=1;m<=k;m++) can[m]=!(S.want[m]&256); fast_sieve_init(S,k,can,XPOOL); });
       const double stop=STOPF*S.sieve.G;
+      int warm_idx = -1;
       if(XPOOL>0){
+        const double zxp = el();
         const int xn=S.xcnt.load(memory_order_acquire);
         if(xn>0){
-          const int nm=S.sieve.nm, str=S.xp_stride; const int*ml=S.sieve.ml.data();
+          const int nm=S.sieve.nm, str=S.xp_stride, wcap=S.xp_wcap; const int*ml=S.sieve.ml.data();
           float rr[1024]; for(int q=0;q<nm;q++) rr[q]=(float)rest[ml[q]];
           for(int q=nm;q<str;q++) rr[q]=0.f;
+          const float*x0l=&S.sieve.x0[2*S.sieve.n];
+          double best_v=S.sieve.C0; { float d0=0; for(int q=0;q<nm;q++) d0+=x0l[q]*rr[q]; best_v-=d0; }
           const float*base=S.xp_lm.data(); const double*Cs=S.xp_C.data();
           int pi=0;
 #ifdef __AVX2__
@@ -542,32 +1040,82 @@ int main(int ac,char**av){
             const __m256 t0=_mm256_hadd_ps(s0,s1), t1=_mm256_hadd_ps(s2,s3), t2=_mm256_hadd_ps(t0,t1);
             const __m128 d4=_mm_add_ps(_mm256_castps256_ps128(t2),_mm256_extractf128_ps(t2,1));
             float df[4]; _mm_storeu_ps(df,d4);
-            if(Cs[pi]-df[0]<stop||Cs[pi+1]-df[1]<stop||Cs[pi+2]-df[2]<stop||Cs[pi+3]-df[3]<stop){
-              cSieve++; cPure++; plus(tTest,el()-z); return nullptr;
+            const double v0=Cs[pi]-df[0], v1=Cs[pi+1]-df[1], v2=Cs[pi+2]-df[2], v3=Cs[pi+3]-df[3];
+            if(v0<stop||v1<stop||v2<stop||v3<stop){
+              const double zn=el(); plus(tXpool,zn-zxp); cSieve++; cPure++; plus(tTest,zn-z); return nullptr;
+            }
+            if(pi<wcap){
+              if(v0<best_v){ best_v=v0; warm_idx=pi; }
+              if(pi+1<wcap&&v1<best_v){ best_v=v1; warm_idx=pi+1; }
+              if(pi+2<wcap&&v2<best_v){ best_v=v2; warm_idx=pi+2; }
+              if(pi+3<wcap&&v3<best_v){ best_v=v3; warm_idx=pi+3; }
             }
           }
 #endif
           for(;pi<xn;pi++){
             const float*l0=base+(size_t)pi*str; float dot=0;
             for(int q=0;q<nm;q++) dot+=l0[q]*rr[q];
-            if(Cs[pi]-dot<stop){ cSieve++; cPure++; plus(tTest,el()-z); return nullptr; }
+            const double v=Cs[pi]-dot;
+            if(v<stop){ const double zn=el(); plus(tXpool,zn-zxp); cSieve++; cPure++; plus(tTest,zn-z); return nullptr; }
+            if(pi<wcap&&v<best_v){ best_v=v; warm_idx=pi; }
           }
         }
+        plus(tXpool,el()-zxp);
       }
       double outC = 0.0;
-      const double sv = FASTSIEVE ? fast_sieve_run(S,rest,w,60,stop,outC) : S.sieve.run(rest,w,60,stop);
+      const double zlb = el();
+      int lbg_it = 0;
+      const bool deepen = (XPOOL > 0 && S.xcnt.load(memory_order_relaxed) < min(XPOOL, 128));
+      const double sv = FASTSIEVE ? fast_sieve_run(S,rest,w,60,stop,outC,warm_idx,deepen,lbg_it) : S.sieve.run(rest,w,60,stop);
+      plus(tLbfgs, el() - zlb);
+      cLbgCalls++; cLbgIters += lbg_it;
       if(sv<stop){
         if(XPOOL>0&&!w.pure&&S.xcnt.load(memory_order_relaxed)<XPOOL){
-          const int nm=S.sieve.nm, str=S.xp_stride, off=2*S.sieve.n;
+          const int nm=S.sieve.nm, str=S.xp_stride, off=2*S.sieve.n, Rlen=S.sieve.R;
           const double Cval=FASTSIEVE?outC:S.sieve.constant(w.x);
           lock_guard<mutex> g(S.xpm);
           const int idx=S.xcnt.load(memory_order_relaxed);
-          if(idx<XPOOL){ S.xp_C[idx]=Cval; memcpy(S.xp_lm.data()+(size_t)idx*str, w.x.data()+off, (size_t)nm*sizeof(float)); S.xcnt.store(idx+1,memory_order_release); }
+          if(idx<XPOOL){
+            S.xp_C[idx]=Cval;
+            memcpy(S.xp_lm.data()+(size_t)idx*str, w.x.data()+off, (size_t)nm*sizeof(float));
+            if(idx<S.xp_wcap) memcpy(S.xp_x.data()+(size_t)idx*Rlen, w.x.data(), (size_t)Rlen*sizeof(float));
+            S.xcnt.store(idx+1,memory_order_release);
+          }
         }
         cSieve++; if(w.pure) cPure++; plus(tTest,el()-z); return nullptr;
-      } }
-    const bool can=so.solve(k,S.U2,S.V2,rest,&S.o,[](int,int){return true;},5e-5,50,-10)&&so.lnN>10;
-    plus(tTest,el()-z);
+      }
+      if(WARM && !w.pure && (int)w.x.size()==S.sieve.R){
+        static thread_local Ostatok ws;
+        if((int)ws.lu.size()<=N){ ws.lu.resize(N+1); ws.lv.resize(N+1); }
+        if((int)ws.lm.size()<=k) ws.lm.resize(k+1);
+        const int n2=S.sieve.n, nm2=S.sieve.nm; const float*wx=w.x.data();
+        bool ok_wx=true;
+        for(int i=0;i<n2;i++){
+          const double a=wx[i], b=wx[n2+i];
+          if(!isfinite(a)||!isfinite(b)){ ok_wx=false; break; }
+          ws.lu[S.U2[i]]=max(-200.0,min(200.0,a));
+          ws.lv[S.V2[i]]=max(-200.0,min(200.0,b));
+        }
+        if(ok_wx){
+          const int*ml2=S.sieve.ml.data();
+          for(int q=0;q<nm2;q++){
+            const double c=wx[2*n2+q];
+            if(!isfinite(c)){ ok_wx=false; break; }
+            ws.lm[ml2[q]]=max(-200.0,min(200.0,c));
+          }
+        }
+        if(ok_wx){ ws_from=&ws; ws_sweeps=0; }
+      }
+    }
+    const double cur_sp12=sp12_val.load(memory_order_relaxed);
+    const double sp_cut=(EARLYSP>0&&cur_sp12<1e8)?(EARLYSP*cur_sp12):1e9;
+    const double zo=el();
+    const bool can=so.solve(k,S.U2,S.V2,rest,ws_from,[](int,int){return true;},5e-5,50,-10,ws_sweeps,sp_cut,EARLYIT)&&so.lnN>10;
+    const double znow=el();
+    plus(tOst,znow-zo);
+    cOcalls++; cOiters+=so.iters;
+    plus(tTest,znow-z);
+    if(so.early_sp){ cEarlySp++; st=1; return nullptr; }
     if(!can) return nullptr;
     cFeas++; st=1;
     const double sp_lim = SPMAX > 0 ? SPMAX : max(50., 1.5*S.o.spread);
@@ -587,11 +1135,11 @@ int main(int ac,char**av){
         for(int m=1;m<=k;m++) mix((uint64_t)(rest[m]+1));
         lock_guard<mutex> q(DMX);
         if(!dumped_keys.insert({g1,g2}).second){ cDup++; return nullptr; }
-        cGood++;
+        cGood++; record_good_sp(so.spread);
         if(DMP){ fprintf(DMP,"R %d %.2f %zu",k,so.spread,S.U2.size()); for(int x:S.U2)fprintf(DMP," %d",x); for(int y:S.V2)fprintf(DMP," %d",y); for(int m=1;m<=k;m++)fprintf(DMP," %d",rest[m]);
           fprintf(DMP," %d",H); for(int i=0;i<H;i++)fprintf(DMP," %d %d",S.Um[i],S.Vm[h.own[i]]); fprintf(DMP," L %.2f\n",so.lnN); fflush(DMP); }
       } else {
-        cGood++;
+        cGood++; record_good_sp(so.spread);
         if(DMP){ lock_guard<mutex> q(DMX); fprintf(DMP,"R %d %.2f %zu",k,so.spread,S.U2.size()); for(int x:S.U2)fprintf(DMP," %d",x); for(int y:S.V2)fprintf(DMP," %d",y); for(int m=1;m<=k;m++)fprintf(DMP," %d",rest[m]);
           fprintf(DMP," %d",H); for(int i=0;i<H;i++)fprintf(DMP," %d %d",S.Um[i],S.Vm[h.own[i]]); fprintf(DMP," L %.2f\n",so.lnN); fflush(DMP); }
       }
@@ -606,7 +1154,7 @@ int main(int ac,char**av){
     }
     for(int x:S.Uh) if(!du[x]) return nullptr;
     for(int y:S.Vh) if(!dv[y]) return nullptr;
-    cGood++;
+    cGood++; record_good_sp(so.spread);
     if(DMP){ lock_guard<mutex> q(DMX); fprintf(DMP,"R %d %.2f %zu",k,so.spread,S.U2.size()); for(int x:S.U2)fprintf(DMP," %d",x); for(int y:S.V2)fprintf(DMP," %d",y); for(int m=1;m<=k;m++)fprintf(DMP," %d",rest[m]);
       fprintf(DMP," %d",H); for(int i=0;i<H;i++)fprintf(DMP," %d %d",S.Um[i],S.Vm[h.own[i]]); fprintf(DMP," L %.2f\n",so.lnN); fflush(DMP); }
     J->spread = so.spread; J->lnN = so.lnN; J->score = LNW * so.lnN - so.spread; J->bud = BUD;
@@ -792,8 +1340,8 @@ int main(int ac,char**av){
           if(S&&give(i,S)){ c.renew=false; continue; } want++; } if(deadb) start(i,false); }
       { lock_guard<mutex> lk(mx); wanted=max(2,(want+SHARE-1)/SHARE); } tStart+=el()-z; z=el(); for(;el()<lim;){ { lock_guard<mutex> lk(mx); if(todo.size()<ENOUGH) break; } this_thread::sleep_for(chrono::microseconds(500)); } tFull+=el()-z; A.begin(); }
     for(auto&g:G) g->end(); const double tt=el(),run=tt-t0_; quit(0);
-    fprintf(stderr,"collecting: pairs %d and %d, %d groups of %d chains, %d threads, %.1f s | %.2e moves/s, %.1f ms per round | hits %ld, dropped %ld, tested %ld, wrong %ld, dup %ld (sieved %ld, %ld by old proofs), feasible %ld, good %ld | aim moved %d times, last bias %.0f | splits %ld (%ld impossible), starts %ld new %ld again, %ld not ready | the leading thread: waits for the card %.0f%%, starts %.0f%%, hits %.0f%%, waits for the tests %.0f%% | worker seconds: splits %.1f, tests %.1f of %.1f\n",
-      H,hh,SBOR,NCS,NW,tt,mv/run,1000*run/max(1L,rounds),nh,drop,(long)cTest,(long)cWrong,(long)cDup,(long)cSieve,(long)cPure,(long)cFeas,(long)cGood,ver,aimlast,(long)cSplit,(long)cNoSplit,fresh_,again,late,100*tWait/run,100*tStart/run,100*tHits/run,100*tFull/run,(double)tSplit,(double)tTest,NW*tt); return cGood?0:1; }
+    fprintf(stderr,"collecting: pairs %d and %d, %d groups of %d chains, %d threads, %.1f s | %.2e moves/s, %.1f ms per round | hits %ld, dropped %ld, tested %ld, wrong %ld, dup %ld (sieved %ld, %ld by old proofs), feasible %ld, good %ld | aim moved %d times, last bias %.0f | splits %ld (%ld impossible), starts %ld new %ld again, %ld not ready | the leading thread: waits for the card %.0f%%, starts %.0f%%, hits %.0f%%, waits for the tests %.0f%% | worker seconds: splits %.1f, tests %.1f (xp %.1f, lbg %.1f [%.1f it], ost %.1f) of %.1f (ost %ld calls, %.2f it/call, skipSp %ld)\n",
+      H,hh,SBOR,NCS,NW,tt,mv/run,1000*run/max(1L,rounds),nh,drop,(long)cTest,(long)cWrong,(long)cDup,(long)cSieve,(long)cPure,(long)cFeas,(long)cGood,ver,aimlast,(long)cSplit,(long)cNoSplit,fresh_,again,late,100*tWait/run,100*tStart/run,100*tHits/run,100*tFull/run,(double)tSplit,(double)tTest,(double)tXpool,(double)tLbfgs,(double)cLbgIters/max(1L,(long)cLbgCalls),(double)tOst,NW*tt,(long)cOcalls,(double)cOiters/max(1L,(long)cOcalls),(long)cEarlySp); return cGood?0:1; }
 
   Part A(H,k,NC,ST,NC*(ST/SKIP+2)), B(hh,k,max(1,NC2),ST2,max(1,NC2));
   if(!A.build(1,k,SKIP,(float)ETA1,PEN1,(float)GCLAMP)||(NC2&&!B.build(2,k,SKIP,(float)ETA2,-1,(float)GCLAMP))) return quit(3);
