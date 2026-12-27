@@ -73,7 +73,7 @@ Seconds of one processor thread per completed larger class:
 | 1121 | about 7 | 0.06 |
 | 1173 | about 48 | 1 |
 
-Boards 1237, 1257, 1273, 1293 and 1297 (span 103-110) had resisted an RTX 2080 Ti with swaps; with the exact search a laptop solved each in 3-4 minutes.
+Boards 1237, 1257, 1273, 1293 and 1297 (span 103-110) had resisted an RTX 2080 Ti with swaps; with the exact search a laptop solved each in one visit of 3-4 minutes (1273 took two).
 
 **Hard boards are not special.** The multipliers of the magnitudes have the same profile on all boards, on hard ones it is only taller. **Cards.** The card program exists for OpenGL and for CUDA (`src/karta_cuda.cu`); `src/sobrat.sh` builds everything for the card it finds, `src/arenda.sh` and `src/proverka_gpu.cu` check a rented machine. How the search developed and what did not help: [search-history.md](search-history.md); all experiments with numbers, in Russian: [itogi.md](itogi.md).
 
