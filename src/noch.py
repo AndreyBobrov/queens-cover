@@ -1,6 +1,7 @@
 """A long unattended run over many boards n = 4k+1. The graphics card (karta4) collects good leftovers all the time, dostroyka completes the best of those seen so far on the other threads.
 First every board gets one short visit, in the order given; then the boards that came nearest to a solution are visited again, with other starts and seeds, until the time is up.
 usage: noch.py n,n,... hours [first visit, seconds=70] [later visits=150] [seed=1] [threads for karta4: 4, from n = 1500 on 5] [threads for dostroyka: 8 or 7]
+FRAC=0.28 with PM=2.3: fewer labels put aside, from a wider pool (0.32 and 2.0-2.08 without).
 CHAINS=n: chains on the card (24 suit a small one, a big one takes hundreds); CARD=n: dostroyka uses the card too, with n chains.
 One line per visit: good leftovers, main class completed (on how many leftovers), full solutions, and whether one of them gave queens. Every placement is checked twice before it is saved."""
 import json, os, re, subprocess, sys, tempfile, threading, time, traceback
@@ -44,7 +45,7 @@ def visit(n,c,sec,seed,w4,wd,tag='',again=False):
         ed=dict(os.environ,DUMP=f,MORE='1',VAR='12')
         kept=f'{H}/../zhurnal/aim/{tag}.ost'                                      # the best leftovers of all visits: how roomy a leftover comes out is pure chance, so the more to choose from the better
         if tag: os.makedirs(H+'/../zhurnal/aim',exist_ok=True); ed['AIMFILE']=f'{H}/../zhurnal/aim/{tag}.txt'      # the aim of stage 1 found in one visit serves the next one
-        g=subprocess.Popen([B+'karta4',str(seed),str(sc),os.environ.get('CHAINS','24'),'800',str(w4)],stdin=open(d+'/in'),env=ed,**a)
+        g=subprocess.Popen([B+'karta4',str(seed),str(sc),os.environ.get('CHAINS','24'),'800',str(w4)]+(['96','1600','0','0.72',os.environ['FRAC']] if os.environ.get('FRAC') else []),stdin=open(d+'/in'),env=ed,**a)
         p=subprocess.Popen([B+'dostroyka',f,str(sec),str(wd),'24','400000','0.45','0.80','0.025',str(seed)],env=dict(os.environ,MORE='1',FOLLOW='1',LINKS=links(Q),VAR=os.environ.get('VAR','80'),**({'ALSO':kept} if tag else {})),**a)
         T=[threading.Thread(target=follow,args=(g,'karta4: three stages on the graphics card')),threading.Thread(target=follow,args=(p,'karta4 for the leftovers, dostroyka: long work on the best of them'))]
         for x in T: x.start()
