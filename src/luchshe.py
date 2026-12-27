@@ -26,7 +26,7 @@ def middles(n,l):
     return sorted(R,key=lambda r:-r[0])[:60]
 def climb(n,l,m,sec,W,seed,spans,top=48):
     """the starts from the best cores of 2m queens for the lines l; spans: what has been rated before (it is not rated again) -> new starts, weight of the best core, best span of a known start met again"""
-    k=(n-1)//4; r,kind,p,e,lu,lv,lm,_,_=l; q=k-p; o=subprocess.run([B+'yadro_mc',str(m),str(sec),str(W),str(seed),'2000'],input=' '.join(map(str,(k,2*p+2,2*q+1,2*p,2*q-1,*e,*lu,*lv,*lm))),capture_output=True,text=True).stdout; C=[]
+    k=(n-1)//4; r,kind,p,e,lu,lv,lm,_,_=l; q=k-p; o=subprocess.run([B+'yadro_mc',str(m),str(sec),str(W),str(seed),'2000'],input=' '.join(map(str,(k,2*p+2,2*q+1,2*p,2*q-1,*e,*lu,*lv,*lm))),capture_output=True,text=True); early=float(o.stderr.split()[0])<.9*sec if o.stderr.split() else False; o=o.stdout; C=[]
     for z in (x.split() for x in o.split('\n') if x): v=list(map(int,z[1:])); C.append((float(z[0]),[(v[j],v[j+1]) for j in range(0,len(v),2)]))
     box=lambda Q:({abs(x) for x,_ in Q},{abs(y) for _,y in Q},{abs(y-x) for x,y in Q},{abs(x+y) for x,y in Q}); G=[(s,P,box(P)) for s,P in middles(n,l)]; A=[]
     for w,Q in C[:2000 if kind=='centre' else 150]:
@@ -44,7 +44,7 @@ def climb(n,l,m,sec,W,seed,spans,top=48):
         if len(D)>=top: break
     R=lp(k,[c[4:7] for _,c in D],2,W); ease=(C[0][0]+max(s for s,_,_ in G)) if C and G else None                # the stand-in for the centre queen counts too (board 1417: core -5, stand-in -19)
     for j in R: spans[D[j][0]]=R[j][0]
-    return sorted(((R[j][0],D[j][1]) for j in R),key=cost),ease,again
+    return sorted(((R[j][0],D[j][1]) for j in R),key=cost),ease,again,early
 def improve(n,W,sec,most,near):
     t=time.time(); L=lines(n,W); f=Z+f'nachala/{n}.pkl'; os.makedirs(Z+'nachala',exist_ok=True); S=pickle.load(open(f,'rb')) if os.path.exists(f) else []
     if not S and L and L[0][0]<=most:                                            # the usual starts first: they have the small cores (4-8 queens), which are not looked for here; board 1369: 208 with one of them, 298 without
@@ -60,7 +60,8 @@ def improve(n,W,sec,most,near):
                 if best-l[0]<near or l[0]>most+10: continue
                 runs=was['runs'].setdefault((i,m),[])
                 if done(runs,m): continue
-                R,w,again=climb(n,l,m,sec*(1+turn),W,11+17*len(runs)+m,was['spans']); runs.append(w); pickle.dump(was,open(g,'wb')); x=R[0][0] if R else 9999
+                R,w,again,early=climb(n,l,m,sec*(1+turn)*(2 if m>6 else 1),W,11+17*len(runs)+m,was['spans']); runs+=[w]*(4 if early else 1);      # early: the best core was reached from eight different first cores, the size is exhausted
+                pickle.dump(was,open(g,'wb')); x=R[0][0] if R else 9999
                 say(f'    {n} set {i+1} (lines {l[0]:.0f}), core of {2*m} queens:',f'span {x:.0f}' if R else 'nothing new',f'(known before: {again:.0f})' if again<9999 else '',f'   <<< better than {best:.0f}' if x<best-.5 else '',f'weight {w:.0f}, best {max(z for z in runs if z is not None):.0f}' if w is not None else '','| this size is exhausted' if done(runs,m) else '')
                 if R:
                     S=sorted(S+R[:6],key=cost)[:12]; x=min(z[0] for z in S); log_.append(f'{i}/{2*m}:{R[0][0]:.0f}')

@@ -85,3 +85,66 @@ python3 terminated by signal TERM.
 python3 terminated by signal TERM.
 16:30:21 === 1369: lines 172, start 208; sets of lines: 172 210 211 211 211 215 217 237
 16:30:29     1369 set 1 (lines 172), core of 10 queens: nothing new   weight -215, best -215 | this size is exhausted
+16:30:42     1369 set 1 (lines 172), core of 14 queens: span 484 (known before: 309)  weight -39, best -39 
+16:30:54     1369 set 1 (lines 172), core of 16 queens: span 312   weight -43, best -39 
+16:31:16     1369 set 1 (lines 172), core of 14 queens: span 416 (known before: 312)  weight -41, best -39 
+16:31:38     1369 set 1 (lines 172), core of 16 queens: span 272   weight -30, best -30 
+16:32:07     1369 set 1 (lines 172), core of 14 queens: span 290 (known before: 309)  weight -39, best -39 
+16:32:35     1369 set 1 (lines 172), core of 16 queens: span 310 (known before: 310)  weight -39, best -30 
+16:32 1369 lines 172 start 208 -> 208 0/14:484 0/16:312 0/14:416 0/16:272 0/14:290 0/16:310 193s
+16:32:35 === 1417: lines 171, start 219; sets of lines: 171 208 216 279 279 279 279 394
+16:32:49     1417 set 1 (lines 171), core of 10 queens: span 261 (known before: 235)  weight -8, best -8 | this size is exhausted
+16:33:03     1417 set 1 (lines 171), core of 12 queens: span 223 (known before: 219)  weight -5, best -5 | this size is exhausted
+16:33:17     1417 set 1 (lines 171), core of 14 queens: span 223   weight -4, best -4 
+16:33:30     1417 set 1 (lines 171), core of 16 queens: span 219   weight -6, best -6 
+16:33:52     1417 set 1 (lines 171), core of 14 queens: span 218 (known before: 220)    <<< better than 219 weight -5, best -4 
+16:34:14     1417 set 1 (lines 171), core of 16 queens: span 219   weight -5, best -5 
+16:34:44     1417 set 1 (lines 171), core of 14 queens: span 221 (known before: 220)  weight -4, best -4 
+16:35:13     1417 set 1 (lines 171), core of 16 queens: span 222   weight -6, best -5 
+16:35 1417 lines 171 start 219 -> 218 0/10:261 0/12:223 0/14:223 0/16:219 0/14:218 0/16:219 0/14:221 0/16:222 158s
+16:37:05 === 1389: lines 177, start 178; sets of lines: 177 178 218 218 218 222 223 224
+16:37 1389 lines 177 start 178 -> 178  112s
+16:37:52 === 1333: lines 138, start 138; sets of lines: 138 138 366
+16:37 1333 lines 138 start 138 -> 138  47s
+16:38:34 === 1341: lines 128, start 137; sets of lines: 128 139 140 140 147 150 150 226
+16:38:47     1341 set 1 (lines 128), core of 10 queens: span 161   weight -12, best -12 
+16:38:59     1341 set 1 (lines 128), core of 12 queens: span 150   weight -2, best -2 
+16:39:10     1341 set 1 (lines 128), core of 14 queens: span 149   weight -5, best -5 
+16:39:22     1341 set 1 (lines 128), core of 16 queens: span 149   weight -6, best -6 
+16:39 1341 lines 128 start 137 -> 137 0/10:161 0/12:150 0/14:149 0/16:149 91s
+16:40:05 === 1361: lines 121, start 137; sets of lines: 121 137 137 139 148 253 253 257
+16:40:17     1361 set 1 (lines 121), core of 10 queens: span 137   weight -3, best -3 
+16:40:30     1361 set 1 (lines 121), core of 12 queens: span 136     <<< better than 137 weight -3, best -3 
+16:40:42     1361 set 1 (lines 121), core of 14 queens: span 136     <<< better than 137 weight -3, best -3 
+16:40:55     1361 set 1 (lines 121), core of 16 queens: span 136   weight -3, best -3 
+16:40 1361 lines 121 start 137 -> 136 0/10:137 0/12:136 0/14:136 0/16:136 93s
+16:43:34 === 1457: lines 122, start 137; sets of lines: 122 136 136 223 224 224 224 230
+16:44:23     1457 set 1 (lines 122), core of 10 queens: span 138   weight -1, best -1 
+16:45:01     1457 set 1 (lines 122), core of 12 queens: span 136   weight -1, best -1 
+16:45:18     1457 set 1 (lines 122), core of 14 queens: span 135     <<< better than 137 weight 0, best 0 
+16:45:34     1457 set 1 (lines 122), core of 16 queens: span 137   weight -2, best -2 
+16:45 1457 lines 122 start 137 -> 135 0/10:138 0/12:136 0/14:135 0/16:137 279s
+16:47:30 === 1473: lines 151, start 149; sets of lines: 151 209 294
+16:47 1473 lines 151 start 149 -> 149  116s
+16:50:16 === 1553: lines 133, start 151; sets of lines: 133 137 311 362
+16:50:48     1553 set 1 (lines 133), core of 10 queens: span 152   weight -2, best -2 
+16:51:09     1553 set 1 (lines 133), core of 12 queens: span 150   weight -3, best -3 
+16:52:16     1553 set 1 (lines 133), core of 14 queens: span 148     <<< better than 149 weight -4, best -4 
+16:52:38     1553 set 1 (lines 133), core of 16 queens: span 149   weight -5, best -5 
+16:52:58     1553 set 2 (lines 137), core of 10 queens: span 162   weight -10, best -10 
+16:53:16     1553 set 2 (lines 137), core of 12 queens: span 162   weight -7, best -7 
+16:53:34     1553 set 2 (lines 137), core of 14 queens: span 163   weight -7, best -7 
+16:54:06     1553 set 2 (lines 137), core of 16 queens: span 166   weight -5, best -5 
+16:54 1553 lines 133 start 151 -> 147 0/10:152 0/12:150 0/14:148 0/16:149 1/10:162 1/12:162 1/14:163 1/16:166 396s
+16:56:57 === 1593: lines 130, start 148; sets of lines: 130 130 137 137 242 242 270 271
+python3 terminated by signal TERM.
+--- ускоренная версия
+16:59:02 === 1341: lines 128, start 137; sets of lines: 128 139 140 140 147 150 150 226
+16:59:06     1341 set 1 (lines 128), core of 10 queens: span 241 (known before: 161)  weight -25, best -12 
+16:59:17     1341 set 1 (lines 128), core of 12 queens: span 161 (known before: 150)  weight -15, best -2 
+16:59:33     1341 set 1 (lines 128), core of 14 queens: span 150 (known before: 146)  weight -18, best -5 
+16:59:49     1341 set 1 (lines 128), core of 16 queens: span 149   weight -20, best -6 
+16:59 1341 lines 128 start 137 -> 137 0/10:241 0/12:161 0/14:150 0/16:149 48s
+16:59:49 === 1361: lines 121, start 136; sets of lines: 121 137 137 139 148 253 253 257
+16:59:54     1361 set 1 (lines 121), core of 10 queens: span 137 (known before: 137)  weight -15, best -3 
+17:00:05     1361 set 1 (lines 121), core of 12 queens: span 138 (known before: 136)  weight -16, best -3 

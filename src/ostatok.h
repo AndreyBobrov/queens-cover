@@ -26,7 +26,7 @@ struct Ostatok{
     auto row=[](int r){return (size_t)r*(r+1)/2;};                                            // S: lower triangle, row after row
     const int*eU=eu.data(),*eV=ev.data(),*eS=es.data(),*eD=ed.data();
     auto fill_z=[&](const vector<double>&A,const vector<double>&B){const double*pa=A.data(),*pb=B.data(),*pm=pb+nv;double*o=z.data();for(int e=0;e<E;e++)o[e]=pa[eU[e]]+pb[eV[e]]+pm[eS[e]]+pm[eD[e]];};
-    auto dual=[&](const vector<double>&A,const vector<double>&B){fill_z(A,B);double f=0;const double*o=z.data();for(int e=0;e<E;e++)f+=log(1+exp(std::min(o[e],600.)));for(int i=0;i<nu;i++)f-=A[i]*tu[i]-.5*mu*A[i]*A[i];for(int j=0;j<nv;j++)f-=B[j]*tv[j]-.5*mu*B[j]*B[j];for(int q=0;q<nm;q++)f-=B[nv+q]*cap[ml[q]]-.5*mu*B[nv+q]*B[nv+q];return f;};
+    auto dual=[&](const vector<double>&A,const vector<double>&B){fill_z(A,B);double f=0;const double*o=z.data();for(int e=0;e<E;e++)f+=o[e]>35?o[e]:log(1+exp(o[e]));      /* cutting o at 600 instead made the value fall without end: a long step then looked good and a possible start came out impossible (board 1277) */ for(int i=0;i<nu;i++)f-=A[i]*tu[i]-.5*mu*A[i]*A[i];for(int j=0;j<nv;j++)f-=B[j]*tv[j]-.5*mu*B[j]*B[j];for(int q=0;q<nm;q++)f-=B[nv+q]*cap[ml[q]]-.5*mu*B[nv+q]*B[nv+q];return f;};
     // cheap start: iterative scaling with p = q/(1+q)
     { vector<double> q(E),su(nu),sb(n);fill_z(a,b);for(int e=0;e<E;e++)q[e]=exp(std::min(z[e],30.)); auto lim=[](double r){return std::min(20.,std::max(.05,r));};
       for(int t=0;t<sweeps;t++){ std::fill(su.begin(),su.end(),0.);for(int e=0;e<E;e++)su[eU[e]]+=q[e]/(1+q[e]);for(int i=0;i<nu;i++){su[i]=lim(tu[i]/su[i]);a[i]+=log(su[i]);}for(int e=0;e<E;e++)q[e]*=su[eU[e]];
