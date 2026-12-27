@@ -626,3 +626,7 @@ found 0 [] open [1277, 1361, 1473, 1509, 1553, 1593, 1601, 2033]
 23:03 1277 no visit 2 start 2 span 149 turns 0.04 good 4376 completed 0 solutions 0 | starts 0s, all 76s
 23:05 1277 no visit 3 start 3 span 147 turns 0.02 good 4301 completed 0 solutions 0 | starts 0s, all 76s
 23:05 1277 FOUND visit 4 start 1 span 149 turns 0.04 good 773 completed 0 solutions 3 | starts 0s, all 14s
+23:06 1473 no visit 2 start 2 span 149 turns 0.67 good 1957 completed 0 solutions 0 | starts 0s, all 76s
+23:08 1561 no visit 2 start 2 span 169 turns 0.13 good 4154 completed 2 solutions 0 | starts 0s, all 76s
+23:09 1561 no visit 3 start 3 span 170 turns 0.13 good 4381 completed 0 solutions 0 | starts 0s, all 76s
+23:10 1561 FOUND visit 4 start 1 span 167 turns 0.13 good 3974 completed 0 solutions 1 | starts 0s, all 74s
