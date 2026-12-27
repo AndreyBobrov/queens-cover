@@ -56,6 +56,7 @@ def third(n,lo=2.2,hi=6.5,ways=40,keep=6,w=1):
             out+=[C[i] for i in sorted(W,key=lambda i:W[i][0])[:keep]]
     return [c for c in out if parity(k,c)]
 THIRD=float(os.environ.get('THIRD','75'))                                     # below this span the third kind is used alone
+MC=float(os.environ.get('MC','8')) if os.path.exists(B+'yadro_mc') else 0          # seconds of local search for larger cores
 ENDS=float(os.environ.get('ENDS','4'))                                         # what a loose end costs, in units of the span: board 1201 lost 20 complete solutions with 5 ends, then the 5th one with 4 ends gave queens
 READY=all(os.path.exists(B+x) for x in ('linii','mesta','uzly','ocenka2'))
 def third_empty(n,w=1,shapes=60,ways=12,keep=6):
@@ -95,6 +96,10 @@ def starts(n,w,sets=4,sec=3,rate=60):
         (r,kind,p,e,lu,lv,lm,_,_),m=a; q=k-p; o=subprocess.run([B+'uzly',str(m),'3000']+(['7',str(sec)] if m==5 else []),input=' '.join(map(str,(0,k,2*p+2,2*q+1,2*p,2*q-1,*e))),capture_output=True,text=True).stdout; R=[]
         for z in (list(map(int,l.split())) for l in o.split('\n') if l): Q=[(z[j],z[j+1]) for j in range(1,len(z),2)]; R.append((usual*len(Q)+sum(lu[abs(y-x)]+lv[abs(x+y)]+lm[abs(x)]+lm[abs(y)] for x,y in Q),Q))
         return R
+    def climbed(a):                                                             # yadro_mc: larger cores by local search, MC seconds each; board 1277: span 213 instead of 298
+        (r,kind,p,e,lu,lv,lm,_,_),m=a; q=k-p; o=subprocess.run([B+'yadro_mc',str(m),str(MC),'1','7','400'],input=' '.join(map(str,(k,2*p+2,2*q+1,2*p,2*q-1,*e,*lu,*lv,*lm))),capture_output=True,text=True).stdout; R=[]
+        for z in (l.split() for l in o.split('\n') if l): v=list(map(int,z[1:])); Q=[(v[j],v[j+1]) for j in range(0,len(v),2)]; R.append((float(z[0])-2*log(turns(Q)),Q))
+        return R
     def middles(l):
         if l[1]!='empty': return [(0,[])]
         o=subprocess.run([B+'mesta',str(n),H+'/zamena.txt','20','300'],input=' '.join(l[7])+'\n'+' '.join(map(str,l[8]))+'\n',capture_output=True,text=True).stdout; R=[]
@@ -102,15 +107,19 @@ def starts(n,w,sets=4,sec=3,rate=60):
         return R
     out=[]
     with ThreadPoolExecutor(w) as ex:
-        K=list(ex.map(cores,[(l,m) for l in L for m in (2,3,4,5)])); M=list(ex.map(middles,L))
+        K=list(ex.map(cores,[(l,m) for l in L for m in (2,3,4,5)])); M=list(ex.map(middles,L)); X=list(ex.map(climbed,[(l,m) for l in L for m in (5,6,7)])) if MC else []
         for i,l in enumerate(L):
-            C=sorted((c for r in K[4*i:4*i+4] for c in r),key=lambda c:-c[0]-2*log(turns(c[1])))[:80]; G=[(s,Q,box(Q)) for s,Q in M[i]]; mine=[]
+            C=sorted((c for r in K[4*i:4*i+4]+X[3*i:3*i+3] for c in r),key=lambda c:-c[0]-2*log(turns(c[1])))[:240 if X else 80]; had=set(); G=[(s,Q,box(Q)) for s,Q in M[i]]; mine=[]
             for s,Q in C:
                 b=box(Q)
                 for t,P,d in G:
                     if any(x&y for x,y in zip(b,d)): continue
                     c=start(k,l[2],l[3],Q+P)
-                    if c and parity(k,c): mine.append((s+t+2*log(turns(Q+P)),len(mine),c))
+                    if not c: continue
+                    key=(tuple(sorted(c[4])),tuple(sorted(c[5])),tuple(sorted(c[6])))                # the same numbers are the same start
+                    if key in had: continue
+                    had.add(key)
+                    if parity(k,c): mine.append((s+t+2*log(turns(Q+P)),len(mine),c))
             out+=sorted(mine,reverse=True)[:rate]
         def span(z):
             c=z[2]; o=subprocess.run([B+'ocenka2','2'],input=f'0 {k} {f(c[4])} {f(c[5])} {f(c[6])}\n',capture_output=True,text=True).stdout.split(); g=[x for x in map(float,o[4:]) if x]
