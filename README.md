@@ -4,13 +4,13 @@
 How few queens can occupy or attack every square of an n×n board? For n = 4k+1 at least (n+1)/2 are needed (Weakley). **On which boards is (n+1)/2 enough, and is there one method that finds the placements?** Each board is a separate task, and an answer can be checked in seconds, so anyone can join, with or without an AI agent.
 
 ## Results so far
-Placements of (n+1)/2 queens, which is optimal, for 345 boards. 330 have n = 4k+1:
+Placements of (n+1)/2 queens, which is optimal, for 346 boards. 331 have n = 4k+1:
 
-**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-1273, 1281-1365, 1373-1385, 1393-1413, 1421-1433, 1441, 1449-1469, 1477-1493, 1505, 1509, 1517, 1525-1537, 1545, 1553, 1565, 1581, 1585, 1601, 1645, 1677, 1689, 1765, 1789, 1981, 1993** (ranges in steps of 4; files in [rezultaty](rezultaty))
+**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-1273, 1281-1365, 1373-1385, 1393-1413, 1421-1433, 1441, 1449-1469, 1477-1493, 1505, 1509, 1517, 1525-1537, 1545, 1553, 1565, 1581, 1585, 1593, 1601, 1645, 1677, 1689, 1765, 1789, 1981, 1993** (ranges in steps of 4; files in [rezultaty](rezultaty))
 
 The other 15 have n = 4k+3: **211**, **223**, **271**, **295**, **311**, **315**, **323**, **327**, **331**, **347**, **355**, **363**, **367**, **431** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 1273 is now covered**; the first open one is 1277. The largest solved board is 1993. See [BOARDS.md](BOARDS.md).
 
-We did not find these 345 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
+We did not find these 346 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
 
 The other files in `rezultaty/` are boards that were already known; they served as tests.
 
