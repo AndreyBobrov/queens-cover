@@ -668,3 +668,16 @@ python3 terminated by signal TERM.
 23:02:40     1497 set 4 (lines 205), core of 18 queens: span 302   weight -38, best -38 
 23:04:16     1497 set 1 (lines 197), core of 14 queens: span 263 (known before: 263)  weight -30, best -30 
 23:05:51     1497 set 1 (lines 197), core of 16 queens: span 264 (known before: 265)  weight -32, best -32 
+23:07:26     1497 set 1 (lines 197), core of 18 queens: span 270   weight -34, best -34 
+23:09:02     1497 set 2 (lines 201), core of 14 queens: span 284 (known before: 282)  weight -31, best -31 
+23:10:37     1497 set 2 (lines 201), core of 16 queens: span 283   weight -33, best -33 
+23:12:13     1497 set 2 (lines 201), core of 18 queens: span 283   weight -36, best -36 
+23:13:48     1497 set 3 (lines 204), core of 14 queens: span 296 (known before: 293)  weight -34, best -34 
+23:15:23     1497 set 3 (lines 204), core of 16 queens: span 294 (known before: 295)  weight -36, best -35 
+23:16:58     1497 set 3 (lines 204), core of 18 queens: span 296   weight -37, best -37 
+23:18:34     1497 set 4 (lines 205), core of 14 queens: span 298 (known before: 295)  weight -34, best -34 
+23:20:09     1497 set 4 (lines 205), core of 16 queens: span 294 (known before: 295)  weight -35, best -35 
+23:21:45     1497 set 4 (lines 205), core of 18 queens: span 298 (known before: 302)  weight -37, best -37 
+23:21 1497 lines 197 start 267 -> 263 0/10:267 0/12:267 0/14:265 0/16:265 1/10:283 1/12:283 1/14:284 1/16:283 2/10:295 2/12:297 2/14:296 2/16:295 3/10:302 3/12:301 3/14:295 3/16:296 0/14:263 0/16:264 0/18:263 1/14:284 1/16:279 1/18:285 2/14:297 2/16:295 2/18:291 3/14:301 3/16:295 3/18:302 0/14:263 0/16:264 0/18:270 1/14:284 1/16:283 1/18:283 2/14:296 2/16:294 2/18:296 3/14:298 3/16:294 3/18:298 2323s
+23:21:45 === 1661: lines 212, start 210; sets of lines: 212 212 212
+23:21 1661 lines 212 start 210 -> 210  0s
