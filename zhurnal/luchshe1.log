@@ -41,3 +41,15 @@ python3 terminated by signal TERM.
 16:17:47     1277 set 2 (lines 120), core of 10 queens: nothing new   
 16:17:57     1277 set 2 (lines 120), core of 12 queens: span 321   
 16:18:08     1277 set 2 (lines 120), core of 14 queens: span 222   
+16:18:19     1277 set 2 (lines 120), core of 16 queens: span 167   
+16:18:37     1277 set 1 (lines 120), core of 12 queens: nothing new (known before: 262)  | this size is exhausted
+16:18:56     1277 set 1 (lines 120), core of 14 queens: span 163 (known before: 263)  
+16:19:14     1277 set 1 (lines 120), core of 16 queens: span 163   
+16:19:32     1277 set 2 (lines 120), core of 12 queens: nothing new (known before: 321)  | this size is exhausted
+16:19:51     1277 set 2 (lines 120), core of 14 queens: span 196 (known before: 222)  
+16:20:10     1277 set 2 (lines 120), core of 16 queens: span 183   
+16:20:36     1277 set 1 (lines 120), core of 14 queens: span 174 (known before: 163)  | this size is exhausted
+16:21:03     1277 set 1 (lines 120), core of 16 queens: span 174 (known before: 695)  
+16:21:30     1277 set 2 (lines 120), core of 14 queens: span 216 (known before: 196)  | this size is exhausted
+python3 terminated by signal TERM.
+16:21:55 === 1277: lines 120, start 156; sets of lines: 120 120 165 272 399
