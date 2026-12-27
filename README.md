@@ -4,13 +4,13 @@
 How few queens can occupy or attack every square of an n×n board? For n = 4k+1 at least (n+1)/2 are needed (Weakley). **On which boards is (n+1)/2 enough, and is there one method that finds the placements?** Each board is a separate task, and an answer can be checked in seconds, so anyone can join, with or without an AI agent.
 
 ## Results so far
-Placements of (n+1)/2 queens, which is optimal, for 303 boards. 288 have n = 4k+1:
+Placements of (n+1)/2 queens, which is optimal, for 305 boards. 290 have n = 4k+1:
 
-**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-1269, 1281, 1289, 1293, 1301-1321, 1329, 1337, 1345, 1357, 1365, 1373, 1385, 1393, 1413, 1421, 1465, 1493, 1525, 1533, 1585, 1677, 1765, 1789** (ranges in steps of 4; files in [rezultaty](rezultaty))
+**205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-1273, 1281, 1289-1321, 1329, 1337, 1345, 1357, 1365, 1373, 1385, 1393, 1413, 1421, 1465, 1493, 1525, 1533, 1585, 1677, 1765, 1789** (ranges in steps of 4; files in [rezultaty](rezultaty))
 
-The other 15 have n = 4k+3: **211**, **223**, **271**, **295**, **311**, **315**, **323**, **327**, **331**, **347**, **355**, **363**, **367**, **431** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 1269 is now covered**; the first open one is 1273. The largest solved board is 1789. See [BOARDS.md](BOARDS.md).
+The other 15 have n = 4k+3: **211**, **223**, **271**, **295**, **311**, **315**, **323**, **327**, **331**, **347**, **355**, **363**, **367**, **431** and **443**, see the section on these boards. Together with earlier work by others, **every board n = 4k+1 up to 1273 is now covered**; the first open one is 1277. The largest solved board is 1789. See [BOARDS.md](BOARDS.md).
 
-We did not find these 303 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
+We did not find these 305 orders in the sources listed below or in web searches on 25-26 December 2026. If you know an earlier placement, please open an issue and it will be credited. Every placement was checked on all squares by two separate programs. Nothing here has been peer reviewed.
 
 The other files in `rezultaty/` are boards that were already known; they served as tests.
 
@@ -73,7 +73,7 @@ Seconds of one processor thread per completed larger class:
 | 1121 | about 7 | 0.06 |
 | 1173 | about 48 | 1 |
 
-Boards 1237, 1257 and 1293 (span 103-110) had resisted an RTX 2080 Ti with swaps; with the exact search a laptop solved each in 4 minutes.
+Boards 1237, 1257, 1273, 1293 and 1297 (span 103-110) had resisted an RTX 2080 Ti with swaps; with the exact search a laptop solved each in 3-4 minutes.
 
 **Hard boards are not special.** The multipliers of the magnitudes have the same profile on all boards, on hard ones it is only taller. **Cards.** The card program exists for OpenGL and for CUDA (`src/karta_cuda.cu`); `src/sobrat.sh` builds everything for the card it finds, `src/arenda.sh` and `src/proverka_gpu.cu` check a rented machine. How the search developed and what did not help: [search-history.md](search-history.md); all experiments with numbers, in Russian: [itogi.md](itogi.md).
 
@@ -146,12 +146,12 @@ Tests of the list: on all boards up to 17 it contains the lines of every orthodo
 ## Join in
 1. Pick a board marked open in [BOARDS.md](BOARDS.md). You may open an issue to say you are working on it.
 2. Build: `src/sobrat.sh` (Linux, g++, Python 3, a graphics card with OpenGL 4.5 or CUDA; no Python packages).
-3. Search: `DFS=1 SBOR=1 STARTS=1 python3 src/noch.py 1273 1 240 240 12345 4 12` (board, hours, seconds of the first and of later visits, seed, threads for collecting and for completing). On a large NVIDIA card `SBOR=2 CHAINS=68`. Boards up to 450 are quicker with `python3 src/pravilo.py`.
-4. Check: `src/dve_proverki.sh rezultaty/q1273_637.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
+3. Search: `DFS=1 SBOR=1 STARTS=1 python3 src/noch.py 1285 1 240 240 12345 4 12` (board, hours, seconds of the first and of later visits, seed, threads for collecting and for completing). On a large NVIDIA card `SBOR=2 CHAINS=68`. Boards up to 450 are quicker with `python3 src/pravilo.py`.
+4. Check: `src/dve_proverki.sh rezultaty/q1285_643.json`, then send the file as a pull request or in an issue. Any method is welcome; only the check matters.
 5. No luck? The settings you tried are useful too. A failed search does not prove that no placement exists.
 
 **Open questions we would like help with**
-- Board 1273 and beyond: completing tight leftovers is the bottleneck now. How can the exact search be made faster or wiser? And which starts have a span below 110 on the boards that are still open?
+- Board 1277 and beyond: completing tight leftovers is the bottleneck now. How can the exact search be made faster or wiser? And which starts have a span below 110 on the boards that are still open?
 - The last possible board seems to be 2345. Can the numerical refutations of the other sets be turned into exact certificates?
 - Boards 79, 87, 95, 103, 111 and 119: can non-orthodox placements of (n+1)/2 queens be excluded without months of SAT solving?
 - Is there an independent proof of the lemma, or a formal one in Lean?
