@@ -1,7 +1,7 @@
 """A long unattended run over many boards n = 4k+1. The graphics card (karta4) collects good leftovers all the time, dostroyka completes the best of those seen so far on the other threads.
 First every board gets one short visit, in the order given; then the boards that came nearest to a solution are visited again, with other starts and seeds, until the time is up.
 usage: noch.py n,n,... hours [first visit, seconds=70] [later visits=150] [seed=1] [threads for karta4: 4, from n = 1500 on 5] [threads for dostroyka: 8 or 7]
-SPANMAX=130: boards whose best start has a larger span are passed over (with DFS=2 on an RTX 2080 Ti boards up to a span of about 120 take a minute or two, none above 125 has been solved). SPANS=file: the spans found are written there, one line "n span" per board, and a board that is known to be too tight is passed over at once.
+SPANMAX=130: boards whose best start has a larger span are passed over (with DFS=2 on an RTX 2080 Ti boards up to a span of about 120 take a minute or two, none above 125 has been solved). PREP=8: the starts are made in advance by 8 threads while the card searches; SPANMORE=155: boards between SPANMAX and this span are tried when nothing roomier is ready. SPANS=file: the spans found are written there, one line "n span" per board, and a board that is known to be too tight is passed over at once.
 FRAC=0.28 with PM=2.3: fewer labels put aside, from a wider pool (0.32 and 2.0-2.08 without).
 CHAINS=n: chains on the card (24 suit a small one, a big one takes hundreds); CARD=n: dostroyka uses the card too, with n chains.
 One line per visit: good leftovers, main class completed (on how many leftovers), full solutions, and whether one of them gave queens. Every placement is checked twice before it is saved."""
@@ -92,6 +92,31 @@ if __name__=='__main__':
             print(time.strftime('%H:%M'),n,'FOUND' if ok else 'no',f"visit {s['visits']} start {i+1} span {r:.0f} turns {turns(c[3]):.2f} good {good} completed {done} solutions {sol} | starts {t1:.0f}s, all {time.time()-t:.0f}s",flush=True)
             if ok: found.append(n); del B_[n]
         except Exception: print(n,'ERROR',traceback.format_exc().replace('\n',' | ')[-600:],flush=True); s['visits']+=1; s['time']+=1e4
+    if os.environ.get('PREP'):                                                  # PREP=threads: the starts of the next boards are made in advance by a thread of their own, so the card never waits for them; they are kept in zhurnal/nachala
+        import pickle
+        top=float(os.environ.get('SPANMAX','1e9')); more=max(top,float(os.environ.get('SPANMORE','0'))); D=H+'/../zhurnal/nachala/'; os.makedirs(D,exist_ok=True); note=os.environ.get('SPANS'); ready={}; state={'busy':True}
+        def prepare():
+            for n in list(B_):
+                if time.time()>end: break
+                try:
+                    known={int(z[0]):float(z[1]) for z in map(str.split,open(note)) if len(z)>1 and z[0].isdigit()} if note and os.path.exists(note) else {}
+                    if known.get(n,0)>more: print(time.strftime('%H:%M'),n,f'tight, passed over: span {known[n]:.0f}, known',flush=True); continue
+                    if os.path.exists(D+f'{n}.pkl'): S=pickle.load(open(D+f'{n}.pkl','rb'))
+                    else: S=starts(n,int(os.environ['PREP']))[:6]; pickle.dump(S,open(D+f'{n}.tmp','wb')); os.rename(D+f'{n}.tmp',D+f'{n}.pkl')
+                    r=min((x[0] for x in S),default=1e9)
+                    if note and n not in known and S: open(note,'a').write(f'{n} {r:.1f}\n')
+                    if r>more: print(time.strftime('%H:%M'),n,f'tight, passed over: span {r:.0f}' if S else 'no starts',flush=True); continue
+                    B_[n]['S']=S; B_[n]['span']=r; ready[n]=r
+                except Exception: print(n,'ERROR',traceback.format_exc().replace('\n',' | ')[-400:],flush=True)
+            state['busy']=False
+        threading.Thread(target=prepare,daemon=True).start()
+        while time.time()<end-20:
+            L=[n for n in list(ready) if n in B_]; new=[n for n in L if not B_[n]['visits'] and ready[n]<=top]
+            if new: go(min(new,key=ready.get),T1)                                  # the roomiest of the new boards
+            elif L: go(min(L,key=lambda n:(B_[n]['time']+T2)*2**(ready[n]/12)/(1+3*B_[n]['sol']+B_[n]['done'])),T2)      # nothing new: the time goes to the hard ones, mostly to the roomier of them and to those that came near
+            elif state['busy']: time.sleep(1)
+            else: break
+        print('found',len(found),found,'open',sorted(n for n in ready if n in B_),flush=True); sys.exit()
     for n in list(B_):
         if time.time()>end-T1: break
         go(n,T1)
