@@ -1,0 +1,26 @@
+16:05:22 === 1277: lines 120, start 174; sets of lines: 120 120 165 272 399
+16:05:34     1277 set 1 (lines 120), core of 10 queens: nothing 
+16:05:48     1277 set 1 (lines 120), core of 12 queens: span 262 
+16:06:03     1277 set 1 (lines 120), core of 14 queens: span 188 
+16:06:17     1277 set 1 (lines 120), core of 16 queens: span 213 
+16:06:29     1277 set 2 (lines 120), core of 10 queens: nothing 
+16:06:44     1277 set 2 (lines 120), core of 12 queens: span 321 
+16:06:59     1277 set 2 (lines 120), core of 14 queens: span 243 
+16:07:13     1277 set 2 (lines 120), core of 16 queens: nothing 
+16:07:26     1277 set 3 (lines 165), core of 10 queens: span 313 
+16:07:40     1277 set 3 (lines 165), core of 12 queens: span 198 
+16:07:55     1277 set 3 (lines 165), core of 14 queens: span 212 
+16:08:10     1277 set 3 (lines 165), core of 16 queens: span 212 
+16:08:37     1277 set 1 (lines 120), core of 12 queens: span 262 
+16:10:15     1277 set 1 (lines 120), core of 14 queens: span 263 
+16:10:42     1277 set 1 (lines 120), core of 16 queens: span 173    <<< better than 174
+16:11:10     1277 set 2 (lines 120), core of 12 queens: span 321 
+16:12:27     1277 set 2 (lines 120), core of 14 queens: span 242 
+16:13:51     1277 set 2 (lines 120), core of 16 queens: span 208 
+16:13 1277 lines 120 start 174 -> 173 0/12:262 0/14:188 0/16:213 1/12:321 1/14:243 2/10:313 2/12:198 2/14:212 2/16:212 0/12:262 0/14:263 0/16:173 1/12:321 1/14:242 1/16:208 520s
+16:13:51 === 1369: lines 172, start 9999; sets of lines: 172 210 211 211 211 215 217 237
+16:14:03     1369 set 1 (lines 172), core of 10 queens: nothing 
+python3 terminated by signal TERM.
+16:14:09 === 1277: lines 120, start 173; sets of lines: 120 120 165 272 399
+16:14:17     1277 set 1 (lines 120), core of 10 queens: nothing 
+16:14:27     1277 set 1 (lines 120), core of 12 queens: span 262 

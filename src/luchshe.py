@@ -40,12 +40,13 @@ def climb(n,l,m,sec,W,seed,top=48):
 def improve(n,W,sec,most,near):
     t=time.time(); L=lines(n,W); f=Z+f'nachala/{n}.pkl'; os.makedirs(Z+'nachala',exist_ok=True); S=pickle.load(open(f,'rb')) if os.path.exists(f) else []
     if not L or L[0][0]>most: print(time.strftime('%H:%M'),n,'lines',round(L[0][0]) if L else 'none','too tight',flush=True); return
-    old=best=min((z[0] for z in S),default=9999); log_=[]
+    old=best=min((z[0] for z in S),default=9999); log_=[]; say=lambda *a: print(time.strftime('%H:%M:%S'),*a,flush=True)
+    say(f'=== {n}: lines {L[0][0]:.0f}, start {best:.0f}; sets of lines:',*[round(l[0]) for l in L])
     for turn in range(2):                                                        # the second round only where much is still to be gained: twice the time
         for i,l in enumerate(L):
             for m in (5,6,7,8) if turn==0 else (6,7,8):
                 if best-l[0]<near or l[0]>most+10: continue
-                R,w=climb(n,l,m,sec*(1+turn),W,11+17*turn)
+                R,w=climb(n,l,m,sec*(1+turn),W,11+17*turn); x=R[0][0] if R else 9999; say(f'    {n} set {i+1} (lines {l[0]:.0f}), core of {2*m} queens:',f'span {x:.0f}' if R else 'nothing',f'   <<< better than {best:.0f}' if x<best-.5 else '')
                 if R:
                     S=sorted(S+R[:6],key=cost)[:12]; x=min(z[0] for z in S); log_.append(f'{i}/{2*m}:{R[0][0]:.0f}')
                     if x<best-.5: best=x; pickle.dump(S,open(f+'.tmp','wb')); os.rename(f+'.tmp',f); note('tesnota.txt',n,best); os.environ.get('SEND') and subprocess.run(os.environ['SEND'].split()+[str(n)],capture_output=True)
