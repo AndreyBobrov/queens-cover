@@ -5,6 +5,7 @@
 // DFS=1: the threads complete the main class by exact search (perebor_ostatka.h) instead of swaps, 50-100 times faster on tight boards; DLIM nodes per start (5000), DBETA weight of ln p (5)
 // DFS=2: the same by perebor2.h (method by Google Gemini), faster still and able to complete tight leftovers; DLIM dead ends per start (40), DBETA weight of the odds (5; 8 finds the same completions again and again), JIT noise in the choice of the next item (0.025; 0: quicker, on fewer leftovers)
 // args: file seconds threads [leftovers=2*threads BUD=400000 g=0.45 T=0.80 eta=0.025 seed=1]     output as karta4; MORE=1 goes on after a solution, on the same leftover too, with VAR endings each
+// DFS=2 with CARD=warps (CUDA only, 2720 on an RTX 2080 Ti): the card searches too, on the CTOP (24) best leftovers, and hands its completions over to the threads
 // CARD=chains: the graphics card works on the same leftovers with that many chains (stage 2 of karta_shader.h), the threads do the endings of its finds first and otherwise go on as before
 #define RG_KIND static thread_local
 #define main peel_main
@@ -12,6 +13,7 @@
 #undef main
 #ifdef CUDA
 #include "karta_cuda.h"
+#include "karta_perebor.h"
 #else
 #include "karta_shader.h"
 #endif
@@ -57,7 +59,7 @@ int main(int ac,char**av){
       if(G.bad){ if(had.empty()&&e>=hard_try-1)break; continue; } if(!had.insert(G.own).second)continue; std::lock_guard<std::mutex> q(out); if(stop)break; if(had.size()==1)found++; printf("FOUND sec=%.2f finished on the processor, span %.0f, ending %zu\n",el(),l.sp,had.size());
       for(auto&p:l.first)printf("%d %d\n",p.first,p.second); for(auto&p:mid)printf("%d %d\n",p.first,p.second); for(int i=0;i<G.h;i++)printf("%d %d\n",G.X[i],G.Y[i]); puts(""); fflush(stdout); if(!more){stop=true;break;} }
     return (int)had.size(); };
-  std::deque<std::pair<std::shared_ptr<Rest>,Pairs>> ends; std::mutex em; const int DFSM=env("DFS",0); const long DLIM=env("DLIM",DFSM==2?40:5000); const double DBETA=env("DBETA",5),JIT=env("JIT",.025); std::atomic<long> nodes{0},starts{0},same{0},cutoff{0},lows[65]={}; std::atomic<long> csteps{0},ctries{0},c_ok{0},cbad{0}; const int CARD=env("CARD",0);
+  std::deque<std::pair<std::shared_ptr<Rest>,Pairs>> ends; std::mutex em; const int DFSM=env("DFS",0); const long DLIM=env("DLIM",DFSM==2?40:5000); const double DBETA=env("DBETA",5),JIT=env("JIT",.025); std::atomic<long> nodes{0},starts{0},same{0},cutoff{0},lows[65]={}; std::atomic<long> csteps{0},ctries{0},c_ok{0},cbad{0}; const int CARD=env("CARD",0); vector<std::shared_ptr<Rest>> act_;
   auto one_ending=[&]{ std::pair<std::shared_ptr<Rest>,Pairs> e; { std::lock_guard<std::mutex> q(em); if(ends.empty())return false; e=std::move(ends.front()); ends.pop_front(); } endings(*e.first,e.second); return true; };
   // the graphics card: every chain takes the least tried of the best leftovers, makes BUD moves at most, and hands a completed main class over to the threads
   auto card=[&]{ rg.seed(seed*7777777ull+5); const int ST=max(400,(int)env("CARDST",1600)/400*400); const double PEN=env("CARDPEN",1500);
@@ -77,6 +79,16 @@ int main(int ac,char**av){
       for(int i=0;i<n;i++){ auto q=B.hit(i); auto l=sl[q.first]; if(!l)continue; sl[q.first].reset(); vector<int> t(KK,0); for(int j=0;j<h;j++){ const int x=l->Uh[j],y=l->Vh[q.second[j]]; t[(x+y)/2]++; t[abs(x-y)/2]++; } bool ok=true; for(int m=0;m<=k;m++)ok&=l->h[m]?t[m]==l->rest[m]:t[m]<=l->rest[m]; if(!ok){cbad++;continue;}
         c_ok++; big_ok++; if(!l->hits++)distinct++; if(tune)continue; Pairs p; for(int j=0;j<h;j++)p.push_back({l->Uh[j],l->Vh[q.second[j]]}); if(!linked_ok(l->N,l->first,&p)){badmain++;continue;} std::lock_guard<std::mutex> g(em); ends.push_back({l,p}); }
       for(int c:act)if(sl[c]&&used[c]>=BUD)sl[c].reset(); } };
+#if defined(CUDA)&&!defined(NOPEREBOR)
+  auto card2=[&]{ const int CTOP=env("CTOP",24),RUNS=env("RUNS",8); if(const char*e=gp_open(CARD,CTOP)){ fprintf(stderr,"%s\n",e); return; } vector<std::shared_ptr<Rest>> cur; std::map<Rest*,std::pair<std::shared_ptr<Rest>,GpTask>> known; uint32_t q=seed*1000u; double cst=0;
+    while(!stop&&el()<lim){ vector<std::shared_ptr<Rest>> now; { std::lock_guard<std::mutex> g(pool); for(size_t i=0;i<R.size()&&(int)now.size()<CTOP;i++)now.push_back(R[i]); } if(now.empty()){ std::this_thread::sleep_for(std::chrono::milliseconds(100)); continue; }
+      if(now!=cur){ if(known.size()>300)known.clear(); vector<std::shared_ptr<Rest>> use; vector<GpTask> T; for(auto&l:now){ auto&k=known[l.get()]; if(!k.first){ prepare(*l); static Dfs2 d; d.init(*l,.001); k.first=l; k.second={d.n,d.hard,d.items,{},d.av0}; for(auto&o:d.ops)k.second.op.push_back({{o.it[0],o.it[1],o.it[2],o.it[3]},{o.bit[0],o.bit[1],o.bit[2],o.bit[3]},o.r,o.c,o.p}); } if(gp_fits(k.second)){use.push_back(l);T.push_back(k.second);} } cur=now; act_=use; if(T.empty()){ std::this_thread::sleep_for(std::chrono::milliseconds(200)); continue; } if(const char*e=gp_load(T)){ fprintf(stderr,"%s\n",e); return; } }
+      if(act_.empty()){ std::this_thread::sleep_for(std::chrono::milliseconds(200)); continue; } vector<GpHit> H; long s0=0,n0=0; const double z=el(); if(const char*e=gp_batch(++q,RUNS,DLIM,DBETA,JIT,H,s0,n0)){ fprintf(stderr,"%s\n",e); return; } cst+=el()-z; ctries+=s0; csteps+=n0;
+      for(auto&h:H){ auto&l=act_[h.task]; const int n=l->Uh.size(); vector<int> t(l->k+1,0),used(n,0); bool good=true; uint64_t key=1469598103934665603ull; for(int r=0;r<n&&good;r++){ const int c=h.pick[r]; if(c<0||c>=n||used[c]++){good=false;break;} const int x=l->Uh[r],y=l->Vh[c]; t[(x+y)/2]++; t[abs(x-y)/2]++; key=(key^(c+1))*1099511628211ull; } for(int m=1;m<=l->k&&good;m++)good=l->h[m]?t[m]==l->rest[m]:t[m]<=l->rest[m]; if(!good){cbad++;continue;}
+        { std::lock_guard<std::mutex> g(l->mx); if(!l->seen.insert(key).second){same++;continue;} } c_ok++; big_ok++; if(!l->hits++)distinct++; if(tune)continue; Pairs p; for(int r=0;r<n;r++)p.push_back({l->Uh[r],l->Vh[h.pick[r]]}); if(!linked_ok(l->N,l->first,&p)){badmain++;continue;} std::lock_guard<std::mutex> g(em); if(ends.size()<2000)ends.push_back({l,p}); } } };
+#else
+  auto card2=[&]{ fprintf(stderr,"DFS=2 on the card needs CUDA\n"); };
+#endif
   auto work=[&](int w){ rg.seed(seed*1000003ull+w*7919ull+17); while(!stop&&el()<lim){ if(one_ending())continue; if(w>=T){ std::this_thread::sleep_for(std::chrono::milliseconds(5)); continue; } auto lp=pick(); if(!lp){ std::this_thread::sleep_for(std::chrono::milliseconds(200)); continue; } Rest&l=*lp; prepare(l); tries++;
       if(DFSM){ auto by=[&](auto*kind){ typedef std::remove_pointer_t<decltype(kind)> D_; static thread_local std::map<Rest*,std::pair<std::shared_ptr<Rest>,std::unique_ptr<D_>>> D; if(D.size()>30)D.clear(); auto&q=D[&l]; if(!q.second){q.first=lp;q.second=std::make_unique<D_>();q.second->init(l,.001); if constexpr(std::is_same_v<D_,Dfs2>){q.second->jit=JIT;cutoff+=q.second->cut;}}
           D_&d=*q.second; const double z=el(); while(!stop&&el()<lim&&el()-z<.1){ const bool ok=d.run(DBETA,DLIM); nodes+=d.nodes; starts++; if constexpr(std::is_same_v<D_,Dfs2>)lows[min(64,d.low)]++; if(!ok)continue; Pairs mid; for(int r=0;r<d.n;r++)mid.push_back({l.Uh[r],l.Vh[d.pick[r]]}); vector<int> t(l.k+1,0),used(d.n,0); for(auto&p:mid){t[(p.first+p.second)/2]++;t[abs(p.first-p.second)/2]++;} bool good=true; for(int r=0;r<d.n;r++)good&=!used[d.pick[r]]++; for(int m=1;m<=l.k;m++)good&=l.h[m]?t[m]==l.rest[m]:t[m]<=l.rest[m]; if(!good){cbad++;continue;}
@@ -91,10 +103,11 @@ int main(int ac,char**av){
         if(tune?env("AGAIN",0)>0:more){ F.rebuild(); for(int q=0;q<200;q++)F.step(); steps+=200; again=true; } }       // MORE: the same chain goes on to another solution of the same leftover
       if(keep&&cnt>50){ std::lock_guard<std::mutex> q(l.mx); const double w=1./++l.learned; for(int m=1;m<=l.k;m++)l.g[m]=l.learned==1?sum[m]/cnt:(1-w)*l.g[m]+w*sum[m]/cnt; }   // KEEP: later attempts start from the multipliers learned on this leftover
     } };
-  vector<std::thread> th; for(int i=0;i<(CARD?max(T,1):T);i++)th.emplace_back(work,i); if(CARD)th.emplace_back(card); std::thread reader; if(follow)reader=std::thread([&]{ while(!stop&&el()<lim){ std::this_thread::sleep_for(std::chrono::milliseconds(300)); read(); } }); for(auto&t:th)t.join(); if(follow){ stop=true; reader.join(); } if(R.empty()){puts("NONE");return 1;}
+  vector<std::thread> th; for(int i=0;i<(CARD?max(T,1):T);i++)th.emplace_back(work,i); if(CARD){ if(DFSM==2)th.emplace_back(card2); else th.emplace_back(card); } std::thread reader; if(follow)reader=std::thread([&]{ while(!stop&&el()<lim){ std::this_thread::sleep_for(std::chrono::milliseconds(300)); read(); } }); for(auto&t:th)t.join(); if(follow){ stop=true; reader.join(); } if(R.empty()){puts("NONE");return 1;}
   if(!vers.empty())fprintf(stderr,"links: dropped leftovers %ld of %zu, completed main classes %ld of %ld\n",(long)badleft,all,(long)badmain,(long)big_ok);
   if(DFSM)fprintf(stderr,"exact search: %ld starts, %.1f million nodes, %.2f M per s, main class completed %ld, the same again %ld, wrong %ld, pairs without a place %ld, thread seconds per completion %.2f\n",(long)starts,nodes/1e6,nodes/1e6/el(),(long)big_ok,(long)same,(long)cbad,(long)cutoff,T*el()/max(1L,(long)big_ok));
   if(DFSM==2){ long all=0,c=0; for(auto&x:lows)all+=x; string t; const double Q[6]={.5,.1,.01,.001,.0001,.00001}; for(int q=0;q<6;q++){ c=0; int i=0; for(;i<64;i++){c+=lows[i]; if(c>=Q[q]*all)break;} t+=" "+to_string(i); } fprintf(stderr,"pairs still open at the best moment of a start: median, best 1/10, 1/100, 1/1000, 1e-4, 1e-5:%s\n",t.c_str()); }
-  if(CARD)fprintf(stderr,"card: %d chains, attempts %ld, main class completed %ld, %.1f million moves, %.2f M per s, M moves per completion %.1f, wrong %ld | threads: %.1f million moves, %.2f M per s\n",CARD,(long)ctries,(long)c_ok,csteps/1e6,csteps/1e6/el(),csteps/1e6/max(1L,(long)c_ok),(long)cbad,steps/1e6,steps/1e6/el());
+  if(CARD&&DFSM==2)fprintf(stderr,"exact search on the card: %d warps, %ld starts, %.1f million nodes, %.2f M per s, new completions %ld\n",CARD,(long)ctries,csteps/1e6,csteps/1e6/el(),(long)c_ok);
+  else if(CARD)fprintf(stderr,"card: %d chains, attempts %ld, main class completed %ld, %.1f million moves, %.2f M per s, M moves per completion %.1f, wrong %ld | threads: %.1f million moves, %.2f M per s\n",CARD,(long)ctries,(long)c_ok,csteps/1e6,csteps/1e6/el(),csteps/1e6/max(1L,(long)c_ok),(long)cbad,steps/1e6,steps/1e6/el());
   if(tune){ int d=0; for(auto&x:R)d+=x->hits>0; fprintf(stderr,"completed %ld on %d of %zu leftovers, %.1f million moves, %.2f M moves per s, M moves per completion %.1f\n",(long)big_ok,d,min(R.size(),(size_t)top),steps/1e6,steps/1e6/el(),steps/1e6/max(1L,(long)big_ok)); return 0; }
   fprintf(stderr,"dostroyka: leftovers %zu, used %zu (span %.0f-%.0f), attempts %ld, main class completed %ld (on %ld leftovers), solutions %d, %.1f million moves in %.1f s, per solution %.1f\n",all,min(R.size(),(size_t)top),R[0]->sp,R[min(R.size(),(size_t)top)-1]->sp,(long)tries,(long)big_ok,(long)distinct,(int)found,steps/1e6,el(),steps/1e6/max(1,(int)found)); if(!found)puts("NONE"); return found?0:1; }
