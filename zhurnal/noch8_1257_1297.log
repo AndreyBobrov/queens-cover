@@ -1,0 +1,5 @@
+13:15 1257 FOUND visit 1 start 1 span 110 turns 0.13 good 312 completed 0 solutions 4 | starts 30s, all 227s
+13:19 1273 no visit 1 start 1 span 103 turns 0.23 good 224 completed 0 solutions 0 | starts 29s, all 259s
+13:24 1293 FOUND visit 1 start 1 span 103 turns 0.13 good 235 completed 0 solutions 4 | starts 30s, all 251s
+13:28 1285 no visit 1 start 1 span 108 turns 0.13 good 139 completed 0 solutions 0 | starts 50s, all 280s
+python3 terminated by signal TERM.

@@ -252,7 +252,7 @@ int main(int ac,char**av){
     for(int y:S.Vh) if(!dv[y]) return nullptr;
     cGood++;
     if(DMP){ lock_guard<mutex> q(DMX); fprintf(DMP,"R %d %.2f %zu",k,so.spread,S.U2.size()); for(int x:S.U2)fprintf(DMP," %d",x); for(int y:S.V2)fprintf(DMP," %d",y); for(int m=1;m<=k;m++)fprintf(DMP," %d",rest[m]);
-      fprintf(DMP," %d",H); for(int i=0;i<H;i++)fprintf(DMP," %d %d",S.Um[i],S.Vm[h.own[i]]); fputs("\n",DMP); fflush(DMP); }
+      fprintf(DMP," %d",H); for(int i=0;i<H;i++)fprintf(DMP," %d %d",S.Um[i],S.Vm[h.own[i]]); fprintf(DMP," L %.2f\n",so.lnN); fflush(DMP); }
     if(SBOR) return nullptr;
     J->spread = so.spread; J->lnN = so.lnN; J->score = LNW * so.lnN - so.spread; J->bud = BUD;
     J->g.assign(N+1,0);

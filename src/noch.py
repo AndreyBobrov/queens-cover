@@ -46,7 +46,7 @@ def visit(n,c,sec,seed,w4,wd,tag='',again=False):
         kept=f'{H}/../zhurnal/aim/{tag}.ost'                                      # the best leftovers of all visits: how roomy a leftover comes out is pure chance, so the more to choose from the better
         if tag: os.makedirs(H+'/../zhurnal/aim',exist_ok=True); ed['AIMFILE']=f'{H}/../zhurnal/aim/{tag}.txt'      # the aim of stage 1 found in one visit serves the next one
         g=subprocess.Popen([B+'karta4',str(seed),str(sc),os.environ.get('CHAINS','24'),'800',str(w4)]+(['96','1600','0','0.72',os.environ['FRAC']] if os.environ.get('FRAC') else []),stdin=open(d+'/in'),env=ed,**a)
-        p=subprocess.Popen([B+'dostroyka',f,str(sec),str(wd),'24','400000','0.45','0.80','0.025',str(seed)],env=dict(os.environ,MORE='1',FOLLOW='1',LINKS=links(Q),VAR=os.environ.get('VAR','80'),**({'ALSO':kept} if tag else {})),**a)
+        p=subprocess.Popen([B+'dostroyka',f,str(sec),str(wd),os.environ.get('TOP','10' if os.environ.get('DFS') else '24'),'400000','0.45','0.80','0.025',str(seed)],env=dict(os.environ,MORE='1',FOLLOW='1',LINKS=links(Q),VAR=os.environ.get('VAR','80'),**({'ALSO':kept} if tag else {})),**a)
         T=[threading.Thread(target=follow,args=(g,'karta4: three stages on the graphics card')),threading.Thread(target=follow,args=(p,'karta4 for the leftovers, dostroyka: long work on the best of them'))]
         for x in T: x.start()
         while any(x.is_alive() for x in T) and time.time()-t<sec+20:
@@ -57,7 +57,8 @@ def visit(n,c,sec,seed,w4,wd,tag='',again=False):
         for x in T: x.join(10)
         good=sum(1 for _ in open(f)) if os.path.exists(f) else 0
         if tag and not st['ok'] and os.path.exists(f):
-            key=lambda l:float(l.split(' ',3)[2]); L=[l for z in (kept,f) if os.path.exists(z) for l in open(z) if l.startswith('R ') and l.endswith('\n')]; open(kept+'.tmp','w').writelines(sorted(L,key=key)[:100]); os.rename(kept+'.tmp',kept)
+            key=lambda l:float(l.split(' ',3)[2])/2-float(l.rsplit(' L ',1)[1]) if ' L ' in l else 1e9;      # the score of dostroyka.cpp
+            L=[l for z in (kept,f) if os.path.exists(z) for l in open(z) if l.startswith('R ') and l.endswith('\n')]; open(kept+'.tmp','w').writelines(sorted(L,key=key)[:100]); os.rename(kept+'.tmp',kept)
         early=time.time()-t<sec/2 and not st['ok']                                # a program that refused the task must not look like a hard board
         try: e=p.communicate(timeout=10)[1] or ''
         except Exception: p.kill(); e=''
