@@ -88,38 +88,19 @@ What is a proof and what is not: the placements are fully checked. The estimate 
 **Correction, 26 December 2026.** An earlier version said that our tests rejected every set of diagonals on boards 245 and 265. That was wrong: the arithmetic filter looked at only part of the board. With the filter repaired neither board is excluded, and a placement for 245 was found with the method above.
 
 ## How far can this go for n = 4k+1?
-`granica.py` counts the sets of excess diagonals that still admit a fractional solution (even rows and columns occupied, no assumption about the centre). We sampled single boards:
+**The last possible board is 2345.** For placements that occupy all rows of one parity and all columns of one parity (all of ours do) this is proved: for n = 4k+1 > 2345, (n+1)/2 queens are not enough. Proof and commands to check it: [granica.md](granica.md) (in Russian). The list of possible line sets is finite and each set is refuted by integer weights on the lines; from 3637 on a single formula for the weights handles all boards at once, and below that all 33161 sets were checked one by one by two programs. It has not been peer reviewed. Placements without the parity condition remain open.
 
-| n | 601 | 801 | 1001 | 1101 | 1201 | 1301 | 1401 | 1501 | 1601 | 1701 | 1801 | 1901 | 1953 | 2001 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| sets | 77 | 116 | 93 | 137 | 124 | 361 | 133 | 197 | 326 | 221 | 161 | 254 | 179 | 445 |
-| possible | 51 | 48 | 28 | 23 | 14 | 30 | 5 | 3 | 12 | **0** | 1 | **0** | **0** | **0** |
+**Boards from 1501 to 2345** (212 boards, same condition):
 
-On 2053, 2101, 2201, 2301 and 2401 every set is ruled out as well.
+| | boards |
+|---|---:|
+| solved | 29 |
+| impossible, with exact certificates | 149 |
+| open | 34 |
 
-**A quick look at every board** (`SHAPE=10 python3 src/sverhu.py 1501 2201 4 9`). The sets that survive longest look alike: two excess diagonals almost through the centre and two at a distance of about 1.0k to 1.6k from it. So for every board from 1501 to 2201 we tested only the ten sets per value of p that are closest to this shape. On the six boards where the full list was known (1201, 1301, 1401, 1501, 1601, 1801) the quick look found a survivor, as the full list does.
+Open: 1501, 1521, 1541, 1573, 1577, 1589, 1605, 1609, 1613, 1629, 1633, 1637, 1649, 1657, 1665, 1669, 1717, 1725, 1733, 1745, 1753, 1761, 1801, 1829, 1869, 1877, 1909, 2021, 2253, 2293, 2297, 2333, 2337, 2345. Each has a line set with a fractional solution, so weights cannot refute it; whether a placement exists is unknown. Below 1501 the open boards are 1389, 1417, 1437, 1445 and 1497.
 
-| boards | tested | with a possible set |
-|---|---:|---:|
-| 1501-1597 | 25 | 20 |
-| 1601-1697 | 25 | 14 |
-| 1701-1797 | 25 | 6 (1717, 1725, 1733, 1745, 1753, 1761) |
-| 1801-1897 | 25 | 1 (**1801**) |
-| 1901-2201 | 76 | 0 |
-
-Boards 1773 and 1829 are undecided: one and two sets there are neither confirmed nor refuted. A possible set does not mean that a placement exists; the largest board actually solved is given at the top.
-
-**Correction (26 December 2026): 1801 is not an upper bound.** We used to say here that 1801, or possibly 1829, looks like the last board where (n+1)/2 queens could be enough. Both tables above cover only the line sets whose four extra diagonals all run the same way. We had left out the **third kind**: one extra pair ±t among the differences and one extra pair ±u among the sums, with
-
-t² + u² = R' = (4k³ + 6k² + 2k - 4p(p+1)(2p+1) - 2q(4q²-1))/3, p + q = k-1,
-
-where t and u are new lines (even if the even lines are the few ones, odd if the odd ones are). R' is seldom a sum of two suitable squares, so only about one board in ten has such a set. But these sets leave much more room: the span of the multipliers is 38 on board 1209, 42 on 1181 (76 without it), 57 on 1585 and 111 on 1981. With a strict tolerance (27 December 2026) fractional solutions exist on 1829, 1869, 1909, 1981, 1993, 2021, 2033, 2253, 2293, 2297, 2333, 2337 and 2345, and on no board after that: checked up to 4400 with a queen in the centre and up to 3400 without. Board 2785, which we named here before, passed only because the tolerance was too soft. So **the last board where (n+1)/2 queens could still be enough seems to be 2345**. (Added on 28 December 2026: this is about placements that occupy all even rows and columns. Placements on the odd rows and columns, and mixed ones, have been tested above 2345 on single boards only or not at all; board 2785 is now refuted exactly, in integers.) This is a computation, not a proof, and the present search cannot find a placement there: the span is 237. With few even lines these placements are symmetric about the centre.
-
-The first tables agree with the asymptotic value 0.500458·n of [Babichev and Babicheva](https://arxiv.org/abs/2612.30243), which gives no explicit threshold; the third kind does not contradict it.
-
-This is numerical evidence, not a proof: the computations are in floating point, the full list was used on sampled boards only and the quick look tests part of the list, one set each on 1101 and 1601 is undecided, and other kinds of placements were not checked at this size.
-
-*Correction, 26 December 2026.* An earlier version gave larger counts (35% at 1101, 6% at 1501, 3% at 1901) and put the end near 2000. Its tolerance was too loose.
+Earlier versions gave other limits: about 2000 (tolerance too soft), 1801 (the sets with extra pairs ±t and ±u were missed) and 2785 (tolerance again). The history is in [itogi.md](itogi.md). The result agrees with the asymptotic value 0.500458·n of [Babichev and Babicheva](https://arxiv.org/abs/2612.30243), which gives no threshold.
 
 ## Boards n = 4k+3
 On these boards (n+1)/2 queens are sometimes enough and sometimes not. Below 120 the open cases are 79, 87, 95, 103, 111 and 119.
@@ -154,10 +135,9 @@ Tests of the list: on all boards up to 17 it contains the lines of every orthodo
 
 **Open questions we would like help with**
 - Board 1389 and beyond: boards up to a span of 211 have been done, the open ones up to 1500 have 178-291. Are there starts (four excess lines and a core) with a smaller span on these boards? And how can the collecting be aimed at roomier leftovers?
-- The last possible board seems to be 2345, as far as placements on all even rows and columns go; placements on the odd rows and mixed ones have been tested on a few boards only. Can the numerical refutations of the other sets be turned into exact certificates?
+- Is the parity condition necessary? Show that for n = 4k+1 > 2345 a covering set of (n+1)/2 queens must occupy all rows of one parity and all columns of one parity. Then 2345 is the limit without any condition. What is known is in section 5 of [granica.md](granica.md).
 - Boards 79, 87, 95, 103, 111 and 119: can non-orthodox placements of (n+1)/2 queens be excluded without months of SAT solving?
 - Is there an independent proof of the lemma, or a formal one in Lean?
-- For large n about 0.500458·n queens are needed ([Babichev and Babicheva](https://arxiv.org/abs/2612.30243)), so (n+1)/2 suffices on finitely many boards. Which is the last one?
 
 Search settings and ranges are recorded in [itogi.md](itogi.md) (in Russian) and `zhurnal/`.
 
@@ -168,7 +148,7 @@ Search settings and ranges are recorded in [itogi.md](itogi.md) (in Russian) and
 - J. Davies, [queen-domination](https://github.com/jasondavies/queen-domination), including boards 201, 225, 229, 233, 237 and 239
 
 ## Use of AI
-The programs, the searches and this text were made with Claude (Anthropic), directed by the repository owner. Several programs (`chasti_peel.cpp`, `dvizhok_peel.h`, `karta4.cpp`, the program for the card) and the method of `perebor2.h` are by Gemini (Google).
+The programs, the searches and this text were made with Claude (Anthropic), directed by the repository owner. Several programs (`chasti_peel.cpp`, `dvizhok_peel.h`, `karta4.cpp`, the program for the card) and the method of `perebor2.h` are by Gemini (Google), which also found the proof of the limit in `granica.md`; it was then checked with separate programs.
 
 ## License
 [MIT](LICENSE), for the programs and the placements.
