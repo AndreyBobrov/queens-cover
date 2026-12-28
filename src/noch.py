@@ -5,7 +5,7 @@ SPANMAX=130: boards whose best start has a larger span are passed over (with DFS
 FRAC=0.28 with PM=2.3: fewer labels put aside, from a wider pool (0.32 and 2.0-2.08 without).
 CHAINS=n: chains on the card (24 suit a small one, a big one takes hundreds); CARD=n: dostroyka uses the card too, with n chains.
 One line per visit: good leftovers, main class completed (on how many leftovers), full solutions, and whether one of them gave queens. Every placement is checked twice before it is saved."""
-import json, os, re, subprocess, sys, tempfile, threading, time, traceback
+import hashlib, json, os, re, subprocess, sys, tempfile, threading, time, traceback
 from math import exp
 H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); B=H+'/../build/'
 from nachala import starts, turns
@@ -82,8 +82,27 @@ def visit(n,c,sec,seed,w4,wd,tag='',again=False):
             json.dump({'n':n,'pairs':len(U),'core':len(Q),'turns':round(turns(Q),3),'seconds':round(time.time()-t),'solved':st['ok'],'aim':aim,'solutions':st['sol'],'good':good,'leftover_spans':[round(x) for x in sp[:24]],'collect':last(eg),'complete':[l for l in e.strip().split('\n')[-5:]]},open(os.environ['STAT'],'a')); open(os.environ['STAT'],'a').write('\n')
         if early: raise RuntimeError(f'the search stopped after {time.time()-t:.0f} s, karta4 code {g.returncode}, dostroyka code {p.returncode}')
     m=re.search(r'main class completed (\d+)',e); return st['ok'],good,int(m[1]) if m else 0,st['sol']
+def task(c): _,_,ex,Q,U,V,A=c; return ' '.join(map(str,[len(U)]+U+V+[len(A)]+A))
+def mark(c): return hashlib.md5(task(c).encode()).hexdigest()[:8]                # the name of a start, whatever its place in the list
+def trial(n,S,sec,w4,seed):
+    """PROBE=seconds: starts of nearly the same span give quite different leftovers (board 1369: the 12th leftover has 135 with the first start and 102 with the third, which solved it). So every start collects for some
+    seconds, the best four once more with another seed, and the starts are sorted by the 12th leftover. Kept in zhurnal/aim/n.proba, so only new starts are tried again -> starts"""
+    p=f'{H}/../zhurnal/aim/{n}.proba'; V=json.load(open(p)) if os.path.exists(p) else {}; os.makedirs(H+'/../zhurnal/aim',exist_ok=True)
+    def one(c,sd):
+        with tempfile.TemporaryDirectory() as d:
+            ed=dict(os.environ,DUMP=d+'/l',MORE='1',VAR='12'); ed.pop('SHARE',None)
+            if 'a' in os.environ.get('AIMS','').split(','): ed['AIMAUTO']='1'
+            subprocess.run([B+'karta4',str(sd),str(sec),os.environ.get('CHAINS','24'),'800',str(w4)]+(['96','1600','0','0.72',os.environ['FRAC']] if os.environ.get('FRAC') else []),input=task(c),text=True,env=ed,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=sec+60)
+            sp=sorted(float(l.split()[2]) for l in open(d+'/l') if l.startswith('R ') and len(l.split())>2) if os.path.exists(d+'/l') else []
+        V.setdefault(mark(c),[]).append(round(sp[11],1) if len(sp)>11 else 400.); json.dump(V,open(p+'.tmp','w')); os.rename(p+'.tmp',p)
+    val=lambda x:sum(V[mark(x[1])])/len(V[mark(x[1])])
+    for i,x in enumerate(S):
+        if mark(x[1]) not in V: one(x[1],seed+i)
+    for x in sorted(S,key=val)[:4]:
+        if len(V[mark(x[1])])<2: one(x[1],seed+77)
+    T=sorted(S,key=val); print(time.strftime('%H:%M'),n,'starts by trial (place by span: 12th leftover)',' '.join(f'{[id(y) for y in S].index(id(x))+1}:{val(x):.0f}' for x in T),flush=True); return T
 if __name__=='__main__':
-    a=sys.argv; end=time.time()+3600*float(a[2]); T1=float(a[3]) if len(a)>3 else 70; T2=float(a[4]) if len(a)>4 else 150; seed=int(a[5]) if len(a)>5 else 1; w4=int(a[6]) if len(a)>6 else 0; wd=int(a[7]) if len(a)>7 else 0; again=os.environ.get('ALL')
+    a=sys.argv; PROBE=int(os.environ.get('PROBE','0')); MANY=12 if PROBE else 6; end=time.time()+3600*float(a[2]); T1=float(a[3]) if len(a)>3 else 70; T2=float(a[4]) if len(a)>4 else 150; seed=int(a[5]) if len(a)>5 else 1; w4=int(a[6]) if len(a)>6 else 0; wd=int(a[7]) if len(a)>7 else 0; again=os.environ.get('ALL')
     again_=again
     B_={n:{'S':None,'visits':0,'time':0.,'good':0,'done':0,'sol':0,'span':100.} for n in map(int,a[1].split(',')) if again or not os.path.exists(name(n))}; found=[]
     def go(n,sec):
@@ -93,13 +112,15 @@ if __name__=='__main__':
             top=float(os.environ.get('SPANMAX','1e9')); note=os.environ.get('SPANS'); known={}
             if note and os.path.exists(note): known={int(z[0]):float(z[1]) for z in map(str.split,open(note)) if len(z)>1 and z[0].isdigit()}
             if s['S'] is None and known.get(n,0)>top: print(time.strftime('%H:%M'),n,f'tight, passed over: span {known[n]:.0f}, known',flush=True); del B_[n]; return
-            if s['S'] is None: s['S']=starts(n,max(12,os.cpu_count()-2 if os.environ.get('CHAINS') else 12))[:6]
+            if s['S'] is None: s['S']=starts(n,max(12,os.cpu_count()-2 if os.environ.get('CHAINS') else 12))[:MANY]
             if not s['S']: print(n,'no starts',flush=True); del B_[n]; return
             if note and n not in known: open(note,'a').write(f"{n} {min(x[0] for x in s['S']):.1f}\n")
             if min(x[0] for x in s['S'])>top: print(time.strftime('%H:%M'),n,f"tight, passed over: span {min(x[0] for x in s['S']):.0f} | starts {time.time()-t:.0f}s",flush=True); del B_[n]; return
             t1=time.time()-t; i=s['visits']%min(len(s['S']),int(os.environ.get('STARTS','2'))); r,c=s['S'][i]; s['span']=min(x[0] for x in s['S']); sd=seed+1000*s['visits']+n; lk=open(os.environ['LOCK'],'w') if os.environ.get('LOCK') else None      # LOCK=file: one user of the card at a time (flock)
             if lk: import fcntl; fcntl.flock(lk,fcntl.LOCK_EX)
-            ok,good,done,sol=visit(n,c,sec,sd,w4 or (4 if n<1500 else 5),wd or (8 if n<1500 else 7),f'{n}_{i+1}',os.path.exists(f'{H}/../zhurnal/aim/{n}_{i+1}.txt'))
+            if PROBE and len(s['S'])>1 and not s.get('tried'): s['S']=trial(n,s['S'],PROBE,w4 or 4,sd); s['tried']=True; i=s['visits']%min(len(s['S']),int(os.environ.get('STARTS','2'))); r,c=s['S'][i]
+            tag=f'{n}_{mark(c)}' if PROBE else f'{n}_{i+1}'
+            ok,good,done,sol=visit(n,c,sec,sd,w4 or (4 if n<1500 else 5),wd or (8 if n<1500 else 7),tag,os.path.exists(f'{H}/../zhurnal/aim/{tag}.txt'))
             if lk: lk.close()
             s['visits']+=1; s['time']+=sec; s['good']+=good; s['done']+=done; s['sol']+=sol
             print(time.strftime('%H:%M'),n,'FOUND' if ok else 'no',f"visit {s['visits']} start {i+1} span {r:.0f} turns {turns(c[3]):.2f} good {good} completed {done} solutions {sol} | starts {t1:.0f}s, all {time.time()-t:.0f}s",flush=True)
@@ -120,13 +141,13 @@ if __name__=='__main__':
                         if n in seen and seen[n]==at: continue
                         known={int(z[0]):float(z[1]) for z in map(str.split,open(note)) if len(z)>1 and z[0].isdigit()} if note and os.path.exists(note) else {}
                         if not at and known.get(n,0)>more: seen[n]=0; print(time.strftime('%H:%M'),n,f'tight, passed over: span {known[n]:.0f}, known',flush=True); continue
-                        if at: S=pickle.load(open(f,'rb'))[:6]
-                        else: S=starts(n,int(os.environ['PREP']))[:6]; pickle.dump(S,open(D+f'{n}.tmp','wb')); os.rename(D+f'{n}.tmp',f); at=os.path.getmtime(f)
+                        if at: S=pickle.load(open(f,'rb'))[:MANY]
+                        else: S=starts(n,int(os.environ['PREP']))[:MANY]; pickle.dump(S,open(D+f'{n}.tmp','wb')); os.rename(D+f'{n}.tmp',f); at=os.path.getmtime(f)
                         r=min((x[0] for x in S),default=1e9); again=n in seen; seen[n]=at
                         if note and S and known.get(n)!=round(r,1): open(note,'a').write(f'{n} {r:.1f}\n')
                         if r>more: print(time.strftime('%H:%M'),n,f'tight, passed over: span {r:.0f}' if S else 'no starts',flush=True); continue
                         if again: print(time.strftime('%H:%M'),n,f'better start: span {r:.0f}',flush=True); B_[n]['visits']=0; B_[n]['time']=0.
-                        B_[n]['S']=S; B_[n]['span']=r; ready[n]=r
+                        B_[n]['S']=S; B_[n]['span']=r; B_[n]['tried']=False; ready[n]=r
                     except KeyError: pass                                        # solved meanwhile
                     except Exception: print(n,'ERROR',traceback.format_exc().replace('\n',' | ')[-400:],flush=True)
                 state['busy']=False
