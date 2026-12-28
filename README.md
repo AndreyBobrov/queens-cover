@@ -75,7 +75,7 @@ Seconds of one processor thread per completed larger class:
 
 Boards 1237, 1257, 1273, 1285, 1293 and 1297 (span 103-110) had resisted an RTX 2080 Ti with swaps; with the exact search a laptop solved four of them in one visit of 3-4 minutes, 1273 in two and 1285 in three (10 minutes).
 
-**How tight a board can be.** The span of the multipliers in the fractional solution of a start tells how hard the board is. The tightest board solved so far is 1369 with a span of 209; 1277, 1473 and 2033 (span 148-149) took 27, 29 and 38 visits, most of about a minute, on an RTX 2080 Ti. The first open board, 1389, has 178. The last possible one, 2345, has 204 and is harder for its size: the search stops there with about 49 of 148 pairs open, on 1369 with 31 of 85. The span is not everything: starts of one board with nearly the same span give quite different leftovers, so all starts are tried for a few seconds first.
+**How tight a board can be.** The span of the multipliers in the fractional solution of a start tells how hard the board is. The tightest board solved so far is 1661 with a span of 211; 1277, 1473 and 2033 (span 148-149) took 27, 29 and 38 visits, most of about a minute, on an RTX 2080 Ti. The first open board, 1389, has 178. The last possible one, 2345, has 204 and is harder for its size: the search stops there with about 49 of 148 pairs open, on 1369 with 31 of 85. The span is not everything: starts of one board with nearly the same span give quite different leftovers, so all starts are tried for a few seconds first.
 
 **Hard boards are not special.** The multipliers of the magnitudes have the same profile on all boards, on hard ones it is only taller. **Cards.** The card program exists for OpenGL and for CUDA (`src/karta_cuda.cu`); `src/sobrat.sh` builds everything for the card it finds, `src/arenda.sh` and `src/proverka_gpu.cu` check a rented machine. How the search developed and what did not help: [search-history.md](search-history.md); all experiments with numbers, in Russian: [itogi.md](itogi.md).
 
@@ -153,7 +153,7 @@ Tests of the list: on all boards up to 17 it contains the lines of every orthodo
 5. No luck? The settings you tried are useful too. A failed search does not prove that no placement exists.
 
 **Open questions we would like help with**
-- Board 1389 and beyond: boards up to a span of 209 have been done, the open ones up to 1500 have 178-291. Are there starts (four excess lines and a core) with a smaller span on these boards? And how can the collecting be aimed at roomier leftovers?
+- Board 1389 and beyond: boards up to a span of 211 have been done, the open ones up to 1500 have 178-291. Are there starts (four excess lines and a core) with a smaller span on these boards? And how can the collecting be aimed at roomier leftovers?
 - The last possible board seems to be 2345. Can the numerical refutations of the other sets be turned into exact certificates?
 - Boards 79, 87, 95, 103, 111 and 119: can non-orthodox placements of (n+1)/2 queens be excluded without months of SAT solving?
 - Is there an independent proof of the lemma, or a formal one in Lean?
