@@ -136,7 +136,7 @@ if __name__=='__main__':
         while time.time()<end-20:
             L=[n for n in list(ready) if n in B_]; new=[n for n in L if not B_[n]['visits'] and ready[n]<=top]
             if new: go(min(new,key=ready.get),T1)                                  # the roomiest of the new boards
-            elif L: go(min(L,key=lambda n:(B_[n]['time']+T2)*2**(ready[n]/12)/(1+3*B_[n]['sol']+B_[n]['done'])),T2)      # nothing new: the time goes to the hard ones, mostly to the roomier of them and to those that came near
+            elif L: go(min(L,key=lambda n:(B_[n]['time']+T2)*2**(ready[n]/float(os.environ.get('SPANDIV','12')))/(1+3*B_[n]['sol']+B_[n]['done'])),T2)      # SPANDIV=60 shares the time more evenly. Nothing new: the time goes to the hard ones, mostly to the roomier of them and to those that came near
             elif state['busy'] or os.environ.get('WATCH'): time.sleep(1)
             else: break
         print('found',len(found),found,'open',sorted(n for n in ready if n in B_),flush=True); sys.exit()
