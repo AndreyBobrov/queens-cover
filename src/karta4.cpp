@@ -804,7 +804,7 @@ int main(int ac,char**av){
   const double ETA1=envd("ETA1",0.03), ETA2=envd("ETA2",0.06);
   const double PM_ENV=envd("PM",0.0); // 0 = auto from base.spread
   const double CF_ENV=envd("CF",0.0); // 0 = geometric midpoint 0.502*(min+max)
-  const double GCLAMP=envd("GCLAMP",12.0);
+  const double GCLAMP=envd("GCLAMP",envi("AIMAUTO",-1)==2?28.0:12.0);   // the limit of the multipliers; 28 lets the chains reach 2-4 times more leftovers, but only with the aim made for it (AIMAUTO=2)
   const double SPMAX=envd("SPMAX",0.0);
   const int BAL4=envi("BAL4",0), SIEVE=envi("SIEVE",1);   // SIEVE=0: every leftover gets the full test
   const int PRIO=envi("PRIO",1);
@@ -943,11 +943,15 @@ int main(int ac,char**av){
   static const double AIM6_T[18]={0.00,0.02,0.06,0.09,0.13,0.22,0.26,0.30,0.35,0.41,0.47,0.56,0.62,0.72,0.82,0.92,0.98,1.00};
   static const double AIM6_CB[18]={-0.24,-0.24,-0.32,+0.09,0.00,0.00,+0.25,+0.145,+0.06,+0.06,0.00,0.00,0.00,-0.080,-0.050,+0.080,+0.120,+0.120};
   static const double AIM6_CS[18]={-0.115,-0.115,-0.010,+0.075,0.00,0.00,+0.040,+0.025,-0.020,-0.025,0.00,0.00,-0.045,+0.025,+0.035,-0.040,+0.005,+0.005};
+  // AIMAUTO=2: the aim for the limit 28, found with the method of Gemini (every split gets an aim of its own by chance and the splits are compared): here the first part grows with the span of the split, and the push of the
+  // first multipliers with it. Mean span of the 12th leftover on seven boards it was not tuned on: 65.3, with AIMAUTO=1 72.2
+  static const double AIM7_CB[18]={-0.223,-0.223,-0.3409,0.0587,0.0,0.0,0.2435,0.1502,0.0496,0.0652,0.0,0.0,-0.0209,-0.0422,-0.0017,0.0487,0.0861,0.0861};
+  static const double AIM7_CS[18]={-0.1411,-0.1411,0.0011,0.1252,0.0,0.0,-0.0204,-0.0276,0.0208,0.0208,0.0,0.0,-0.0545,0.012,0.0202,0.0212,-0.0202,-0.0202};
   auto aim6_pwl=[&](double t,const double*Y){ for(int j=0;j<17;j++) if(t>=AIM6_T[j]&&t<=AIM6_T[j+1]){ const double w=(t-AIM6_T[j])/max(1e-9,AIM6_T[j+1]-AIM6_T[j]); return (1.-w)*Y[j]+w*Y[j+1]; } return 0.; };
   const int AIMAUTO_ENV=envi("AIMAUTO",-1);
   const bool aim_auto=(AIMAUTO_ENV>=0)?(AIMAUTO_ENV>0):(aim_st0>=99);
   const double AIMK=envd("AIMK",aim_auto?8.0:10.0);
-  if(AIM&&aim_auto&&!aim_loaded){ for(int m=1;m<=k;m++) corr[m]=aim6_pwl((double)m/k,AIM6_CB); aim_c0max=0.32; steps_=max(steps_,AIMMAX); }
+  const bool aim7=AIMAUTO_ENV==2; if(AIM&&aim_auto&&!aim_loaded){ for(int m=1;m<=k;m++) corr[m]=aim6_pwl((double)m/k,aim7?AIM7_CB:AIM6_CB); aim_c0max=0.32; steps_=max(steps_,AIMMAX); }
   auto learn=[&](const Split&S,const vector<int>&rest){ if(!AIM) return; lock_guard<mutex> q(am); if(S.ver!=ver||steps_>=AIMMAX) return; for(int m=1;m<=k;m++) if(!(S.want[m]&256)) dev[m]+=rest[m]-S.ex[m]; if(++devn<AIMN) return;
     // smooth over the magnitudes: single ones are noise
     vector<double> a(KK,0.); const int w=max(3,k/24); double lin=0; for(int m=1;m<=k;m++){ double t=0,n=0; for(int j=max(1,m-w);j<=min(k,m+w);j++){ t+=dev[j]; n++; } a[m]=t/n/devn; lin+=m*dev[m]/devn; } aimlast=lin; for(int m=1;m<=k;m++) corr[m]+=AIMG*a[m]; fill(dev.begin(),dev.end(),0.); devn=0; ver++; steps_++; if(aimfile){ const string t=string(aimfile)+".tmp"; if(FILE*o=fopen(t.c_str(),"w")){ fprintf(o,"%d %d",k,steps_); for(double x:corr) fprintf(o," %.5f",x); fputs("\n",o); fclose(o); rename(t.c_str(),aimfile); } } if(const char*f=getenv("AIMLOG")){ if(FILE*o=fopen(f,"a")){ fprintf(o,"%d %.0f",ver,lin); for(int m=1;m<=k;m+=max(1,k/40)) fprintf(o," %d:%.4f",m,corr[m]); fputs("\n",o); fclose(o); } } };
@@ -994,12 +998,14 @@ int main(int ac,char**av){
     S->V2=S->Vh; S->V2.insert(S->V2.end(),pv[sm].begin(),pv[sm].end());
     S->g1=mult(g,T1,(float)GCLAMP,GSC1);
     S->want.assign(KK,256); S->ex=next; vector<double> shift(KK,0.); if(AIM){ lock_guard<mutex> q(am); shift=corr; S->ver=ver; }   // the chains live for a second or two, too short to find the new aim by themselves, so their first multipliers move too
-    if(AIM&&aim_auto){
+    double aimk=AIMK;
+    if(AIM&&aim7){ const double s=(S->o.spread-300.)/40., sc=max(0.,min(2.,.89+.46*s)); aimk=9.5*max(.55,min(1.5,1+.4*s)); for(int m=1;m<=k;m++) shift[m]=sc*aim6_pwl((double)m/k,AIM7_CB)+aim6_pwl((double)m/k,AIM7_CS); }
+    else if(AIM&&aim_auto){
       const double a_ext=(aim_st0>=99||!aim_loaded)?min(2.0,aim_c0max/0.32):(aim_c0max>1e-4?1.0:0.0);
       const double sc=0.20+0.95/(1.0+exp((S->o.spread-280.0)/25.0));
       for(int m=1;m<=k;m++) shift[m]=sc*shift[m]+a_ext*aim6_pwl((double)m/k,AIM6_CS);
     }
-    for(int m=1;m<=k;m++) if(next[m]>.05f&&cap[m]>0) S->g1[m]-=(float)(AIMK*shift[m]);
+    for(int m=1;m<=k;m++) if(next[m]>.05f&&cap[m]>0) S->g1[m]-=(float)(aimk*shift[m]);
    
     for(int m=1;m<=k;m++){
       const bool sf=next[m]>.05f&&cap[m]>0; tau[m]=cap[m];
