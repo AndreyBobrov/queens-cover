@@ -1,6 +1,13 @@
 import Granica.Opredeleniya
+import Granica.Primery
 import Granica.Vesa
 import Granica.Tsentr
 import Granica.Naboru
 import Granica.Vid00
 import Granica.Spisok00
+import Granica.Klassy
+import Granica.Vid11
+import Granica.Vid11Raz
+import Granica.Vid11Chet
+import Granica.Vid11Vroz
+import Granica.Vid10
