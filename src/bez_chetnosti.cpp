@@ -32,7 +32,7 @@ bool prop(St&s,const Case&c){
       for(int f=0;f<4;f++){ int t=m-pc(s.o[f]); ll a=0; for(u64 z=s.o[f];z;z&=z-1)a+=sq[f][tz(z)]; int h=NL[f]/2; u64 nf=AL[f]&~s.f[f],un=nf&~s.o[f]; if(!nf)return false; int nu=pc(un),r=max(0,t-nu); used+=r; t-=r;
         if(f<2){ int i=h; while(!((nf>>(h+i)|nf>>(h-i))&1))i--; int M=i*i,last=M; a+=(ll)r*M; for(i=h;i>=0&&t;i--){ if(un>>(h+i)&1){a+=i*i;t--;last=i*i;} if(i&&t&&(un>>(h-i)&1)){a+=i*i;t--;last=i*i;} } raz+=2*a; gain=max(gain,2*(M-last)); }
         else { int i=0; while(!((nf>>(h+i)|nf>>(h-i))&1))i++; int M=i*i,last=M; a+=(ll)r*M; for(i=0;i<=h&&t;i++){ if(un>>(h+i)&1){a+=i*i;t--;last=i*i;} if(i&&t&&(un>>(h-i)&1)){a+=i*i;t--;last=i*i;} } raz-=a; gain=max(gain,last-M); } }
-      int fre=4-l0-max(used,tot); if(fre<0)return false; if(!NP&&raz+(ll)fre*gain<0)return false; }
+      if(4-l0-tot<0)return false; int fre=4-l0-used; if(fre<0)return false; if(!NP&&raz+(ll)fre*gain<0)return false; }
     if(!NM){ int lo[4],hi[4]; // первые суммы: сумма (x-y) = сумма x - сумма y, сумма (x+y) = сумма x + сумма y
       for(int f=0;f<4;f++){ int h=NL[f]/2,t=m-pc(s.o[f]),a=0; for(u64 z=s.o[f];z;z&=z-1)a+=(int)tz(z)-h; u64 nf=AL[f]&~s.f[f],un=nf&~s.o[f]; int mn=(int)tz(nf)-h,mx1=63-__builtin_clzll(nf)-h,r=max(min(4,t),t-(int)pc(un)),q=t-r; lo[f]=a+r*mn; hi[f]=a+r*mx1; u64 z=un; for(int i=0;i<q;i++){lo[f]+=(int)tz(z)-h;z&=z-1;} z=un; for(int i=0;i<q;i++){int b=63-__builtin_clzll(z);hi[f]+=b-h;z&=~(1ull<<b);} }
       if(lo[0]-hi[1]>hi[2]||hi[0]-lo[1]<lo[2]||lo[0]+lo[1]>hi[3]||hi[0]+hi[1]<lo[3])return false; }
