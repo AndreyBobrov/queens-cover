@@ -13,6 +13,7 @@
 //   ORD=0/1   — выбор ветвления от наиболее тесного прямоугольника и MRV
 //   SPAN2=0/1 — неквадратная рамка: если ширина рамки свободных линий больше высоты, диагональ не задевает обе боковые стороны сразу (главный отсев, SPAN=1: он же без усилений)
 //   ORD2=0/1  — порядок ветвления по остатку запаса; HYBRID=0/1 — строки и столбцы в 64 битах при n>=33; FAST_PROP=0/1 — дешёвые отсевы раньше дорогих (на ответ не влияют)
+//   ORD3=1/2/0 — прямоугольники чётностей решаются по одному: самый тесный, потом с общими диагоналями (1) или с общей осью (2), потом остальные; 0 прежний порядок
 //   MOD4, QPROP2, INT_EXT, PEEL_EX (по умолч. 0) — верные, но выигрыша не дали
 // Доказательства всех отсевов: otsevy.md в корне репозитория.
 // Доп. режимы:
@@ -49,6 +50,7 @@ static int F_EX = 1, F_KR = 1, F_NP = 0, F_NM = 0;
 static int F_HYBRID = 1, F_FAST_PROP = 1, F_SPAN = 0, F_SPAN2 = 1, F_MOD4 = 0, F_QPROP2 = 0, F_INT_EXT = 0, F_ORD2 = 1, F_PEEL_EX = 0;
 static int F_GEN_BASE = 0;
 static int F_SIMM = 0;
+static int F_ORD3 = 1;
 
 // Bit helpers for uint64_t and unsigned __int128
 static inline u64 rev64(u64 x) {
@@ -1502,6 +1504,31 @@ struct Solver {
         }
     }
 
+    // ORD3: прямоугольники решаются по одному. Возвращает первый незаконченный (0..3 = 2p+q) или -1; kr=true, если его крайние линии ещё не известны.
+    int tekushij(const St& s, const Case& c, bool& kr) const {
+        int por[4]; int b = 0;
+        for (int i = 1; i < 4; i++) if (c.pb[i >> 1][i & 1] < c.pb[b >> 1][b & 1]) b = i;
+        por[0] = b; por[1] = 3 - b; por[2] = b ^ 1; por[3] = b ^ 2;
+        if (F_ORD3 == 2) { por[1] = b ^ 1; por[2] = b ^ 2; por[3] = 3 - b; }
+        if (c.pb[por[3] >> 1][por[3] & 1] < c.pb[por[2] >> 1][por[2] & 1]) swap(por[2], por[3]);
+        for (int t = 0; t < 4; t++) {
+            int p = por[t] >> 1, q = por[t] & 1;
+            bool est = false;
+            for (int y = q; y < n && !est; y += 2) {
+                if (((AMask)s.o[1] >> y) & 1) continue;
+                if (AL0 & Pa[p] & ~((AMask)s.o[0] | sh_a(s.o, 2, y, n) | sh_a(s.o, 3, y, n))) est = true;
+            }
+            if (!est) continue;
+            kr = false;
+            for (int f = 0; f < 2; f++) {
+                AMask zz = AL0 & Pa[f ? q : p] & ~(AMask)s.o[f];
+                if (!zz) continue;
+                if (!(((AMask)s.f[f] >> tz_m(zz)) & 1) || !(((AMask)s.f[f] >> msb_m(zz)) & 1)) { kr = true; return por[t]; }
+            }
+            return por[t];
+        }
+        return -1;
+    }
     bool pick(const St& s, const Case& c, int& X, int& Y) const {
         AMask so0 = (AMask)s.o[0], so1 = (AMask)s.o[1], sf0 = (AMask)s.f[0], sf1 = (AMask)s.f[1];
         if (!F_ORD) {
@@ -1546,6 +1573,7 @@ struct Solver {
             }
 
         int best = -1;
+        bool kr0; int tek = F_ORD3 ? tekushij(s, c, kr0) : -1;
         int sl_base = F_ORD2 ? 30 : 15;
         for (int y = 0; y < n; y++) {
             if ((so1 >> y) & 1) continue;
@@ -1561,6 +1589,7 @@ struct Solver {
                 int sl = rslack[x & 1][yq];
                 int A = abs(x - 2 * k);
                 int v = q * 1000000 + (sl_base - sl) * 10000 + max(A, B) * 64 + min(A, B);
+                if (tek >= 0 && ((x & 1) * 2 + yq) != tek) continue;
                 if (v > best) { best = v; X = x; Y = y; }
             }
         }
@@ -1702,6 +1731,8 @@ struct Solver {
         }
         if (F_EX) {
             int bf = -1, bl = 0, bv = -1;
+            bool kr3 = false; int tek3 = F_ORD3 ? tekushij(s, c, kr3) : -1;
+            if (!F_ORD3 || kr3) {
             int dyn_rem[2][2] = {{30, 30}, {30, 30}};
             if (F_ORD2) {
                 int Lx[4][2];
@@ -1723,6 +1754,7 @@ struct Solver {
             for (int f = 0; f < 2; f++) {
                 AMask sof = (AMask)s.o[f], sff = (AMask)s.f[f];
                 for (int p = 0; p < 2; p++) {
+                    if (F_ORD3 && (f == 0 ? tek3 >> 1 : tek3 & 1) != p) continue;
                     AMask z = AL0 & Pa[p] & ~sof;
                     if (!z) continue;
                     int a = tz_m(z), b = msb_m(z);
@@ -1786,6 +1818,7 @@ struct Solver {
                 s.o[bf] |= bit(bl);
                 dfs(s, ci, w, dep - 1, out_jobs, loc_n, loc_l);
                 return;
+            }
             }
         }
         int l[4] = {x, y, x - y + n - 1, x + y};
@@ -2171,6 +2204,7 @@ int main(int argc, char** argv) {
     F_PEEL_EX = env_int("PEEL_EX", 0);
     F_GEN_BASE = env_int("GEN_BASE", 0);
     F_SIMM = env_int("SIMM", 0);
+    F_ORD3 = env_int("ORD3", 1);
 
     const char* vu = getenv("VERIFY_UZORY");
     const char* vp = getenv("VERIFY_PL");
