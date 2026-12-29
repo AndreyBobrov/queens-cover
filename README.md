@@ -88,7 +88,7 @@ What is a proof and what is not: the placements are fully checked. The estimate 
 **Correction, 26 December 2026.** An earlier version said that our tests rejected every set of diagonals on boards 245 and 265. That was wrong: the arithmetic filter looked at only part of the board. With the filter repaired neither board is excluded, and a placement for 245 was found with the method above.
 
 ## How far can this go for n = 4k+1?
-**The last possible board is 2345.** For placements that occupy all rows of one parity and all columns of one parity (all of ours do) this is proved: for n = 4k+1 > 2345, (n+1)/2 queens are not enough. Proof and commands to check it: [granica.md](granica.md) (in Russian). The list of possible line sets is finite and each set is refuted by integer weights on the lines; from 3637 on a single formula for the weights handles all boards at once, and below that all 33161 sets were checked one by one by two programs. It has not been peer reviewed. Placements without the parity condition remain open.
+**The last possible board is 2345.** For placements that occupy all rows of one parity and all columns of one parity (all of ours do) this is proved: for n = 4k+1 > 2345, (n+1)/2 queens are not enough. Proof and commands to check it: [granica.md](granica.md) (in Russian). The list of possible line sets is finite and each set is refuted by integer weights on the lines; from 3637 on a single formula for the weights handles all boards at once, and below that all 33161 sets were checked one by one by two programs. It has not been peer reviewed or formalised. That the series is finite was known before: [Kong](https://arxiv.org/abs/2609.01513) proved it under the same condition for n >= 400001 (with a Lean proof); we lower the threshold to 2345. Without the parity condition it is known only for sufficiently large n, with no explicit threshold (Korsky; Babichev and Babicheva; [Kong](https://github.com/YixiangKong/queen-domination-limit)).
 
 **Boards from 1501 to 2345** (212 boards, same condition):
 
@@ -135,7 +135,7 @@ Tests of the list: on all boards up to 17 it contains the lines of every orthodo
 
 **Open questions we would like help with**
 - Board 1389 and beyond: boards up to a span of 211 have been done, the open ones up to 1500 have 178-291. Are there starts (four excess lines and a core) with a smaller span on these boards? And how can the collecting be aimed at roomier leftovers?
-- Is the parity condition necessary? Show that for n = 4k+1 > 2345 a covering set of (n+1)/2 queens must occupy all rows of one parity and all columns of one parity. Then 2345 is the limit without any condition. What is known is in section 5 of [granica.md](granica.md).
+- Is the parity condition necessary? Show that for n = 4k+1 > 2345 a covering set of (n+1)/2 queens must occupy all rows of one parity and all columns of one parity. Then 2345 is the limit without any condition. What is known is in section 5 of [granica.md](granica.md). A full enumeration without the condition ([bez_chetnosti.cpp](src/bez_chetnosti.cpp)) finds 12 exceptions out of 124 placements on board 17 and none on board 21.
 - Boards 79, 87, 95, 103, 111 and 119: can non-orthodox placements of (n+1)/2 queens be excluded without months of SAT solving?
 - Is there an independent proof of the lemma, or a formal one in Lean?
 
