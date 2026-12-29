@@ -18,7 +18,9 @@
 // Доп. режимы:
 //   VERIFY_UZORY=файл — прогнать prop() с текущими флагами по узорам (удостовериться: 0 ложных отсевов)
 //   VERIFY_PL=файл    — прогнать prop() по всем расстановкам из файла (0 ложных отсевов)
-//   LOG=файл          — журнал по частям; START/END — диапазон частей; SEC — лимит секунд; NP=1 — без параллелограмма
+//   NP=1              — без закона параллелограмма, печатать наборы линий (разбор: src/stroenie.py)
+//   SIMM=1/2/3        — только симметричные наборы линий: все симметрии, два отражения, поворот на 180 (0: выключено)
+//   LOG=файл          — журнал по частям; START/END — диапазон частей; SEC — лимит секунд
 // Запуск: bez_chetnosti_b n режим потоков [глубина]   режим 0: все расстановки; 1: только нарушители условия чётности (n >= 17)
 // Сборка: g++ -O3 -march=native -std=c++17 src/bez_chetnosti_b.cpp -o bez_chetnosti_b -lpthread
 
@@ -46,6 +48,7 @@ static int F_INT0 = 1, F_ZSL = 1, F_PEEL = 0, F_IPEEL = 1, F_QPROP = 1, F_INT12 
 static int F_EX = 1, F_KR = 1, F_NP = 0, F_NM = 0;
 static int F_HYBRID = 1, F_FAST_PROP = 1, F_SPAN = 0, F_SPAN2 = 1, F_MOD4 = 0, F_QPROP2 = 0, F_INT_EXT = 0, F_ORD2 = 1, F_PEEL_EX = 0;
 static int F_GEN_BASE = 0;
+static int F_SIMM = 0;
 
 // Bit helpers for uint64_t and unsigned __int128
 static inline u64 rev64(u64 x) {
@@ -811,6 +814,14 @@ struct Solver {
     // Core propagation function
     bool prop(St& s, const Case& c) const {
         for (;;) {
+            if (F_SIMM) { // только симметричные наборы: 1 все симметрии квадрата, 2 отражения по x и по y, 3 поворот на 180
+                for (int w = 0; w < 2; w++) {
+                    Mask* z = w ? s.f : s.o;
+                    for (int f = 0; f < 4; f++) z[f] |= rev_n_m(z[f], NL[f]);
+                    if (F_SIMM <= 2) z[2] = z[3] = (z[2] | z[3]);
+                    if (F_SIMM == 1) z[0] = z[1] = (z[0] | z[1]);
+                }
+            }
             bool ch = false;
             int L[4][2], av[4][2], oc[4][2], tot = 0;
 
@@ -2159,6 +2170,7 @@ int main(int argc, char** argv) {
     F_ORD2 = env_int("ORD2", 1);
     F_PEEL_EX = env_int("PEEL_EX", 0);
     F_GEN_BASE = env_int("GEN_BASE", 0);
+    F_SIMM = env_int("SIMM", 0);
 
     const char* vu = getenv("VERIFY_UZORY");
     const char* vp = getenv("VERIFY_PL");
