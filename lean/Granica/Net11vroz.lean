@@ -141,7 +141,7 @@ theorem Vid11.net_vroz (hk : 587 ≤ k) (h : Vid11 k Q α β) (ha : α % 2 = 0) 
   have b2 := h.rasst.doska qb hqb
   have k1 : (qb.1 : ℚ) ^ 2 ≤ 4 * (k : ℚ) ^ 2 := by exact_mod_cast kvadrat_do b2.1
   have k2 : (qa.2 : ℚ) ^ 2 ≤ 4 * (k : ℚ) ^ 2 := by exact_mod_cast kvadrat_do b1.2
-  obtain ⟨p, hp, st1, st2⟩ := ocenka11 (k := k) hk (w := 6) (c0 := 5) (ρ := -2)
+  obtain ⟨p, hok, st1, st2⟩ := ocenka11 (k := k) hk (w := 6) (c0 := 5) (ρ := -2) (Rd := 5) (Rs := 5)
     (U := -2 * ((qb.1 : ℚ) ^ 2 + (qa.2 : ℚ) ^ 2))
     a1 a1' K0.subD K1.subD K0.subS K1.subS cX cY cX' cY'
     (fun z hz => ⟨by have := (uX z hz).1; push_cast at this; linarith, (uX z hz).2⟩)
@@ -149,7 +149,7 @@ theorem Vid11.net_vroz (hk : 587 ≤ k) (h : Vid11 k Q α β) (ha : α % 2 = 0) 
     (fun z hz => ⟨by have := (uY z hz).1; push_cast at this; linarith, (uY z hz).2⟩)
     (fun z hz => ⟨by have := (uY' z hz).1; push_cast at this; linarith, (uY' z hz).2⟩)
     m0 m1 (by linarith) (by linarith) (by linarith) (by linarith) (by linarith) (by linarith) (by linarith)
-    (abs_le.mpr ⟨by linarith, by linarith⟩) (abs_le.mpr ⟨by linarith, by linarith⟩) (by linarith)
+    (abs_le.mpr ⟨by linarith, by linarith⟩) (abs_le.mpr ⟨by linarith, by linarith⟩) le_rfl le_rfl (by linarith)
     (by linarith [sq_nonneg (k : ℚ)])
     (by linarith [sq_nonneg (k : ℚ), sq_nonneg (qb.1 : ℚ), sq_nonneg (qa.2 : ℚ)])
     (by
@@ -158,6 +158,7 @@ theorem Vid11.net_vroz (hk : 587 ≤ k) (h : Vid11 k Q α β) (ha : α % 2 = 0) 
       rw [E2, G2] at q0
       push_cast at q0 q4 ⊢
       linarith)
+  have hp := hok.p01
   -- веса
   have we := ves11 (k := k) (by omega) (B := chetDiag Q) (p := p) (fun q hq => by
     obtain ⟨c1, c2, c3⟩ := hodd q hq

@@ -93,20 +93,25 @@ theorem otklon00 {k v N : ℚ} (hk : 587 ≤ k) (hv : 0 ≤ v) (hN : 0 ≤ N) (h
 section
 variable {k : ℕ} {Q : Finset Kletka}
 
-/-- **Лишние ±t и ±u** невозможны при k >= 640. -/
-theorem net00_para (hk : 640 ≤ k) (h : Rasstanovka k Q) (hc : StolbtsyChetnosti k Q 0)
+/-- Неравенство для лишних ±t и ±u с их настоящими весами, k >= 587.
+`v` это разность длинного и короткого классов, `p` короткая чётность. -/
+theorem nerav00 (hk : 587 ≤ k) (h : Rasstanovka k Q) (hc : StolbtsyChetnosti k Q 0)
     (hr : StrokiChetnosti k Q 0) {a : ℕ} (ha : 1 ≤ a) (hak : a ≤ k) {t u : ℤ}
     (ht : |t| ≤ 2 * (k : ℤ)) (hu : |u| ≤ 2 * (k : ℤ))
     (hD : Q.val.map polD = (obyaz a (k - a)).val + {t, -t})
     (hS : Q.val.map polS = (obyaz a (k - a)).val + {u, -u})
-    (hq : 2 * t ^ 2 + 2 * u ^ 2 + 2 * ∑ z ∈ obyaz a (k - a), z ^ 2 = ∑ z ∈ chet (k + 1), z ^ 2) :
-    False := by
-  have hk' : (640 : ℚ) ≤ k := by exact_mod_cast hk
+    (hq : 2 * t ^ 2 + 2 * u ^ 2 + 2 * ∑ z ∈ obyaz a (k - a), z ^ 2 = ∑ z ∈ chet (k + 1), z ^ 2)
+    {p : ℤ} {v : ℚ} (hv : 0 ≤ v)
+    (hpv : (p = 0 ∧ 2 * ((k - a : ℕ) : ℚ) - (2 * a - 1) = v) ∨
+      (p = 1 ∧ (2 * (a : ℚ) - 1) - 2 * ((k - a : ℕ) : ℚ) = v)) :
+    |v - tau * k| ≤ 411/100 + 1/1000000 * k ∧
+    2 * (2 * (k : ℚ) * aO + lam - 65/100 / k)
+      + 2 * (k * (aD + aK) + ves0 * -1 - 51/400 * (-1 - (v - tau * k)) ^ 2 / k - 5/10 / k)
+      + 2 * vW k p t + 2 * vW k p u ≤ 2 * k + 1 := by
+  have hk' : (587 : ℚ) ≤ k := by exact_mod_cast hk
   have h0 : (0 : ℚ) < k := by linarith
-  obtain ⟨p, v, hv, hpv⟩ := vybor a (k - a)
   have hb : ((k - a : ℕ) : ℚ) = k - a := Nat.cast_sub hak
   have hM : 2 * (a : ℚ) - 1 + 2 * ((k - a : ℕ) : ℚ) = 2 * k + -1 := by rw [hb]; ring
-  -- отклонение
   have q1 := kvadraty_obyaz hM (hpv.imp And.right And.right)
   have q2 := congrArg (Int.cast : ℤ → ℚ) hq
   have q3 := congrArg (Int.cast : ℤ → ℚ) (sq_chet (k + 1))
@@ -119,41 +124,46 @@ theorem net00_para (hk : 640 ≤ k) (h : Rasstanovka k Q) (hc : StolbtsyChetnost
     rw [q1] at q2
     linarith
   obtain ⟨d1, d2⟩ := abs_le.mp hδ
-  have st := storona (k := k) (by omega) ha (p := p) (r := -1) (δ := v - tau * k) hM
+  have st := storona (k := k) hk ha (p := p) (r := -1) (δ := v - tau * k) hM
     (by rcases hpv with ⟨e, f⟩ | ⟨e, f⟩
         · exact Or.inl ⟨e, by linarith⟩
         · exact Or.inr ⟨e, by linarith⟩)
     (by rw [abs_neg, abs_one]; linarith)
-  have pp := popravka (k := k) (x := -1 - (v - tau * k)) (c := 511/100) (by linarith)
-    (abs_le.mpr ⟨by linarith, by linarith⟩)
-  -- суммы весов
   have w1 := ves00 (by omega) h hc hr p
   have w2 := sum_po_liniyam hD (vW k p)
   have w3 := sum_po_liniyam hS (vW k p)
-  have w4 := lishnie_min (k := k) (by omega) p (E := {t, -t}) (by
-    intro z hz; rw [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hz
-    rcases hz with rfl | rfl
-    · exact ht
-    · rwa [abs_neg])
-  have w5 := lishnie_min (k := k) (by omega) p (E := {u, -u}) (by
-    intro z hz; rw [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hz
-    rcases hz with rfl | rfl
-    · exact hu
-    · rwa [abs_neg])
-  rw [Multiset.card_pair] at w4 w5
-  have w6 := osi_chet (k := k) (by omega)
+  have chet_vW : ∀ z : ℤ, vW k p (-z) = vW k p z := fun z => by
+    unfold vW vK vD; rw [mo_neg, show -z % 2 = z % 2 by omega]
+  have pr : ∀ z : ℤ, (({z, -z} : Multiset ℤ).map (vW k p)).sum = 2 * vW k p z := fun z => by
+    rw [Multiset.insert_eq_cons, Multiset.map_cons, Multiset.sum_cons, Multiset.map_singleton,
+      Multiset.sum_singleton, chet_vW]; ring
+  rw [pr] at w2 w3
+  have w6 := osi_chet (k := k) hk
+  exact ⟨hδ, by linarith⟩
+
+/-- **Лишние ±t и ±u** невозможны при k >= 640. -/
+theorem net00_para (hk : 640 ≤ k) (h : Rasstanovka k Q) (hc : StolbtsyChetnosti k Q 0)
+    (hr : StrokiChetnosti k Q 0) {a : ℕ} (ha : 1 ≤ a) (hak : a ≤ k) {t u : ℤ}
+    (ht : |t| ≤ 2 * (k : ℤ)) (hu : |u| ≤ 2 * (k : ℤ))
+    (hD : Q.val.map polD = (obyaz a (k - a)).val + {t, -t})
+    (hS : Q.val.map polS = (obyaz a (k - a)).val + {u, -u})
+    (hq : 2 * t ^ 2 + 2 * u ^ 2 + 2 * ∑ z ∈ obyaz a (k - a), z ^ 2 = ∑ z ∈ chet (k + 1), z ^ 2) :
+    False := by
+  have hk' : (640 : ℚ) ≤ k := by exact_mod_cast hk
+  obtain ⟨p, v, hv, hpv⟩ := vybor a (k - a)
+  obtain ⟨hδ, st⟩ := nerav00 (by omega) h hc hr ha hak ht hu hD hS hq hv hpv
+  obtain ⟨d1, d2⟩ := abs_le.mp hδ
+  have pp := popravka (k := k) (x := -1 - (v - tau * k)) (c := 511/100) (by linarith)
+    (abs_le.mpr ⟨by linarith, by linarith⟩)
+  have w4 := vW_min (k := k) (by omega) ht p
+  have w5 := vW_min (k := k) (by omega) hu p
   have j1 : 1 / (k : ℚ) ≤ 1/640 := one_div_le_one_div_of_le (by norm_num) hk'
   have j2 : 51/400 * (-1 - (v - tau * k)) ^ 2 / (k : ℚ)
       = 51/400 * ((-1 - (v - tau * k)) ^ 2 / k) := by ring
-  have j3 : (511/100 : ℚ) ^ 2 / k = (511/100) ^ 2 * (1 / k) := by ring
-  have j4 : 65/100 / (k : ℚ) = 65/100 * (1 / k) := by ring
-  have j5 : 5/10 / (k : ℚ) = 5/10 * (1 / k) := by ring
-  rw [j2, j5] at st
-  rw [j3] at pp
-  rw [j4] at w6
-  unfold aD aK ves0 at st
-  unfold aO lam at w6
-  push_cast at w4 w5
+  have e2 : ∀ x : ℚ, x / (k : ℚ) = x * (1 / k) := fun x => by ring
+  rw [j2, e2 (5/10), e2 (65/100)] at st
+  rw [e2 ((511/100) ^ 2)] at pp
+  unfold aD aK ves0 aO lam at st
   linarith
 
 /-- Чётность лишней линии. -/

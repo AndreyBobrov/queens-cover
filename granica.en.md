@@ -5,7 +5,7 @@
 
 In the terms of Kong and Neuhaus: for n = 4k+1 > 2345 there is no *orthodox cover* of the queen's graph Qₙ with (n+1)/2 queens. Queens may attack each other. Below we call the parity assumption *condition O*. The theorem does not say that (n+1)/2 queens suffice on board 2345 itself; that is open. The largest board solved so far is 2033.
 
-**Status.** The argument and the first set of programs were found by the AI model Gemini (Google) in answer to a task we wrote; the AI model Claude (Anthropic) checked them with separately written programs. There has been no peer review. In Lean the theorem is proved in full for n >= 3381; for 2349 to 3377 only part of the argument is formal so far: [lean/](lean/). If you find a mistake, please open an issue.
+**Status.** The argument and the first set of programs were found by the AI model Gemini (Google) in answer to a task we wrote; the AI model Claude (Anthropic) checked them with separately written programs. There has been no peer review. The theorem is fully verified in Lean 4: [lean/](lean/). The Lean proof also replaces most of the enumeration in Section 4 by an argument. If you find a mistake, please open an issue.
 
 **Earlier work.** That the series is finite was proved before us:
 - Y. Kong ([arXiv 2609.01513](https://arxiv.org/abs/2609.01513), September 2026, Theorem 2.3): under condition O and for n >= 400001 more than (1/2 + 1/80000)n - 2 queens are needed, so (n+1)/2 are not enough. This was the first explicit threshold, and the proof is formalised in Lean.

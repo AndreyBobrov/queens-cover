@@ -1,4 +1,5 @@
 name = "granica"
+allowNonModules = true
 defaultTargets = ["Granica"]
 
 [[require]]

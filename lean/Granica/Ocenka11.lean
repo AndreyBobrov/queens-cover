@@ -13,11 +13,18 @@ open Finset
 section
 variable {k : ℕ}
 
-/-- Поправка порядка 1/k для одного семейства. -/
-def popr (w c0 : ℚ) : ℚ :=
-  51/100 * ((149/10 + w) / 2) ^ 2 + 27/10 * ((149/10 + w) / 2 + c0) + 1/2
+/-- Поправка порядка 1/k для одного семейства. R: на сколько число линий отличается от 2k. -/
+def popr (R w c0 : ℚ) : ℚ :=
+  51/100 * ((R + 99/10 + w) / 2) ^ 2 + 27/10 * ((R + 99/10 + w) / 2 + c0) + 1/2
 
-theorem ocenka11 (hk : 587 ≤ k) {a a' b b' δ0 δ1 : ℕ} {X X' Y Y' : Finset ℤ} {w c0 U ρ : ℚ}
+/-- Окна: насколько разность длинного и короткого классов близка к `tau`·k. -/
+def Okno (k : ℕ) (w : ℚ) (a b a' b' : ℕ) (p : ℤ) : Prop :=
+  (p = 0 ∧ |2 * (b : ℚ) - (2 * a - 1) - tau * k| ≤ 99/10 + w + 1/1000000 * k ∧
+    |(2 * (a' : ℚ) - 1) - 2 * b' - tau * k| ≤ 99/10 + w + 1/1000000 * k) ∨
+  (p = 1 ∧ |(2 * (a : ℚ) - 1) - 2 * b - tau * k| ≤ 99/10 + w + 1/1000000 * k ∧
+    |2 * (b' : ℚ) - (2 * a' - 1) - tau * k| ≤ 99/10 + w + 1/1000000 * k)
+
+theorem ocenka11 (hk : 587 ≤ k) {a a' b b' δ0 δ1 : ℕ} {X X' Y Y' : Finset ℤ} {w c0 U ρ Rd Rs : ℚ}
     (a1 : 1 ≤ a) (a1' : 1 ≤ a') (hX : X ⊆ chet a) (hY : Y ⊆ nech b) (hX' : X' ⊆ chet a') (hY' : Y' ⊆ nech b')
     (cX : X.card ≤ 2) (cY : Y.card ≤ 2) (cX' : X'.card ≤ 2) (cY' : Y'.card ≤ 2)
     (nX : ∀ z ∈ X, 2 * (a : ℤ) ≤ |z| + 2 * δ0 ∧ |z| ≤ 2 * (k : ℤ))
@@ -27,16 +34,17 @@ theorem ocenka11 (hk : 587 ≤ k) {a a' b b' δ0 δ1 : ℕ} {X X' Y Y' : Finset 
     (m0 : a + a' = k + 1 + δ0) (m1 : b + b' = k + δ1)
     (w1 : 2 * (δ0 : ℚ) - 2 * δ1 ≤ w) (w2 : 2 * (δ1 : ℚ) - 2 * δ0 ≤ w) (w3 : w ≤ 6)
     (d0 : 2 * (δ0 : ℚ) - 1 ≤ c0) (d1 : 2 * (δ1 : ℚ) - 1 ≤ c0) (c00 : 0 ≤ c0) (c7 : c0 ≤ 7)
-    (r1 : |2 * (a : ℚ) - 1 + 2 * b - 2 * k| ≤ 5) (r2 : |2 * (a' : ℚ) - 1 + 2 * b' - 2 * k| ≤ 5)
+    (r1 : |2 * (a : ℚ) - 1 + 2 * b - 2 * k| ≤ Rd) (r2 : |2 * (a' : ℚ) - 1 + 2 * b' - 2 * k| ≤ Rs)
+    (R1 : Rd ≤ 5) (R2 : Rs ≤ 5)
     (hρ : (2 * (a : ℚ) - 1 + 2 * b - 2 * k) + (2 * (a' : ℚ) - 1 + 2 * b' - 2 * k)
       = ρ + (X.card + Y.card + X'.card + Y'.card))
     (hU : -56 * (k : ℚ) ^ 2 ≤ U - 4 * ρ * k ^ 2) (hU2 : U - 4 * ρ * k ^ 2 ≤ 24 * (k : ℚ) ^ 2)
     (h : 4 * (((∑ z ∈ obyazBez a X b Y, z ^ 2 : ℤ) : ℚ) + ((∑ z ∈ obyazBez a' X' b' Y', z ^ 2 : ℤ) : ℚ))
       = (32 * (k : ℚ) ^ 3 - 8 * k) / 3 + U) :
-    ∃ p : ℤ, (p = 0 ∨ p = 1) ∧
-      k * (aD + aK) + ves0 * (2 * (a : ℚ) - 1 + 2 * b - 2 * k - X.card - Y.card) - popr w c0 * (1 / k)
+    ∃ p : ℤ, Okno k w a b a' b' p ∧
+      k * (aD + aK) + ves0 * (2 * (a : ℚ) - 1 + 2 * b - 2 * k - X.card - Y.card) - popr Rd w c0 * (1 / k)
           - 1/20000 - k / 1000000000000 ≤ ∑ z ∈ obyazBez a X b Y, vW k p z ∧
-      k * (aD + aK) + ves0 * (2 * (a' : ℚ) - 1 + 2 * b' - 2 * k - X'.card - Y'.card) - popr w c0 * (1 / k)
+      k * (aD + aK) + ves0 * (2 * (a' : ℚ) - 1 + 2 * b' - 2 * k - X'.card - Y'.card) - popr Rs w c0 * (1 / k)
           - 1/20000 - k / 1000000000000 ≤ ∑ z ∈ obyazBez a' X' b' Y', vW k (1 - p) z := by
   have hk' : (587 : ℚ) ≤ k := by exact_mod_cast hk
   have w0 : 0 ≤ w := by linarith
@@ -86,7 +94,7 @@ theorem ocenka11 (hk : 587 ≤ k) {a a' b b' δ0 δ1 : ℕ} {X X' Y Y' : Finset 
         · norm_num at f
         · exact f
       exact otklon11 (S1 := X) (L1 := Y) (S2 := Y') (L2 := X') (s := 2 * a - 1) (l := 2 * b) (s' := 2 * b')
-        (l' := 2 * a' - 1) (U := U) (ρ := ρ) hk' hM e (by linarith) e' hv hvv w3 r1 r2 (by linarith)
+        (l' := 2 * a' - 1) (U := U) (ρ := ρ) hk' hM e (by linarith) e' hv hvv w3 (r1.trans R1) (r2.trans R2) (by linarith)
         cX cY cY' cX' (fun z hz => ⟨verh0 hX z hz, (eX z hz).2⟩)
         (fun z hz => ⟨by linarith [(eY z hz).1], verh1 hY z hz, (eY z hz).2⟩)
         (fun z hz => ⟨verh1 hY' z hz, (eY' z hz).2⟩)
@@ -96,31 +104,44 @@ theorem ocenka11 (hk : 587 ≤ k) {a a' b b' δ0 δ1 : ℕ} {X X' Y Y' : Finset 
         · exact f
         · norm_num at f
       exact otklon11 (S1 := Y) (L1 := X) (S2 := X') (L2 := Y') (s := 2 * b) (l := 2 * a - 1) (s' := 2 * a' - 1)
-        (l' := 2 * b') (U := U) (ρ := ρ) hk' (by linarith) e hM' e' hv hvv w3 r1 r2 (by linarith)
+        (l' := 2 * b') (U := U) (ρ := ρ) hk' (by linarith) e hM' e' hv hvv w3 (r1.trans R1) (r2.trans R2) (by linarith)
         cY cX cX' cY' (fun z hz => ⟨verh1 hY z hz, (eY z hz).2⟩)
         (fun z hz => ⟨by linarith [(eX z hz).1], verh0 hX z hz, (eX z hz).2⟩)
         (fun z hz => ⟨verh0 hX' z hz, (eX' z hz).2⟩)
         (fun z hz => ⟨by linarith [(eY' z hz).1], verh1 hY' z hz, (eY' z hz).2⟩) hU hU2 (by linarith)
   -- веса
-  have pp := popravka2 (k := k) (c := (149/10 + w) / 2) (c0 := c0) (by linarith) (by linarith) rfl
-  have ep : (51/100 * ((149/10 + w) / 2) ^ 2 + 27/10 * ((149/10 + w) / 2 + c0) + 1/2) * (1 / (k : ℚ))
-      = popr w c0 * (1 / k) := rfl
-  rw [ep] at pp
+  have rd0 : 0 ≤ Rd := (abs_nonneg _).trans r1
+  have rs0 : 0 ≤ Rs := (abs_nonneg _).trans r2
+  have pp1 := popravka2 (k := k) (c := (Rd + 99/10 + w) / 2) (c0 := c0) (by linarith) (by linarith) rfl
+  have pp2 := popravka2 (k := k) (c := (Rs + 99/10 + w) / 2) (c0 := c0) (by linarith) (by linarith) rfl
+  have ep : ∀ R : ℚ, (51/100 * ((R + 99/10 + w) / 2) ^ 2 + 27/10 * ((R + 99/10 + w) / 2 + c0) + 1/2)
+      * (1 / (k : ℚ)) = popr R w c0 * (1 / k) := fun _ => rfl
+  rw [ep] at pp1 pp2
   have st1 := storona11 (k := k) hk a1 (p := p) (δ := v - tau * k)
-    (G := (149/10 + w) / 2 + 1/1000000 * k) (c0 := c0) hM
+    (G := (Rd + 99/10 + w) / 2 + 1/1000000 * k) (c0 := c0) hM
     (by rcases hpv with ⟨e, f⟩ | ⟨e, f⟩
         · exact Or.inl ⟨e, by linarith⟩
         · exact Or.inr ⟨e, by linarith⟩)
     (by linarith) c00 (by linarith) (by linarith) hX hY cX cY
     (fun z hz => by linarith [(eX z hz).1]) (fun z hz => by linarith [(eY z hz).1])
   have st2 := storona11 (k := k) hk a1' (p := 1 - p) (δ := v' - tau * k)
-    (G := (149/10 + w) / 2 + 1/1000000 * k) (c0 := c0) hM'
+    (G := (Rs + 99/10 + w) / 2 + 1/1000000 * k) (c0 := c0) hM'
     (by rcases hpv' with ⟨e, f⟩ | ⟨e, f⟩
         · exact Or.inl ⟨e, by linarith⟩
         · exact Or.inr ⟨e, by linarith⟩)
     (by linarith) c00 (by linarith) (by linarith) hX' hY' cX' cY'
     (fun z hz => by linarith [(eX' z hz).1]) (fun z hz => by linarith [(eY' z hz).1])
-  exact ⟨p, hp, by linarith, by linarith⟩
+  refine ⟨p, ?_, by linarith, by linarith⟩
+  rcases hpv with ⟨rfl, e⟩ | ⟨rfl, e⟩
+  · rcases hpv' with ⟨f, _⟩ | ⟨_, f⟩
+    · norm_num at f
+    · exact Or.inl ⟨rfl, by rw [e]; exact g1, by rw [f]; exact g2⟩
+  · rcases hpv' with ⟨_, f⟩ | ⟨f, _⟩
+    · exact Or.inr ⟨rfl, by rw [e]; exact g1, by rw [f]; exact g2⟩
+    · norm_num at f
+
+theorem Okno.p01 {w : ℚ} {a b a' b' : ℕ} {p : ℤ} (h : Okno k w a b a' b' p) : p = 0 ∨ p = 1 :=
+  h.imp And.left And.left
 
 /-- Оба семейства занимают центральную диагональ: иначе квадратов слишком много. -/
 theorem centr11 (hk : 587 ≤ k) {a a' b b' : ℕ} {X X' Y Y' : Finset ℤ}
