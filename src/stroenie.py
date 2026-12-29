@@ -37,13 +37,6 @@ def storona(E, F, U, V, k):  # 0 низ, 1 верх, 2 и 3 бока
     if k % 2: F, U, V = {-y for y in F}, {-v for v in V}, {-u for u in U}
     return E, F, U, V
 
-def kray(F):
-    L = sorted(F); S = set(F)
-    for f in L[:8]:
-        if f + 1 in S and f + 2 in S: return 'три подряд'
-        if (f + 1 in S and f + 3 in S) or (f + 2 in S and f + 3 in S): return 'решётка по 3'
-    return 'прочее'
-
 def lemmy(E, F, U, V, st):
     assert all((x + y in U) or (y - x in V) for x in E for y in F)
     g = len(U) + len(V) + 2 - len(E) - len(F); e1, e2 = min(E), max(E); L = sorted(F); S = set(F)
@@ -65,13 +58,13 @@ def lemmy(E, F, U, V, st):
                 assert z <= X and w <= 8 * X + 6; st['лемма 3'] += 1; st['лемма 3, больше всего сломов'] = max(st['лемма 3, больше всего сломов'], w)
 
 for f in sys.argv[1:]:
-    N = 0; V = Counter(); K = Counter(); st = Counter(); lo = []; zap = 0; sl = 0
+    N = 0; V = Counter(); st = Counter(); lo = []; zap = 0; sl = 0
     for p in nabory(f):
         N += 1; v, s = vid(p); V[v] += 1; sl = max(sl, s); a, b = zakon(p); lo.append(a); zap += a > 0 or b < 0
         if '?' in p[0] + p[1]: continue
         q = mnozh(p)
-        for k in range(4): t = storona(*q, k); K[kray(t[1])] += 1; lemmy(*t, st)
+        for k in range(4): t = storona(*q, k); lemmy(*t, st)
     if not N: print(f, 'пусто'); continue
     n = len(p[0]); k = (n - 1) // 4
     print(f'{f}: доска {n}, наборов {N}; виды ' + ', '.join(f'{a} {b / N:.3f}' for a, b in V.most_common()) + f'; сломов в классе не больше {sl}; закон запрещает {zap / N:.3f}, наименьшая разность/k^2 {min(lo) / k ** 2:.1f}')
-    print('   края:', {a: round(b / sum(K.values()), 4) for a, b in K.items()}, ' нарушений лемм нет:', dict(st), flush=True)
+    print('   нарушений лемм нет:', dict(st), flush=True)
