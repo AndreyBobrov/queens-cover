@@ -1,9 +1,12 @@
-# Covering a chessboard with queens
+# Queen domination: covering an n×n chessboard with (n+1)/2 queens
 [Русская версия](README.ru.md)
 
-How few queens can occupy or attack every square of an n×n board? For n = 4k+1 at least (n+1)/2 are needed (Weakley). **On which boards is (n+1)/2 enough, and is there one method that finds the placements?** Each board is a separate task, and an answer can be checked in seconds, so anyone can join, with or without an AI agent.
+How few queens can occupy or attack every square of an n×n board? This is the *queen domination problem*; the answer is the domination number γ(Qₙ) of the queen's graph. For n = 4k+1 at least (n+1)/2 are needed (Weakley). **On which boards is (n+1)/2 enough, and is there one method that finds the placements?** Each board is a separate task, and an answer can be checked in seconds, so anyone can join, with or without an AI agent.
 
 ## Results so far
+- **Placements** of (n+1)/2 queens for 357 boards, up to n = 2033.
+- **The end of the series n = 4k+1:** above n = 2345, (n+1)/2 queens are not enough if they occupy all rows of one parity and all columns of one parity ([granica.md](granica.md)). For arbitrary placements we have an explicit but enormous threshold, 10^(1.5·10^15) ([porog.md](porog.md)). Both proofs are in Russian and have not been peer reviewed; earlier work is credited there.
+
 Placements of (n+1)/2 queens, which is optimal, for 357 boards. 342 have n = 4k+1:
 
 **205, 209, 217, 241, 245, 249, 253, 257, 261, 265, 269, 273, 277, 281, 285, 289, 293, 297, 301** and **305-1385, 1393-1413, 1421-1433, 1441, 1449-1493, 1505-1517, 1525-1537, 1545, 1553-1565, 1581, 1585, 1593, 1601, 1621, 1641, 1645, 1661, 1677, 1689, 1697, 1765, 1789, 1981, 1993, 2033** (ranges in steps of 4; files in [rezultaty](rezultaty))
