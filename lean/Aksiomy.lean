@@ -13,3 +13,11 @@ import Granica
 #print axioms Granica.Vid11.chetnye_vroz
 #print axioms Granica.Vid10.nechetnyj
 #print axioms Granica.Vid10.chetnyj
+#print axioms Granica.ostatok00
+#print axioms Granica.net00
+#print axioms Granica.net10
+#print axioms Granica.ostatok11
+#print axioms Granica.net11
+#print axioms Granica.granica_3381
+#check @Granica.granica_3381
+#print Granica.SUsloviemO
