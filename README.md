@@ -135,7 +135,7 @@ Tests of the list: on all boards up to 17 it contains the lines of every orthodo
 
 **Open questions we would like help with**
 - Board 1389 and beyond: boards up to a span of 211 have been done, the open ones up to 1500 have 178-291. Are there starts (four excess lines and a core) with a smaller span on these boards? And how can the collecting be aimed at roomier leftovers?
-- Is the parity condition necessary? Show that for n = 4k+1 > 2345 a covering set of (n+1)/2 queens must occupy all rows of one parity and all columns of one parity. Then 2345 is the limit without any condition. What is known is in section 5 of [granica.md](granica.md). A full enumeration without the condition ([bez_chetnosti.cpp](src/bez_chetnosti.cpp)) finds 12 exceptions out of 124 placements on board 17 and none among the 160 placements on board 21.
+- Is the parity condition necessary? Show that for n = 4k+1 > 2345 a covering set of (n+1)/2 queens must occupy all rows of one parity and all columns of one parity. Then 2345 is the limit without any condition. What is known is in section 5 of [granica.md](granica.md). A full enumeration without the condition ([bez_chetnosti.cpp](src/bez_chetnosti.cpp)) finds 12 exceptions out of 124 placements on board 17 and none among the 160 placements on board 21; a faster version, not yet published, finds none on board 25.
 - Boards 79, 87, 95, 103, 111 and 119: can non-orthodox placements of (n+1)/2 queens be excluded without months of SAT solving?
 - Is there an independent proof of the lemma, or a formal one in Lean?
 
