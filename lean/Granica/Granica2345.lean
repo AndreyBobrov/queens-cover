@@ -19,7 +19,11 @@ theorem teorema_o_granitse : TeoremaOGranitse := fun k C hn h =>
     (fun _ _ hk h hc hr => net10 (by omega) h hc hr)
     k C (by omega) h
 
-/-- То же самое, без сокращений в формулировке. -/
+/-- То же самое, без сокращений в формулировке.
+
+English: let n = 4k+1 > 2345 and let `C` be a set of queens on the n×n board (`doska`: they are on
+the board) that dominates every square (`nakryto`). If all columns of one parity (`stolbtsy`) and all
+rows of one parity (`stroki`) are occupied, then `C` has more than 2k+1 = (n+1)/2 queens. -/
 theorem granica_2345 (k : ℕ) (C : Finset (ℤ × ℤ)) (hn : 2345 < 4 * k + 1)
     -- ферзи стоят на доске n×n, n = 4k+1, номера от 0 до 4k
     (doska : ∀ c ∈ C, 0 ≤ c.1 ∧ c.1 ≤ 4 * k ∧ 0 ≤ c.2 ∧ c.2 ≤ 4 * k)
