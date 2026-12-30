@@ -1,6 +1,6 @@
 # Доказательства без условия чётности
 
-*In English.* A placement of 2k+1 queens covering the board n = 4k+1 satisfies the *parity condition* if it occupies all rows of one parity and all columns of one parity. Under that condition n <= 2345 ([proof](../granica.en.md), checked in Lean). The files here deal with the remaining placements ("violators"). **Current result: there are none for n >= 320 001** ([porog320.md](porog320.md)). All texts are in Russian. They were written by AI models (Claude, Gemini) and checked by separate programs; no human has read them yet. The edge lemmas, the gap lemma and the collapse theorem are formalised in Lean ([list](../lean/Granica/Porog/README.md)); the overflow lemma, the half-class lemma and the case analysis are not.
+*In English.* A placement of 2k+1 queens covering the board n = 4k+1 satisfies the *parity condition* if it occupies all rows of one parity and all columns of one parity. Under that condition n <= 2345 ([proof](../granica.en.md), checked in Lean). The files here deal with the remaining placements ("violators"). **Current result: there are none for n >= 320 001** ([porog320.md](porog320.md)). All texts are in Russian. They were written by AI models (Claude, Gemini) and checked by separate programs; no human has read them yet. More than half of the lemmas, including the collapse theorem and both gap lemmas, are formalised in Lean ([list](../lean/Granica/Porog/README.md)); the overflow lemma, the half-class lemma and the case analysis are not.
 
 *Нарушитель*: расстановка 2k+1 ферзей, которая накрывает доску n = 4k+1, но занимает не все строки одной чётности или не все столбцы одной чётности. Без нарушителей последняя доска ряда не больше 2345 ([granica.md](../granica.md)).
 
@@ -26,7 +26,7 @@
 
 Чтобы понять идею, хватит начала `porog7.md`, `porog960.md` и `porog400.md`.
 
-**Проверено в Lean** ([перечень](../lean/Granica/Porog/README.md)): из шагов 1-4 всё, что нужно дальше (леммы 2-4 из `stroenie.md` теперь не используются и не переводились), из шагов 5-6 теорема о коллапсе, лемма G, сравнение строк в точке и часть леммы о классах. Из шага 8 проверены усиленная лемма 5, леммы 1, 3, 4, C и G*. **Не проверено:** перелив (лемма 2), половина класса (лемма H), лемма 20', теорема о трёх строках (T3), разбор случаев. У теоремы T3 проверены шаги 1 и 3. Теорема о коллапсе проверена при k >= 3500.
+**Проверено в Lean** ([перечень](../lean/Granica/Porog/README.md)): из шагов 1-4 всё, что нужно дальше (леммы 2-4 из `stroenie.md` теперь не используются и не переводились), из шагов 5-6 теорема о коллапсе, лемма G, сравнение строк в точке и часть леммы о классах. Из шага 8 проверены усиленная лемма 5, леммы 1, 3, 4, C и G*, из шага 9 граница расстояний и шаги 1 и 3 теоремы T3. Теорема о коллапсе проверена при k >= 3500. **Не проверено:** перелив (лемма 2), половина класса (лемма H), лемма 20', сборка теоремы T3, разбор случаев.
 
 ## Как опускался порог
 | Порог | Файл | Кто нашёл | Нужен ли сейчас |
@@ -36,7 +36,7 @@
 | 6·10^7 | [porog7.md](porog7.md) | Claude | леммы нужны |
 | 2 000 001 | [porog2m.md](porog2m.md) | Gemini | леммы нужны |
 | 960 001 | [porog960.md](porog960.md) | Claude | леммы нужны |
-| **400 001** | [porog400.md](porog400.md) | Claude, проверил и упростил Gemini | леммы нужны |
+| 400 001 | [porog400.md](porog400.md) | Claude, проверил и упростил Gemini | леммы нужны |
 | **320 001** | [porog320.md](porog320.md) | Gemini (теоремы F и T3), усилил и собрал Claude | нынешний |
 
 ## Программы
