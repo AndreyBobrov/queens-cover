@@ -10,7 +10,7 @@
 |---|---|---|
 | 2.1 (баланс на краю), [porog.md](../../../dokazatelstva/porog.md) | `KrayRavenstvo`, `Popadaniya`, `KrayChast` | `KrayRavenstvo`, `KrayPoteri` |
 | 1 (потери на строке), 5 (половина диагоналей), [stroenie.md](../../../dokazatelstva/stroenie.md) | `LemmaStroka`, `LemmaPolovina` | `KrayPoteri`, `Polovina` |
-| усиленная 5 (в текстах порога ещё не использована) | `LemmaPolovinaSil` | `PolovinaSil` |
+| усиленная 5, используется в [porog400.md](../../../dokazatelstva/porog400.md) | `LemmaPolovinaSil` | `PolovinaSil` |
 | A1 (две строки), [porog12.md](../../../dokazatelstva/porog12.md) | `LemmaDveStroki` | `DveStroki` |
 | факты 1 и 3 (от ферзей к линиям) | `Svedenie2` | `Svedenie2` |
 | 6-11 (заполненные края), [kraya.md](../../../dokazatelstva/kraya.md) | `LemmaZazor`, `LemmaKvadrat`, `LemmaDyra`, `LemmaLishnie`, `LemmaDalyokie`, `LemmaZakon` | `KrayPoteri`, `Kvadrat`, `Dyra`, `Dalyokie`, `Zakon` |
@@ -22,7 +22,7 @@
 **Не сделано:** перелив (лемма 17'), половина класса (лемма H), усиленная лемма 20', разбор случаев.
 
 **Отличия от текста.**
-- Лемма 15'' доказана короче и без перебора 52 956 наборов дыр, но с постоянной 1646 вместо 524. Поэтому теорема K' здесь при k >= 100 000, а не 15 000; порогу 960 001 (k >= 240 000) этого хватает.
+- Лемма 15'' доказана короче и без перебора 52 956 наборов дыр, но с постоянной 1646 вместо 524. Поэтому теорема K' здесь при k >= 100 000, а не 15 000; порогу 400 001 (k >= 100 000) этого ровно хватает.
 - Лемма 5 доказана прямым подсчётом на левой и верхней сторонах, без баланса на всём краю.
 - В лемме 8 пересечение групп оценено точнее, в леммах 7 и 11 подсчёт упрощён.
 
