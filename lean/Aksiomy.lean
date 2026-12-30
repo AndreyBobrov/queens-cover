@@ -35,3 +35,6 @@ import Granica
 #print axioms Granica.Porog.lemmaDveStrokiVerh
 #print axioms Granica.Porog.lemmaC
 #print axioms Granica.Porog.razmery_yavno
+#print axioms Granica.Porog.lemmaPoteriSleva
+#print axioms Granica.Porog.lemmaGZv
+#print axioms Granica.Porog.razmery_do_107
