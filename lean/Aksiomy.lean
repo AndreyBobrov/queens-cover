@@ -21,3 +21,11 @@ import Granica
 #print Granica.SUsloviemO
 #check @Granica.granica_2345
 #print Granica.TeoremaOGranitse
+-- порог без условия чётности (пока часть)
+#print axioms Granica.Porog.lemmaPolovina
+#print axioms Granica.Porog.lemmaDveStroki
+#print axioms Granica.Porog.lemmaG
+#print axioms Granica.Porog.kollaps_yavno
+#print axioms Granica.Porog.lemmaRavnomernost
+#print axioms Granica.Porog.lemmaZapasKlassov
+#print axioms Granica.Porog.lemmaPustyeKlassy

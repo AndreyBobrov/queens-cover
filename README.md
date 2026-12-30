@@ -11,7 +11,7 @@ How few queens can occupy or attack every square of an n×n board? This is the *
 | And without the parity condition? | at most **960 000**; no exceptions on boards 21 to 41 | [dokazatelstva](dokazatelstva/README.md) (proofs in Russian) |
 | Boards n = 4k+3 | on 79, 87, 95, 103, 111 and 119 no such placement satisfies the parity condition | [boards-4k3.en.md](docs/boards-4k3.en.md) |
 
-**How reliable is this?** Every placement was checked on all squares by two separate programs. The limit 2345 is fully formalised in Lean 4. The proofs without the parity condition were written by AI models and checked by separate programs; no human has read them yet. Nothing here has been peer reviewed.
+**How reliable is this?** Every placement was checked on all squares by two separate programs. The limit 2345 is fully formalised in Lean 4. The proofs without the parity condition were written by AI models and checked by separate programs; no human has read them yet. About half of that argument [is formalised in Lean](lean/Granica/Porog/README.md), the threshold itself is not. Nothing here has been peer reviewed.
 
 ## Placements found
 Placements of (n+1)/2 queens, which is optimal, for 357 boards. 342 have n = 4k+1:

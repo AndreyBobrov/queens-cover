@@ -1,6 +1,6 @@
 # Доказательства без условия чётности
 
-*In English.* A placement of 2k+1 queens covering the board n = 4k+1 satisfies the *parity condition* if it occupies all rows of one parity and all columns of one parity. Under that condition n <= 2345 ([proof](../granica.en.md), checked in Lean). The files here deal with the remaining placements ("violators"). **Current result: there are none for n >= 960 001** ([porog960.md](porog960.md)). All texts are in Russian. They were written by AI models (Claude, Gemini) and checked by separate programs; no human has read them yet, and they are not formalised.
+*In English.* A placement of 2k+1 queens covering the board n = 4k+1 satisfies the *parity condition* if it occupies all rows of one parity and all columns of one parity. Under that condition n <= 2345 ([proof](../granica.en.md), checked in Lean). The files here deal with the remaining placements ("violators"). **Current result: there are none for n >= 960 001** ([porog960.md](porog960.md)). All texts are in Russian. They were written by AI models (Claude, Gemini) and checked by separate programs; no human has read them yet. The edge lemmas, the gap lemma and the collapse theorem are formalised in Lean ([lean/Granica/Porog](../lean/Granica/Porog/README.md)); the overflow lemma, the half-class lemma and the case analysis are not.
 
 *Нарушитель*: расстановка 2k+1 ферзей, которая накрывает доску n = 4k+1, но занимает не все строки одной чётности или не все столбцы одной чётности. Без нарушителей последняя доска ряда не больше 2345 ([granica.md](../granica.md)).
 
@@ -23,6 +23,8 @@
 7. [porog960.md](porog960.md): лемма о половине класса и итог.
 
 Чтобы понять идею, хватит начала `porog7.md` и `porog960.md`.
+
+**Проверено в Lean:** шаги 1-4 и из шагов 5-6 всё, кроме перелива (лемма 17) и разбора случаев: [перечень](../lean/Granica/Porog/README.md). Лемма о половине класса и итог из шага 7 в Lean ещё не переведены.
 
 ## Как опускался порог
 | Порог | Файл | Кто нашёл | Нужен ли сейчас |

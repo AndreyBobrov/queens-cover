@@ -6,7 +6,7 @@
 `teorema_o_granitse` is the same theorem for `SUsloviemO`, which is Y. Kong's `Orthodox` (arXiv 2609.01513, `Definitions.lean`) under a Russian name.
 
 - Axioms: `propext`, `Classical.choice`, `Quot.sound`. No `sorry`, no `native_decide`. All files were replayed with `leanchecker`.
-- The parity condition is a hypothesis; the theorem says nothing without it.
+- The parity condition is a hypothesis; the theorem says nothing without it. Part of the argument for large boards without the condition is formalised in [Granica/Porog](Granica/Porog/README.md); the threshold 960 001 itself is not yet proved in Lean.
 - Names and comments are in Russian. Types 00, 11 and 10 are the parities of the occupied columns and rows.
 
 | Step | Files |
