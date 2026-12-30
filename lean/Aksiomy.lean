@@ -30,3 +30,8 @@ import Granica
 #print axioms Granica.Porog.lemmaRavnomernost
 #print axioms Granica.Porog.lemmaZapasKlassov
 #print axioms Granica.Porog.lemmaPustyeKlassy
+#print axioms Granica.Porog.lemmaByudzhet
+#print axioms Granica.Porog.lemmaDalnie
+#print axioms Granica.Porog.lemmaDveStrokiVerh
+#print axioms Granica.Porog.lemmaC
+#print axioms Granica.Porog.razmery_yavno

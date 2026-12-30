@@ -1,6 +1,6 @@
 # Порог без условия чётности на Lean (часть)
 
-*In English.* Work in progress: a formalisation of the proof that for large n = 4k+1 no 2k+1 queens dominate the board, without the parity condition. **Done:** the edge lemmas, the gap lemma and the collapse theorem (`kollaps_yavno`). **Not done:** the overflow lemma, the half-class lemma and the case analysis, so the threshold itself is not yet a Lean theorem. Statements are in `Osnova*.lean`, assembled theorems in `Sborka*.lean`; no `sorry`, no `native_decide`, standard axioms only.
+*In English.* Work in progress: a formalisation of the proof that for large n = 4k+1 no 2k+1 queens dominate the board, without the parity condition. **Done:** the edge lemmas, the gap lemma and the collapse theorem (`kollaps_yavno`). Also done: exact class sizes, the far-row bound, the common budget and the column-gap lemma C. **Not done:** the overflow lemma, the half-class lemma, lemma G* and the case analysis, so the threshold itself is not yet a Lean theorem. Statements are in `Osnova*.lean`, assembled theorems in `Sborka*.lean`; no `sorry`, no `native_decide`, standard axioms only.
 
 Доказательство для людей: [dokazatelstva](../../../dokazatelstva/README.md). **Сам порог на Lean ещё не доказан.** Готовы общие части, на которых стоят все последние пороги.
 
@@ -18,8 +18,11 @@
 | G (промежуток между строками) | `LemmaG` | `LemmaG` |
 | 19 и 20 в одной точке | `TriStroki`, `TrojkaUV` | `VTochke` |
 | 3.2(1) грубо, 16' пункты 1 и 2 (классы по модулю) | `LemmaRavnomernost`, `SummaZapasov`, `LemmaZapasKlassov`, `LemmaPustyeKlassy` | `Ravnomernost`, `Klassy16` |
+| [porog400.md](../../../dokazatelstva/porog400.md): лемма 1 (шаг 4), лемма 4 | `LemmaRazmery`, `LemmaByudzhet` | `Razmery` |
+| там же: лемма 3 и последнее её утверждение | `LemmaDalnie`, `LemmaDveStrokiVerh` | `Dalnie` |
+| там же: лемма C | `LemmaC` | `LemmaC` |
 
-**Не сделано:** перелив (лемма 17'), половина класса (лемма H), усиленная лемма 20', разбор случаев.
+**Не сделано:** перелив (лемма 2), половина класса (лемма H), лемма G*, усиленная лемма 20', разбор случаев. Неотрицательность запаса доказана до δ <= 0,002n, в тексте она нужна до 0,0039n.
 
 **Отличия от текста.**
 - Лемма 15'' доказана короче и без перебора 52 956 наборов дыр, но с постоянной 1646 вместо 524. Поэтому теорема K' здесь при k >= 100 000, а не 15 000; порогу 400 001 (k >= 100 000) этого ровно хватает.
