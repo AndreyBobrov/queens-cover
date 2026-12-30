@@ -38,3 +38,6 @@ import Granica
 #print axioms Granica.Porog.lemmaPoteriSleva
 #print axioms Granica.Porog.lemmaGZv
 #print axioms Granica.Porog.razmery_do_107
+#print axioms Granica.Porog.kollaps_ot_3500
+#print axioms Granica.Porog.lemmaTriPodryad
+#print axioms Granica.Porog.teoremaTri
