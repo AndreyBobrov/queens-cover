@@ -1,0 +1,47 @@
+// Третья, независимая проверка дерева (рецензент). запуск из этой папки: ./svoya [k]
+// Проход дерева по тексту раздела 4 с ЧЕСТНЫМИ номерами строк. Для любой последовательности строк r: какое число даёт стратегия дерева? Должно быть <= B_L.
+#include "tab.h"
+mt19937 rn; double u01(){return rn()/4294967296.0;} int U(int a){return rn()%a;}
+struct DBs{int ex,lo,hi,D3;double al;}; struct Sh{int lo,hi;string k;int j=0;int f[4]={0,0,0,0};int D3=0;int te=0;vector<pair<int,int>> cas;vector<DBs> db;};
+struct Bc{int b;string k;int j,t,tlo,thi,bu,D3;double al;int Mb;string le,gt;int leD3,gtD3;double leal,gtal;vector<Sh> sh;};
+struct D0s{int lo,hi;vector<Bc> b;}; struct St{int t,H,D1;vector<D0s> d;}; struct Tr{int L;int f[4];vector<pair<int,int>> cas;vector<St> st;int Dt;vector<Bc> tail;};
+ifstream F; string w(){string s;F>>s;return s;} int in(){return stoi(w());} double re(){return stod(w());}
+vector<Sh> rs(){assert(w()=="SHELLS");int n=in();vector<Sh> v;while(n--){assert(w()=="SH");Sh s;s.lo=in();s.hi=in();s.k=w();if(s.k=="TRIPLE_0jb")s.j=in();else if(s.k=="PLAIN"){for(int&x:s.f)x=in();s.D3=in();}else if(s.k=="BASEB_GAP"){for(int&x:s.f)x=in();s.te=in();int c=in();while(c--){int a=in(),b=in();s.cas.push_back({a,b});}int m=in();while(m--){assert(w()=="DB");DBs d;d.ex=in();d.lo=in();d.hi=in();d.D3=in();d.al=re();s.db.push_back(d);}}else assert(0);v.push_back(s);}return v;}
+Bc rb(){assert(w()=="B");Bc b;b.b=in();b.k=w();if(b.k=="TRIPLE_0jt"){b.j=in();b.t=in();b.tlo=in();b.thi=in();}else if(b.k=="BASE0_GAP"){b.bu=in();b.D3=in();b.al=re();}else if(b.k=="SHELLS")b.sh=rs();else if(b.k=="SPLIT_MB"){b.Mb=in();b.le=w();b.t=in();b.tlo=in();b.thi=in();b.leD3=in();b.leal=re();b.gt=w();b.gtD3=in();b.gtal=re();if(b.gt=="SHELLS")b.sh=rs();}else assert(0);return b;}
+Tr rt(string f){F.open(f);Tr t;assert(w()=="CERT_V1");for(int i=0;i<7;i++)w();assert(w()=="L");t.L=in();for(int&x:t.f)x=in();int c=in();while(c--){int a=in(),b=in();t.cas.push_back({a,b});}for(size_t i=0;i<t.cas.size();i++){assert(w()=="STAGE");St s;s.t=in();s.H=in();s.D1=in();int n=in();while(n--){assert(w()=="D0");D0s d;d.lo=in();d.hi=in();w();w();int m=in();while(m--)d.b.push_back(rb());s.d.push_back(d);}t.st.push_back(s);}assert(w()=="TAIL");t.Dt=in();int n=in();while(n--)t.tail.push_back(rb());assert(w()=="END");F.close();return t;}
+
+// Моя собственная оценка каждого случая: верх по отрезкам, свои счётчики леммы 21, своя проверка полноты.
+Tab*T;Tr tr;int L;double k; const long BIG=1000000000;
+double sup(int R,int p,int q,long lo,long hi){assert(lo>=1&&hi>=lo&&q>p&&q<2*k-2);double b=0;if(hi>T->M)b=2.*(4+q)*(2*k/max<long>(lo,T->M+1)+1);if(lo<=T->M){auto&I=T->I(R,p);for(int d=lo;d<=min<long>(hi,T->M);d++)b=max(b,min(I[d],2.*(4+q)*(2*k/d+1)));}return b;}
+// наибольшее число элементов в [0,M] при запрете (d,2d), d из [a,h]: прямой счёт по цепочкам; плюс оценка по суммам
+map<array<int,5>,int> mc; int ap3(int M,int a,int h){if(a<=0)return M+1;int t=1;for(int u=1;u<=M;u+=2){int f0=0,f1=-1000000;long prev=0;for(long x=u;x<=M;x*=2){bool z=prev>=a&&prev<=h;int g1=1+(z?f0:max(f0,f1)),g0=max(f0,f1);f0=g0;f1=g1;prev=x;}t+=max(f0,f1);}return t;}
+int cnt(int M,const int*f){if(M<0)return 0;array<int,5>q{M,f[0],f[1],f[2],f[3]};auto it=mc.find(q);if(it!=mc.end())return it->second;int r=ap3(M,f[0],f[1]);if(f[2]>0&&M>=f[2]){int m=min(M,f[3]);r=min(r,ap3(f[2]-1,f[0],f[1])+(m+1)/2+M-m);}return mc[q]=r;}
+int rmin(int j,const int*f){int m=j;while(cnt(m,f)<j+1)m++;return m;}
+map<array<int,6>,double> mf; double fcost(int R,int p,const int*f){array<int,6>q{R,p,f[0],f[1],f[2],f[3]};auto it=mf.find(q);if(it!=mf.end())return it->second;double v=0;if(f[0]>0)for(int d=f[0];d<=f[1];d++)v=max(v,T->ap(R,p,d));if(f[2]>0)for(int a=f[2];2*a<=f[3];a++)for(int b=a;a+b<=f[3];b++)v=max(v,T->ad(R,p,a,b));return mf[q]=v;}
+double qG(int p,int dlo,int dhi,int t){int dp=p?17+4*p:16;assert(t>dp&&dhi<=T->M);double q=0;auto&s=T->Ps(p,false);for(int d=dlo;d<=dhi;d++)q=max(q,d*s[d]);return q/(t-dp);} // честный отрезок [dlo,dhi]
+int leaves=0;
+// строка b2 с отступом [l2,h2] от f_0; лемма G от базы p (отступ базы [bl,bh], для p=0 нули), шаг [dlo,dhi]
+double gapv(int p,long bl,long bh,int t,int dlo,int dhi,int b2,long l2,long h2,int D3,double al,const int*fb,double z0){ leaves++; int R2=8+2*b2; double aD=al*D3; double q=qG(p,dlo,dhi,t); double h=max((double)(p?0:h2)+aD,2.*dhi); assert(h+dhi+q+2<=k); double gm=k-h-dhi-q-1; assert(gm>2*h+dhi);
+ int cA=b2+D3-1; int w=(int)ceil(aD)-1; int cB=b2+w+1; static int nof[4]={0,0,0,0}; if(p){cA=min(cA,b2+cnt(D3-1,fb)-1);cB=min(cB,b2+cnt((int)floor(aD),fb));} if(h2<BIG){cA=min(cA,cnt(h2+D3-1,tr.f)-1);cB=min(cB,cnt(h2+(int)floor(aD),tr.f));}
+ double v=0; if(al<.999)v=L+z0+sup(L,0,cA,l2+(long)floor(aD),h2<BIG?h2+D3:BIG)+sup(R2,b2,cA,max(1L,(long)floor(aD)),D3); long top=(long)ceil(2*h+dhi);
+ double v2= p? L+z0+sup(L,0,cB,l2+D3,h2<BIG?h2+top:BIG)+sup(R2,b2,cB,D3,top) : L+z0+sup(L,0,cB,l2+D3,top)+sup(R2,b2,cB,D3,top-l2);
+ double v3= p? L+z0+2.*(4+cB)*(2*k/(l2+gm)+1)+2.*(4+cB)*(2*k/gm+1) : L+z0+2.*(4+cB)*(2*k/gm+1)+2.*(4+cB)*(2*k/(gm-h2)+1);
+ return max({v,v2,v3});}
+double shells(int b,long lo,long hi,int D,const vector<Sh>&S){ long c=lo-1;double W=0; for(auto&s:S){assert(s.lo<=c+1);long sh=s.hi<0?BIG:s.hi;assert(sh>=s.lo);c=max(c,sh);double z0=sup(L,0,b,s.lo,sh);double v=0;int R=8+2*b; if(s.k=="TRIPLE_0jb"){leaves++;assert(s.j>=1&&s.j<b&&s.lo>=D);int rj=min(D-1,rmin(s.j,tr.f));v=L+z0+sup(L,0,s.j,rj,D-1)+sup(8+2*s.j,s.j,b,s.lo-(D-1),sh<BIG?sh-rj:BIG);}
+  else {v=fcost(R,b,s.f); if(s.k=="PLAIN"){leaves++;int cc=b+cnt(s.D3-1,s.f);if(sh<BIG)cc=min(cc,cnt(sh+s.D3-1,tr.f));v=max(v,L+z0+sup(L,0,cc,s.lo+s.D3,BIG)+sup(R,b,cc,s.D3,BIG));}
+   else {int pH=0;bool tl=false;for(auto[ex,H]:s.cas){int t=17+4*b+ex;assert(H>pH&&H<=T->M);long need=max(t,pH+1),cc=need-1; for(auto&q:s.db)if(q.ex==ex){assert(q.lo<=cc+1&&q.lo<=q.hi);cc=max<long>(cc,q.hi); if(q.D3==0){leaves++;v=max(v,L+z0+sup(L,0,b+t,s.lo+q.lo,sh<BIG?sh+q.hi:BIG)+sup(R,b,b+t,q.lo,q.hi));} else v=max(v,gapv(b,s.lo,sh,t,q.lo,q.hi,b,s.lo,sh,q.D3,q.al,s.f,z0));} assert(cc>=H||need>H); pH=H; if(ex==s.te){tl=true;leaves++;v=max(v,L+z0+sup(L,0,b+t,s.lo+H,BIG)+sup(R,b,b+t,H,BIG));} } assert(tl);} }
+  W=max(W,v);} assert(c>=min(hi,BIG));return W;}
+double bcase(const Bc&B,int b,int D,int ti,int dlo,int dhi,const vector<pair<int,int>>&kn){ assert(B.b==b); bool tail=ti<0; static int no[4]={0,0,0,0};
+ auto rt_=[&](int t){pair<long,long> r{0,0};if(!tail&&t==ti)return pair<long,long>{dlo,dhi};for(auto[x,H]:kn)if(x==t)r={H+1,tail?BIG:dhi};assert(r.first>0);return r;};
+ auto rj=[&](int j){return pair<long,long>{min(D-1,rmin(j,tr.f)),D-1};};
+ bool small=!tail&&dhi<D; // тогда b>ti
+ long rbhi=(tail||small)?BIG:dhi;
+ if(B.k=="TRIPLE_0jt"){leaves++;auto[l,h]=rt_(B.t);auto[a,c]=rj(B.j);assert(B.j<b&&B.j<B.t&&l>c);return L+sup(L,0,B.j,a,c)+sup(L,0,B.t,l,h)+sup(8+2*B.j,B.j,B.t,l-c,h<BIG?h-a:BIG);}
+ if(B.k=="BASE0_GAP"){assert(!tail);long l,h;if(B.bu==ti){l=dlo;h=dhi;}else{assert(B.bu==b&&!small);l=D;h=dhi;}return gapv(0,0,0,ti,dlo,dhi,B.bu,l,h,B.D3,B.al,no,sup(L,0,B.bu,l,h));}
+ if(B.k=="SHELLS"){if(tail){assert(b==kn[0].first);return shells(b,kn[0].second+1,BIG,D,B.sh);}assert(b==ti&&!small);return shells(b,dlo,dhi,D,B.sh);}
+ double v; if(B.le=="TRIPLE_0bt"){leaves++;auto[l,h]=rt_(B.t);assert(b<B.t&&l>B.Mb);v=L+sup(L,0,b,D,B.Mb)+sup(L,0,B.t,l,h)+sup(8+2*b,b,B.t,l-B.Mb,h<BIG?h-D:BIG);} else {assert(!tail);v=gapv(0,0,0,ti,dlo,dhi,b,D,B.Mb,B.leD3,B.leal,no,sup(L,0,b,D,B.Mb));}
+ if(B.gt=="BASE0_GAP_T0"){assert(!tail);v=max(v,gapv(0,0,0,ti,dlo,dhi,ti,dlo,dhi,B.gtD3,B.gtal,no,sup(L,0,ti,dlo,dhi)));} else v=max(v,shells(b,B.Mb+1,rbhi,D,B.sh)); return v;}
+int main(int c,char**a){k=c>1?atof(a[1]):240000;T=new Tab(k);double BB[5];for(L=0;L<5;L++){tr=rt("derevo_"+to_string(L)+".txt");assert(tr.L==L);mc.clear();mf.clear();leaves=0;double W=fcost(L,0,tr.f);if(L==0){} 
+ vector<pair<int,int>> kn;int pH=0;for(size_t i=0;i<tr.st.size();i++){auto&s=tr.st[i];assert(s.t==tr.cas[i].first&&s.H==tr.cas[i].second&&s.H>pH);long cov=max(rmin(s.t,tr.f),pH+1)-1;int bm=cnt(s.D1-1,tr.f);for(auto[x,H]:kn)if(H+1>=s.D1)bm=min(bm,x);for(auto&d:s.d){assert(d.lo<=cov+1);cov=max<long>(cov,d.hi);assert(d.hi<s.D1||d.lo>=s.D1);int lo=d.hi<s.D1?s.t+1:1,hi=d.hi<s.D1?bm:min(bm,s.t);assert((int)d.b.size()>=max(0,hi-lo+1));for(int b=lo;b<=hi;b++)W=max(W,bcase(d.b[b-lo],b,s.D1,s.t,d.lo,d.hi,kn));}assert(cov>=s.H);kn.push_back({s.t,s.H});pH=s.H;}
+ int bm=cnt(tr.Dt-1,tr.f);for(auto[x,H]:kn)if(H+1>=tr.Dt)bm=min(bm,x);assert((int)tr.tail.size()>=bm);for(int b=1;b<=bm;b++)W=max(W,bcase(tr.tail[b-1],b,tr.Dt,-1,0,0,kn));BB[L]=W;printf("L=%d: %.6f k = %.1f, случаев %d\n",L,W/k,W,leaves);fflush(stdout);}
+ double s=0;for(int i=0;i<5;i++)s=max(s,BB[i]+BB[4-i]);printf("наибольшая сумма %.6f k = %.1f, нужно <= %.0f\n",s/k,s,k-47);}
