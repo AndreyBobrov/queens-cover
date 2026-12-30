@@ -10,6 +10,7 @@
 |---|---|---|
 | 2.1 (баланс на краю), [porog.md](../../../dokazatelstva/porog.md) | `KrayRavenstvo`, `Popadaniya`, `KrayChast` | `KrayRavenstvo`, `KrayPoteri` |
 | 1 (потери на строке), 5 (половина диагоналей), [stroenie.md](../../../dokazatelstva/stroenie.md) | `LemmaStroka`, `LemmaPolovina` | `KrayPoteri`, `Polovina` |
+| усиленная 5 (в текстах порога ещё не использована) | `LemmaPolovinaSil` | `PolovinaSil` |
 | A1 (две строки), [porog12.md](../../../dokazatelstva/porog12.md) | `LemmaDveStroki` | `DveStroki` |
 | факты 1 и 3 (от ферзей к линиям) | `Svedenie2` | `Svedenie2` |
 | 6-11 (заполненные края), [kraya.md](../../../dokazatelstva/kraya.md) | `LemmaZazor`, `LemmaKvadrat`, `LemmaDyra`, `LemmaLishnie`, `LemmaDalyokie`, `LemmaZakon` | `KrayPoteri`, `Kvadrat`, `Dyra`, `Dalyokie`, `Zakon` |

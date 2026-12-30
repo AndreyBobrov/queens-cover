@@ -23,6 +23,7 @@ import Granica
 #print Granica.TeoremaOGranitse
 -- порог без условия чётности (пока часть)
 #print axioms Granica.Porog.lemmaPolovina
+#print axioms Granica.Porog.lemmaPolovinaSil
 #print axioms Granica.Porog.lemmaDveStroki
 #print axioms Granica.Porog.lemmaG
 #print axioms Granica.Porog.kollaps_yavno
