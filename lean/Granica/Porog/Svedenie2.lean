@@ -43,7 +43,7 @@ private lemma tsveta_vmeste (C : Finset (ℤ × ℤ)) :
   omega
 
 /-- Свободных линий не меньше 2k. -/
-private lemma svob_razmer (k : ℕ) (C : Finset (ℤ × ℤ)) (f : ℤ × ℤ → ℤ) (hC : C.card = 2 * k + 1) :
+theorem svob_razmer (k : ℕ) (C : Finset (ℤ × ℤ)) (f : ℤ × ℤ → ℤ) (hC : C.card = 2 * k + 1) :
     2 * k ≤ ((Icc (-(2 * k : ℤ)) (2 * k)) \ C.image f).card := by
   have h1 := le_card_sdiff (C.image f) (Icc (-(2 * k : ℤ)) (2 * k))
   have h2 : (C.image f).card ≤ C.card := card_image_le
@@ -52,7 +52,7 @@ private lemma svob_razmer (k : ℕ) (C : Finset (ℤ × ℤ)) (f : ℤ × ℤ �
   omega
 
 /-- Каждая свободная клетка накрыта диагональю. -/
-private lemma svob_nakryto (k : ℕ) (C : Finset (ℤ × ℤ)) (h : Nakryvaet (4 * k + 1) C) :
+theorem svob_nakryto (k : ℕ) (C : Finset (ℤ × ℤ)) (h : Nakryvaet (4 * k + 1) C) :
     Nakryto (svobStolbtsy k C) (svobStroki k C) (zanSummy k C) (zanRaznosti C) := by
   intro x hx y hy
   obtain ⟨hx1, hx2⟩ := mem_sdiff.1 hx

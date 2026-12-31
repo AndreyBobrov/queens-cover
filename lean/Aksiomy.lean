@@ -51,5 +51,7 @@ import Granica
 #print axioms Granica.Porog.ugol
 #print axioms Granica.Porog.net_reshetki
 #print axioms Granica.Porog.net_pochti_sploshnyh_krayov
+#print axioms Granica.Porog.net_razrezhennyh
 #check @Granica.Porog.net_reshetki
 #check @Granica.Porog.net_pochti_sploshnyh_krayov
+#check @Granica.Porog.net_razrezhennyh
