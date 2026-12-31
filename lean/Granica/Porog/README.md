@@ -47,12 +47,12 @@
 Все для n = 4k+1 >= 2349, 2k+1 ферзей и без условия чётности.
 - `net_reshetki` (`Sborka13.lean`): свободные линии у угла не идут с шагом d >= 2, даже с пятью дырами и несколькими посторонними линиями. Текст: [reshetka.md](../../../dokazatelstva/reshetka.md).
 - `net_pochti_sploshnyh_krayov` (`Sborka14.lean`): у двух противоположных краёв свободные строки не идут почти подряд. Текст: [pochti.md](../../../dokazatelstva/pochti.md).
-- `net_razrezhennyh` (`Razrezh.lean`): первые три свободные строки не стоят далеко друг от друга: оба промежутка не бывают 59 и больше, равные не бывают 33 и больше. Условие чётности здесь не участвует совсем. Текст: [razrezh.md](../../../dokazatelstva/razrezh.md), лемма о плохих классах это `lemmaDveStroki`.
+- `net_razrezhennyh` (`Razrezh.lean`): первые три свободные строки не стоят далеко друг от друга: оба промежутка не бывают 59 и больше, равные не бывают 13 и больше. `srednyaya_stroka`: то же для любых трёх свободных строк с равным шагом. Условие чётности здесь не участвует совсем. Текст: [razrezh.md](../../../dokazatelstva/razrezh.md), лемма о плохих классах это `lemmaDveStroki`.
 - `net_pustyh_obshchee` (`NetPustyh.lean`): нет пустых классов столбцов и строк по модулю m, если 3m²+19 <= k (здесь n может быть и меньше 2349).
 
 Без ферзей, для любых накрытий: `okno`, `sosedi`, `granitsy` (чистое окно, [okno.md](../../../dokazatelstva/okno.md)) и `ugol` (угол без потерь, [ugol.md](../../../dokazatelstva/ugol.md)) в `Okno.lean`.
 
-*In English.* For n >= 2349, a dominating placement of 2k+1 queens without the parity condition cannot have empty lines forming a progression with difference d >= 2 near a corner (`net_reshetki`), nor almost consecutive empty rows near both opposite edges (`net_pochti_sploshnyh_krayov`). The three outermost empty rows cannot be far apart: not both gaps >= 59, no equal gaps >= 33 (`net_razrezhennyh`, for any dominating placement). All are unconditional. Edges of general shape remain open.
+*In English.* For n >= 2349, a dominating placement of 2k+1 queens without the parity condition cannot have empty lines forming a progression with difference d >= 2 near a corner (`net_reshetki`), nor almost consecutive empty rows near both opposite edges (`net_pochti_sploshnyh_krayov`). The three outermost empty rows cannot be far apart: not both gaps >= 59, no equal gaps >= 13 (`net_razrezhennyh`, for any dominating placement). All are unconditional. Edges of general shape remain open.
 
 | Лемма в тексте | Формулировка | Файл |
 |---|---|---|
