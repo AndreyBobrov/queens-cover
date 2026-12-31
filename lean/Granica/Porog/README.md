@@ -1,6 +1,6 @@
 # Порог без условия чётности на Lean (часть)
 
-*In English.* Work in progress: a formalisation of the proof that for large n = 4k+1 no 2k+1 queens dominate the board, without the parity condition. **Done:** the edge lemmas, the gap lemma and the collapse theorem (`kollaps_ot_3500`, k >= 3500). Also done: exact class sizes, the far-row bound, the common budget, the column-gap lemma C, the row-gap lemma G*, the range of distances (up to 0.0107n) and the half-class lemma (`polovina_klassa`). Lemmas C, G* and the half-class lemma take the overflow bound as a hypothesis. **Not done:** the overflow lemma itself, lemma 20' and the case analysis, so the threshold itself is not yet a Lean theorem. Statements are in `Osnova*.lean`, assembled theorems in `Sborka*.lean`; no `sorry`, no `native_decide`, standard axioms only.
+*In English.* Work in progress: a formalisation of the proof that for large n = 4k+1 no 2k+1 queens dominate the board, without the parity condition. **Done:** the edge lemmas, the gap lemma and the collapse theorem (`kollaps_ot_3500`, k >= 3500). Also done: exact class sizes, the far-row bound, the common budget, the column-gap lemma C, the row-gap lemma G*, the range of distances (up to 0.0107n) the half-class lemma (`polovina_klassa`) and the bounds from three or four free rows (`lemma20_ravnye`, `lemma20_raznye`). Lemmas C, G*, the half-class lemma and lemma 20' take the overflow bound as a hypothesis. **Not done:** the overflow lemma itself, the assembly of theorem T3 and the case analysis, so the threshold itself is not yet a Lean theorem. Statements are in `Osnova*.lean`, assembled theorems in `Sborka*.lean`; no `sorry`, no `native_decide`, standard axioms only.
 
 Доказательство для людей: [dokazatelstva](../../../dokazatelstva/README.md). **Сам порог на Lean ещё не доказан.** Готовы общие части, на которых стоят все последние пороги.
 
@@ -26,9 +26,10 @@
 | [porog320.md](../../../dokazatelstva/porog320.md): теорема T3, шаги 1 и 3 | `LemmaTriPodryad`, `TeoremaTri` | `TriStrokiPodryad` |
 | теорема K' и лемма 15'' при меньших k | `KollapsDo`, `SeredinaDo`, `BezPromezhutkaDo` | `Kollaps2`, `BezPromezhutka2` |
 | [porog960.md](../../../dokazatelstva/porog960.md), раздел 2, и [porog400.md](../../../dokazatelstva/porog400.md), раздел 5: лемма H (половина класса) | `LemmaVidy`, `LemmaOdnaPara`, `LemmaOpory`, `LemmaStorona`, `LemmaH` | `VidyKlassov`, `OdnaPara`, `Opory`, `Storona`, `PolovinaKlassa` |
+| [porog960.md](../../../dokazatelstva/porog960.md), раздел 3: лемма 20'; лемма 19 | `LemmaHDve`, `LemmaTrojkaRavnye`, `LemmaTrojkaChislo`, `LemmaTriStrokiChislo` | `PolovinaKlassa`, `TrojkaRavnye`, `TrojkaChislo` |
 | отражение столбцов, связь видов перелива | `LemmaOtrazhenie`, `LemmaPerelivSvyaz` | `Otrazhenie9` |
 
-**Не сделано:** перелив (лемма 2), усиленная лемма 20', сборка теоремы T3, разбор случаев.
+**Не сделано:** перелив (лемма 2), сборка теоремы T3, разбор случаев.
 
 **Отличия от текста.**
 - Лемма 15'' доказана короче, без перебора 52 956 наборов дыр и с лучшей постоянной: 444 вместо 524 (`BezPromezhutka2`). Теорема K' доказана при k >= 3500 вместо 15 000 (`Kollaps2`): если пустых мест больше 112, то хотя бы одна ось почти заполнена, и главное слагаемое в законе параллелограмма сокращается. Первые версии (1646 и k >= 100 000) остались в `BezPromezhutka` и `Kollaps`.
@@ -36,6 +37,7 @@
 - Лемма 1 доказана до δ <= 0,0107n. Продлить границу предложил Gemini (0,0094n, с анализом Фурье), при переводе в Lean нашёлся путь без Фурье и с лучшей постоянной: `razmery_do_107` в `Sborka6.lean`.
 - Лемма G* требует оценки перелива на местах, где класс чист только справа (`PerelivPravyj`). С чистотой всего класса она неверна (контрпример проверен в Lean, сюда не включён).
 - Лемма H разрезана на пять частей. Правая половина рассуждения получена из левой отражением столбцов. Перелив взят допущением в одной форме (`PerelivMinus`), из неё следуют обе прежние (`LemmaPerelivSvyaz`), так что доказать его достаточно один раз. Для любого нарушителя: `polovina_klassa` в `Sborka8.lean`.
+- Лемма 20' доказана с меньшими постоянными: потери стоят R вместо 5R (равные расстояния) и 2R вместо 9R (разные). Для равных расстояний доказательство другое: одна сумма с вспомогательной функцией вместо счёта по классам. Для любого нарушителя: `lemma20_ravnye`, `lemma20_raznye` в `Sborka9.lean`.
 - В лемме 8 пересечение групп оценено точнее, в леммах 7 и 11 подсчёт упрощён.
 
 **Как сделано.** Определения и формулировки (`Osnova*.lean`) написаны отдельно и проверены счётом на случайных накрытиях до того, как их начали доказывать. Доказательства писали параллельные запуски Claude, каждый в своём файле, без права менять формулировки. Человек-специалист это не проверял.

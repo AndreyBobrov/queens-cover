@@ -43,3 +43,6 @@ import Granica
 #print axioms Granica.Porog.teoremaTri
 #print axioms Granica.Porog.lemmaH
 #print axioms Granica.Porog.polovina_klassa
+#print axioms Granica.Porog.lemmaTriStrokiChislo
+#print axioms Granica.Porog.lemma20_ravnye
+#print axioms Granica.Porog.lemma20_raznye

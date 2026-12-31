@@ -1,4 +1,4 @@
-import Granica.Porog.Osnova9
+import Granica.Porog.Osnova10
 
 /-!
 # Лемма H (половина класса), шаги 1, 5, 6 (porog960.md, раздел 2)
@@ -165,28 +165,54 @@ private theorem summa_lam (A S D : Finset ℤ) (a b p : ℤ) {m : ℤ} (hm : 1 �
     ∑ r ∈ Ico 0 m, lam A S D a b p m r = ∑ x ∈ Icc a b, otkl A S D p x :=
   sum_fiberwise_of_maps_to (fun x _ => ost_v x hm) _
 
-/-- Места середины в классах, где потерь не меньше двух. -/
+/-- Классы, где потерь не меньше двух: места с G(x) = -1 и места x - m с G(x - m) = +1 разные,
+и все они лежат на отрезке, который длиннее середины на `m`. -/
 private theorem tyazhyolye {k : ℕ} {A S D : Finset ℤ} {a b p m : ℤ} (hm : 1 ≤ m)
     (hab : b - a ≤ 4 * k) :
-    2 * m * (((Ioo (a + k) (b - k)).filter fun x => ¬lam A S D a b p m (x % m) ≤ 1).card : ℤ)
+    2 * m * ((((Ioo (a + k) (b - k)).filter fun x => ¬lam A S D a b p m (x % m) ≤ 1 ∧
+          razn S D p (p + m) x = -1).card : ℤ)
+        + ((Ioo (a + k) (b - k)).filter fun x => ¬lam A S D a b p m (x % m) ≤ 1 ∧
+          razn S D p (p + m) (x - m) = 1).card)
       ≤ (∑ r ∈ (Ico 0 m).filter fun r => ¬lam A S D a b p m r ≤ 1, lam A S D a b p m r)
         * (2 * k + 30 * m + 60) := by
-  have h1 : ((Ioo (a + k) (b - k)).filter fun x => ¬lam A S D a b p m (x % m) ≤ 1).card
-      ≤ ∑ r ∈ (Ico 0 m).filter fun r => ¬lam A S D a b p m r ≤ 1,
-          ((Ioo (a + k) (b - k)).filter fun x => x % m = r).card := by
+  classical
+  set F₁ := (Ioo (a + k) (b - k)).filter fun x => ¬lam A S D a b p m (x % m) ≤ 1 ∧
+          razn S D p (p + m) x = -1 with hF₁
+  set F₂ := (Ioo (a + k) (b - k)).filter fun x => ¬lam A S D a b p m (x % m) ≤ 1 ∧
+          razn S D p (p + m) (x - m) = 1 with hF₂
+  have h1 : F₁.card + F₂.card ≤ ∑ r ∈ (Ico 0 m).filter fun r => ¬lam A S D a b p m r ≤ 1,
+          ((Ioo (a + k - m) (b - k)).filter fun x => x % m = r).card := by
+    have e2 : F₂.card = (F₂.image fun x => x - m).card :=
+      (card_image_of_injective _ fun x y h => by simpa using h).symm
+    have hd : Disjoint F₁ (F₂.image fun x => x - m) := by
+      refine disjoint_left.2 fun x hx hx' => ?_
+      obtain ⟨y, hy, rfl⟩ := mem_image.1 hx'
+      have g1 := (mem_filter.1 hx).2.2
+      have g2 := (mem_filter.1 hy).2.2
+      omega
+    rw [e2, ← card_union_of_disjoint hd]
     refine (card_le_card ?_).trans card_biUnion_le
     intro x hx
-    obtain ⟨hx1, hx2⟩ := mem_filter.1 hx
-    exact mem_biUnion.2 ⟨x % m, mem_filter.2 ⟨ost_v x hm, hx2⟩, mem_filter.2 ⟨hx1, rfl⟩⟩
+    rcases mem_union.1 hx with hx | hx
+    · obtain ⟨hx1, hx2, -⟩ := mem_filter.1 hx
+      obtain ⟨h3, h4⟩ := mem_Ioo.1 hx1
+      exact mem_biUnion.2 ⟨x % m, mem_filter.2 ⟨ost_v x hm, hx2⟩,
+        mem_filter.2 ⟨mem_Ioo.2 ⟨by omega, h4⟩, rfl⟩⟩
+    · obtain ⟨y, hy, rfl⟩ := mem_image.1 hx
+      obtain ⟨hx1, hx2, -⟩ := mem_filter.1 hy
+      obtain ⟨h3, h4⟩ := mem_Ioo.1 hx1
+      exact mem_biUnion.2 ⟨y % m, mem_filter.2 ⟨ost_v y hm, hx2⟩,
+        mem_filter.2 ⟨mem_Ioo.2 ⟨by omega, by omega⟩, Int.sub_emod_right y m⟩⟩
   have h2 := mul_le_mul_of_nonneg_left (Nat.cast_le (α := ℤ).2 h1) (by omega : 0 ≤ 2 * m)
+  rw [Nat.cast_add] at h2
   refine h2.trans ?_
   rw [Nat.cast_sum, mul_sum, sum_mul]
   refine sum_le_sum fun r hr => ?_
   have hl : 2 ≤ lam A S D a b p m r := by have := (mem_filter.1 hr).2; omega
   have h4 : 2 * (2 * (k : ℤ) + 30 * m + 60) ≤ lam A S D a b p m r * (2 * k + 30 * m + 60) :=
     mul_le_mul_of_nonneg_right hl (by positivity)
-  rcases le_or_gt (a + k) (b - k) with h | h
-  · have h3 := mest_malo hm (a + k) (b - k) r h
+  rcases le_or_gt (a + k - m) (b - k) with h | h
+  · have h3 := mest_malo hm (a + k - m) (b - k) r h
     linarith
   · rw [Ioo_eq_empty (by omega)]
     simp only [filter_empty, card_empty, Nat.cast_zero, mul_zero]
@@ -276,43 +302,26 @@ private theorem raskhod (h1 : LemmaVidy) {A B S D : Finset ℤ} {a b p m : ℤ} 
       rw [ite_eq_left ⟨hl, hA⟩, ite_eq_right (fun h => h.2 hB), ite_eq_right (fun h => h hl)]; omega
   · rw [ite_eq_right (fun h => hl h.1), ite_eq_right (fun h => hl h.1), ite_eq_left hl]; omega
 
-/-- Плюсы середины это минусы отражённой доски; при сдвиге на `m` пропадает не больше `m` мест. -/
+/-- Плюсы середины без сдвига это минусы отражённой доски. -/
 private theorem plyusy {k : ℕ} {A S D : Finset ℤ} {a b p m : ℤ} (hm : 1 ≤ m)
     (ho : ∀ y x, otkl (otr A) D S y (-x) = otkl A S D y x)
     (hr : ∀ x, razn D S p (p + m) (-x) = -razn S D p (p + m) (x - m)) :
-    (((Ioo (a + k) (b - k)).filter fun x => lam A S D a b p m (x % m) ≤ 1 ∧
-        razn S D p (p + m) x = 1).card : ℤ)
-      ≤ m + ((Ioo (-b + k) (-a - k)).filter fun x => lam (otr A) D S (-b) (-a) p m (x % m) ≤ 1 ∧
+    ((Ioo (a + k) (b - k)).filter fun x => lam A S D a b p m (x % m) ≤ 1 ∧
+        razn S D p (p + m) (x - m) = 1).card
+      ≤ ((Ioo (-b + k) (-a - k)).filter fun x => lam (otr A) D S (-b) (-a) p m (x % m) ≤ 1 ∧
         razn D S p (p + m) x = -1).card := by
-  set F := (Ioo (-b + (k : ℤ)) (-a - k)).filter fun x => lam (otr A) D S (-b) (-a) p m (x % m) ≤ 1 ∧
-        razn D S p (p + m) x = -1 with hF
-  have hs : ((Ioo (a + k) (b - k)).filter fun x => lam A S D a b p m (x % m) ≤ 1 ∧
-      razn S D p (p + m) x = 1) ⊆ Ico (b - k - m) (b - k) ∪ F.image fun y => -y - m := by
-    intro x hx
-    obtain ⟨hxI, hl, hG⟩ := mem_filter.1 hx
-    obtain ⟨hx1, hx2⟩ := mem_Ioo.1 hxI
-    by_cases h : b - k - m ≤ x
-    · exact mem_union_left _ (mem_Ico.2 ⟨h, hx2⟩)
-    · refine mem_union_right _ (mem_image.2 ⟨-(x + m), mem_filter.2
-        ⟨mem_Ioo.2 ⟨by omega, by omega⟩, ?_, ?_⟩, by ring⟩)
-      · rw [lam_otr ho a b (ost_v _ hm), ost_neg, neg_neg, Int.add_emod_right]
-        exact hl
-      · rw [hr, show x + m - m = x by ring, hG]
-  have h1 := (card_le_card hs).trans ((card_union_le _ _).trans (Nat.add_le_add_left card_image_le _))
-  rw [Int.card_Ico] at h1
-  omega
+  refine card_le_card_of_injOn (fun x => -x) ?_ fun x _ y _ hxy => neg_injective hxy
+  intro x hx
+  obtain ⟨hxI, hl, hG⟩ := mem_filter.1 (mem_coe.1 hx)
+  obtain ⟨hx1, hx2⟩ := mem_Ioo.1 hxI
+  show -x ∈ _
+  refine mem_filter.2 ⟨mem_Ioo.2 ⟨by omega, by omega⟩, ?_, by rw [hr, hG]⟩
+  rw [lam_otr ho a b (ost_v _ hm), ost_neg, neg_neg]
+  exact hl
 
-/-- Первое неравенство леммы H. -/
-private theorem pervoe (h1 : LemmaVidy) (h2 : LemmaStorona) (h3 : LemmaOtrazhenie) {k R : ℕ}
-    {A B S D : Finset ℤ} {a b p m P₁ P₂ Byu : ℤ} {Q : ℚ} (hN : Nakryto A B S D) (hK : Kraya A a b)
-    (hab : b - a ≤ 4 * k) (hp : p ∈ B) (hq : p + m ∈ B) (hm : 1 ≤ m)
-    (hR : ∑ x ∈ Icc a b, otkl A S D p x ≤ R)
-    (hP₁ : PerelivMinus k A S D a b p m P₁) (hP₂ : PerelivMinus k (otr A) D S (-b) (-a) p m P₂)
-    (hB : sverhN k A m + sverhN k (B.filter (p ≤ ·)) m + sverhI k S m + sverhI k D m ≤ Byu)
-    (hQ : ∀ n₁ n₂ : ℕ, n₁ + n₂ ≤ R → ∃ (j₁ j₂ : ℕ) (c₁ c₂ : ℚ), Ves j₁ n₁ c₁ ∧ Ves j₂ n₂ c₂ ∧ c₁ + c₂ ≤ Q ∧
-      3 * ((j₁ : ℚ) + j₂) ≤ Q) :
-    ((2 * m * (((Ioo (a + k) (b - k)).filter fun x => razn S D p (p + m) x ≠ 0).card : ℤ) : ℤ) : ℚ)
-      ≤ ((P₁ + P₂ + R * (2 * k + 30 * m + 60) + 2 * m ^ 2 : ℤ) : ℚ) + Q * Byu := by
+/-- Лемма H без сдвига. -/
+theorem lemma_h_dve (h1 : LemmaVidy) (h2 : LemmaStorona) (h3 : LemmaOtrazhenie) : LemmaHDve := by
+  intro k R A B S D a b p m P₁ P₂ Byu Q hN hK hab hp hq hm hR hP₁ hP₂ hB hQ
   classical
   obtain ⟨o1, o2, ho, hr, -, oN, -⟩ := h3 k A B S D a b p m hm
   set T₁ := (plohie (otr A) D S (-b) (-a) p m).filter fun r => (klass (otr A) m r).Nonempty with hT₁
@@ -328,24 +337,19 @@ private theorem pervoe (h1 : LemmaVidy) (h2 : LemmaStorona) (h3 : LemmaOtrazheni
   rw [oN] at s1
   have hpl := plyusy (k := k) (A := A) (S := S) (D := D) (a := a) (b := b) (p := p) hm ho hr
   have hty := tyazhyolye (k := k) (A := A) (S := S) (D := D) (a := a) (b := b) (p := p) hm hab
-  -- всё множество из трёх частей
-  have hsum : ((Ioo (a + k) (b - k)).filter fun x => razn S D p (p + m) x ≠ 0).card
-      ≤ ((Ioo (a + k) (b - k)).filter fun x => ¬lam A S D a b p m (x % m) ≤ 1).card
-        + (((Ioo (a + k) (b - k)).filter fun x => lam A S D a b p m (x % m) ≤ 1 ∧
-            razn S D p (p + m) x = -1).card
-          + ((Ioo (a + k) (b - k)).filter fun x => lam A S D a b p m (x % m) ≤ 1 ∧
-            razn S D p (p + m) x = 1).card) := by
-    refine (card_le_card ?_).trans ((card_union_le _ _).trans (Nat.add_le_add_left (card_union_le _ _) _))
+  -- каждое из двух множеств делится на тяжёлые классы и остальные
+  have raz : ∀ f : ℤ → Prop, ∀ _ : DecidablePred f, ((Ioo (a + k) (b - k)).filter f).card
+      ≤ ((Ioo (a + k) (b - k)).filter fun x => ¬lam A S D a b p m (x % m) ≤ 1 ∧ f x).card
+        + ((Ioo (a + k) (b - k)).filter fun x => lam A S D a b p m (x % m) ≤ 1 ∧ f x).card := by
+    intro f _
+    refine (card_le_card ?_).trans (card_union_le _ _)
     intro x hx
     obtain ⟨hxI, hG⟩ := mem_filter.1 hx
     by_cases hl : lam A S D a b p m (x % m) ≤ 1
-    · have : razn S D p (p + m) x = -1 ∨ razn S D p (p + m) x = 1 := by
-        unfold razn ind at hG ⊢
-        split_ifs at hG ⊢ <;> omega
-      rcases this with h | h
-      · exact mem_union_right _ (mem_union_left _ (mem_filter.2 ⟨hxI, hl, h⟩))
-      · exact mem_union_right _ (mem_union_right _ (mem_filter.2 ⟨hxI, hl, h⟩))
-    · exact mem_union_left _ (mem_filter.2 ⟨hxI, hl⟩)
+    · exact mem_union_right _ (mem_filter.2 ⟨hxI, hl, hG⟩)
+    · exact mem_union_left _ (mem_filter.2 ⟨hxI, hl, hG⟩)
+  have r1 := raz (fun x => razn S D p (p + m) x = -1) inferInstance
+  have r2 := raz (fun x => razn S D p (p + m) (x - m) = 1) inferInstance
   -- веса уровней не больше Q
   have nN : ∀ X : Finset ℤ, 0 ≤ sverhN k X m := fun X => sum_nonneg fun _ _ => le_max_left _ _
   have nI : ∀ X : Finset ℤ, 0 ≤ sverhI k X m := fun X => sum_nonneg fun _ _ => le_max_left _ _
@@ -367,10 +371,11 @@ private theorem pervoe (h1 : LemmaVidy) (h2 : LemmaStorona) (h3 : LemmaOtrazheni
     have e4 := mul_le_mul_of_nonneg_right (by linarith : 2 * (j₁ : ℚ) ≤ Q) q4
     linarith
   -- целая часть
-  have hsum' := Nat.cast_le (α := ℤ).2 hsum
-  push_cast at hsum'
-  have e1 := mul_le_mul_of_nonneg_left (hsum'.trans (Int.add_le_add_left (Int.add_le_add_left hpl _) _))
-    (by omega : 0 ≤ 2 * m)
+  have r3 := (Nat.add_le_add r1 (r2.trans (Nat.add_le_add_left hpl _)))
+  have r4 := Nat.cast_le (α := ℤ).2 r3
+  push_cast at r4
+  have e1 := mul_le_mul_of_nonneg_left r4 (by omega : 0 ≤ 2 * m)
+  unfold dve
   have e2 := mul_le_mul_of_nonneg_right (hras.trans hR) (by positivity : 0 ≤ 2 * (k : ℤ) + 30 * m + 60)
   have e1' := (Int.cast_le (R := ℚ)).2 e1
   have e2' := (Int.cast_le (R := ℚ)).2 e2
@@ -378,9 +383,48 @@ private theorem pervoe (h1 : LemmaVidy) (h2 : LemmaStorona) (h3 : LemmaOtrazheni
   push_cast at e1' e2' hty' s1 s2 ⊢
   linarith
 
+/-- Первое неравенство леммы H: место с G(x) = +1 сдвигается на `m`, пропадает не больше `m` мест. -/
+private theorem pervoe (h : LemmaHDve) {k R : ℕ}
+    {A B S D : Finset ℤ} {a b p m P₁ P₂ Byu : ℤ} {Q : ℚ} (hN : Nakryto A B S D) (hK : Kraya A a b)
+    (hab : b - a ≤ 4 * k) (hp : p ∈ B) (hq : p + m ∈ B) (hm : 1 ≤ m)
+    (hR : ∑ x ∈ Icc a b, otkl A S D p x ≤ R)
+    (hP₁ : PerelivMinus k A S D a b p m P₁) (hP₂ : PerelivMinus k (otr A) D S (-b) (-a) p m P₂)
+    (hB : sverhN k A m + sverhN k (B.filter (p ≤ ·)) m + sverhI k S m + sverhI k D m ≤ Byu)
+    (hQ : ∀ n₁ n₂ : ℕ, n₁ + n₂ ≤ R → ∃ (j₁ j₂ : ℕ) (c₁ c₂ : ℚ), Ves j₁ n₁ c₁ ∧ Ves j₂ n₂ c₂ ∧ c₁ + c₂ ≤ Q ∧
+      3 * ((j₁ : ℚ) + j₂) ≤ Q) :
+    ((2 * m * (((Ioo (a + k) (b - k)).filter fun x => razn S D p (p + m) x ≠ 0).card : ℤ) : ℤ) : ℚ)
+      ≤ ((P₁ + P₂ + R * (2 * k + 30 * m + 60) + 2 * m ^ 2 : ℤ) : ℚ) + Q * Byu := by
+  have hd := h k R A B S D a b p m P₁ P₂ Byu Q hN hK hab hp hq hm hR hP₁ hP₂ hB hQ
+  have hs : ((Ioo (a + k) (b - k)).filter fun x => razn S D p (p + m) x ≠ 0)
+      ⊆ ((Ioo (a + k) (b - k)).filter fun x => razn S D p (p + m) x = -1)
+        ∪ (((Ioo (a + k) (b - k)).filter fun x => razn S D p (p + m) (x - m) = 1).image (· - m)
+          ∪ Ico (b - k - m) (b - k)) := by
+    intro x hx
+    obtain ⟨hxI, hG⟩ := mem_filter.1 hx
+    obtain ⟨hx1, hx2⟩ := mem_Ioo.1 hxI
+    have : razn S D p (p + m) x = -1 ∨ razn S D p (p + m) x = 1 := by
+      unfold razn ind at hG ⊢
+      split_ifs at hG ⊢ <;> omega
+    rcases this with h | h
+    · exact mem_union_left _ (mem_filter.2 ⟨hxI, h⟩)
+    · refine mem_union_right _ ?_
+      by_cases hb : b - k - m ≤ x
+      · exact mem_union_right _ (mem_Ico.2 ⟨hb, hx2⟩)
+      · exact mem_union_left _ (mem_image.2 ⟨x + m, mem_filter.2 ⟨mem_Ioo.2 ⟨by omega, by omega⟩,
+          by rw [add_sub_cancel_right]; exact h⟩, add_sub_cancel_right _ _⟩)
+  have h1 := (card_le_card hs).trans ((card_union_le _ _).trans (Nat.add_le_add_left
+    ((card_union_le _ _).trans (Nat.add_le_add_right card_image_le _)) _))
+  rw [Int.card_Ico] at h1
+  have h2 : (((Ioo (a + k) (b - k)).filter fun x => razn S D p (p + m) x ≠ 0).card : ℤ)
+      ≤ dve k S D a b p m + m := by unfold dve; omega
+  have h3 := (Int.cast_le (R := ℚ)).2 (mul_le_mul_of_nonneg_left h2 (by omega : 0 ≤ 2 * m))
+  push_cast at h3 hd ⊢
+  linarith
+
 theorem lemma_h (h1 : LemmaVidy) (h2 : LemmaStorona) (h3 : LemmaOtrazhenie) : LemmaH := by
   intro k R A B S D a b p m P₁ P₂ Byu Q hN hK hab hp hq hm hR hP₁ hP₂ hB hQ
-  refine ⟨pervoe h1 h2 h3 hN hK hab hp hq hm hR hP₁ hP₂ hB hQ, ?_⟩
+  have h0 := lemma_h_dve h1 h2 h3
+  refine ⟨pervoe h0 hN hK hab hp hq hm hR hP₁ hP₂ hB hQ, ?_⟩
   obtain ⟨o1, o2, ho, hr, -, oN, oo⟩ := h3 k A B S D a b p m hm
   have hR' : ∑ x ∈ Icc (-b) (-a), otkl (otr A) D S p x ≤ R := by
     refine le_trans (le_of_eq ?_) hR
@@ -390,7 +434,7 @@ theorem lemma_h (h1 : LemmaVidy) (h2 : LemmaStorona) (h3 : LemmaOtrazhenie) : Le
       intro x hx
       have := mem_Icc.1 hx
       exact mem_Icc.2 ⟨by omega, by omega⟩
-  have h := pervoe h1 h2 h3 (P₁ := P₂) (P₂ := P₁) (Byu := Byu) (o1 hN) (o2 hK) (by omega) hp hq hm hR' hP₂
+  have h := pervoe h0 (P₁ := P₂) (P₂ := P₁) (Byu := Byu) (o1 hN) (o2 hK) (by omega) hp hq hm hR' hP₂
     (by rw [oo, neg_neg, neg_neg]; exact hP₁) (by rw [oN]; omega) hQ
   have hc : ((Ioo (a + k) (b - k)).filter fun x => razn S D p (p + m) (x - m) ≠ 0).card
       ≤ ((Ioo (-b + k) (-a - k)).filter fun x => razn D S p (p + m) x ≠ 0).card := by
@@ -410,3 +454,4 @@ theorem lemma_h (h1 : LemmaVidy) (h2 : LemmaStorona) (h3 : LemmaOtrazhenie) : Le
 end Granica.Porog
 
 #print axioms Granica.Porog.lemma_h
+#print axioms Granica.Porog.lemma_h_dve
