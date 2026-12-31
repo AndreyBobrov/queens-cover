@@ -41,3 +41,5 @@ import Granica
 #print axioms Granica.Porog.kollaps_ot_3500
 #print axioms Granica.Porog.lemmaTriPodryad
 #print axioms Granica.Porog.teoremaTri
+#print axioms Granica.Porog.lemmaH
+#print axioms Granica.Porog.polovina_klassa

@@ -14,9 +14,9 @@ open Finset
 /-! ## Отражение x -> -x -/
 
 /-- Отражённое множество. -/
-def otr (A : Finset ℤ) : Finset ℤ := A.image fun x => -x
+private def otr (A : Finset ℤ) : Finset ℤ := A.image fun x => -x
 
-theorem mem_otr {A : Finset ℤ} {x : ℤ} : x ∈ otr A ↔ -x ∈ A := by
+private theorem mem_otr {A : Finset ℤ} {x : ℤ} : x ∈ otr A ↔ -x ∈ A := by
   unfold otr
   rw [mem_image]
   constructor
@@ -25,11 +25,11 @@ theorem mem_otr {A : Finset ℤ} {x : ℤ} : x ∈ otr A ↔ -x ∈ A := by
   · intro h
     exact ⟨-x, h, neg_neg x⟩
 
-theorem card_otr (A : Finset ℤ) : (otr A).card = A.card :=
+private theorem card_otr (A : Finset ℤ) : (otr A).card = A.card :=
   card_image_of_injective _ neg_injective
 
 /-- Отражение меняет местами суммы и разности. -/
-theorem Linii.otrazhenie {k : ℕ} {A B S D : Finset ℤ} (h : Linii k A B S D) :
+private theorem Linii.otrazhenie {k : ℕ} {A B S D : Finset ℤ} (h : Linii k A B S D) :
     Linii k (otr A) B D S where
   nakryto := by
     intro x hx y hy
@@ -50,7 +50,7 @@ theorem Linii.otrazhenie {k : ℕ} {A B S D : Finset ℤ} (h : Linii k A B S D) 
   chetS := h.chetD
   chetD := h.chetS
 
-theorem Kraya.otrazhenie {A : Finset ℤ} {a b : ℤ} (h : Kraya A a b) : Kraya (otr A) (-b) (-a) where
+private theorem Kraya.otrazhenie {A : Finset ℤ} {a b : ℤ} (h : Kraya A a b) : Kraya (otr A) (-b) (-a) where
   levyj := by rw [mem_otr, neg_neg]; exact h.pravyj
   pravyj := by rw [mem_otr, neg_neg]; exact h.levyj
   mezhdu := by
@@ -70,13 +70,13 @@ private theorem card_raznost_otr (A : Finset ℤ) (p q p' q' : ℤ) (hp : p' = -
   · rintro ⟨h, h'⟩
     exact ⟨by omega, h'⟩
 
-theorem pustyeKraya_otr (k : ℕ) (A : Finset ℤ) (a b : ℤ) :
+private theorem pustyeKraya_otr (k : ℕ) (A : Finset ℤ) (a b : ℤ) :
     pustyeKraya k (otr A) (-b) (-a) = pustyeKraya k A a b := by
   unfold pustyeKraya
   rw [card_raznost_otr A (b - k) b _ _ rfl (by ring), card_raznost_otr A a (a + k) _ _ (by ring) rfl,
     Nat.add_comm]
 
-theorem pustye_otr (k : ℕ) (A B : Finset ℤ) (a₁ a₂ b₁ b₂ : ℤ) :
+private theorem pustye_otr (k : ℕ) (A B : Finset ℤ) (a₁ a₂ b₁ b₂ : ℤ) :
     pustye k (otr A) B (-a₂) (-a₁) b₁ b₂ = pustye k A B a₁ a₂ b₁ b₂ := by
   unfold pustye
   rw [pustyeKraya_otr]
