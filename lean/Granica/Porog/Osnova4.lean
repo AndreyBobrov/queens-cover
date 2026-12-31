@@ -17,11 +17,6 @@ def klass (A : Finset ℤ) (m r : ℤ) : Finset ℤ := A.filter (· % m = r)
 /-- Число пустых классов. -/
 def pustyhKlassov (A : Finset ℤ) (m : ℤ) : ℕ := ((Ico 0 m).filter fun r => klass A m r = ∅).card
 
-/-- Равномерность (лемма 3.2, часть 1, грубо): пустых классов не больше одной восьмой. -/
-def LemmaRavnomernost : Prop := ∀ (k : ℕ) (C : Finset (ℤ × ℤ)) (m : ℤ), 15000 ≤ k → Narushitel k C →
-  1 ≤ m → 500 * m ≤ 4 * k + 1 →
-  8 * (pustyhKlassov (svobStolbtsy k C) m : ℤ) ≤ m ∧ 8 * (pustyhKlassov (svobStroki k C) m : ℤ) ≤ m
-
 /-- Запас пары классов. -/
 def zapasKlassov (A B S D : Finset ℤ) (m r t : ℤ) : ℤ :=
   ((klass S m ((r + t) % m)).card : ℤ) + (klass D m ((t - r) % m)).card + 2

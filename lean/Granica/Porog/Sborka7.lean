@@ -1,6 +1,6 @@
 import Granica.Porog.Sborka6
-import Granica.Porog.BezPromezhutka2
-import Granica.Porog.Kollaps2
+import Granica.Porog.BezPromezhutka
+import Granica.Porog.Kollaps
 import Granica.Porog.TriStrokiPodryad
 
 /-!

@@ -1,112 +1,33 @@
-import Granica.Porog.Osnova2
+import Granica.Porog.Osnova8
 
 /-!
-# Угол и край без большого промежутка
+# Лемма 15'' с постоянной 444 (раньше 2000)
 
-Леммы `LemmaUgol` (porog7.md, 13) и `LemmaBezPromezhutka` (porog2m.md, 15'').
-Вторая доказана короче, чем в тексте: см. `net_glubokih`.
+Текст для людей: `dokazatelstva/porog2m.md`, лемма 15''. Ход тот же, что в `BezPromezhutka.lean`, но число дыр
+`h = |H|` не заменяется на 4. Годная пара (e, 2e) есть уже среди первых h + 1 пар, шаг по классу
+не больше (h+1)e вместо 5e, а мест с потерями не больше 8 - 2h.
 -/
 
 namespace Granica.Porog
 
 open Finset
 
-/-! ## Лемма 13 -/
-
-/-- Потеря в свободной от `A × B` точке с занятой суммой или разностью не меньше 1. -/
-private lemma poterya_ge_odin {A B S D : Finset ℤ} {x y : ℤ} (hy : y ∉ B)
-    (h : x + y ∈ S ∨ y - x ∈ D) : 1 ≤ poterya A B S D (x, y) := by
-  have h0 : ind B y = 0 := ite_eq_right hy
-  simp only [poterya, h0, mul_zero, sub_zero]
-  unfold ind
-  rcases h with h | h <;> simp only [h, ite_true] <;> split_ifs <;> norm_num
-
-theorem lemma_ugol (h : KrayChast) : LemmaUgol := by
-  intro A B S D a₁ a₂ b₁ b₂ T hN hA hB ha hT hTb hz
-  set F := (Icc 1 T).filter fun i => b₁ + i ∉ B with hF
-  have hFi : ∀ i ∈ F, 1 ≤ i ∧ i ≤ T ∧ b₁ + i ∉ B := fun i hi => by
-    have h1 := mem_filter.1 hi
-    have h2 := mem_Icc.1 h1.1
-    exact ⟨h2.1, h2.2, h1.2⟩
-  -- нижняя сторона, левая и правая точки
-  let Q₀ := (Icc a₁ a₂).image fun x => ((x, b₁) : ℤ × ℤ)
-  let Q₁ := F.image fun i => ((a₁, b₁ + i) : ℤ × ℤ)
-  let Q₂ := F.image fun i => ((a₂, b₁ + i) : ℤ × ℤ)
-  have hsub : (Q₀ ∪ Q₁) ∪ Q₂ ⊆ granitsa a₁ a₂ b₁ b₂ := by
-    intro P hP
-    rcases mem_union.1 hP with hP | hP
-    · rcases mem_union.1 hP with hP | hP
-      · obtain ⟨x, hx, rfl⟩ := mem_image.1 hP
-        exact mem_filter.2 ⟨mem_product.2 ⟨hx, mem_Icc.2 ⟨le_refl _, by dsimp only; omega⟩⟩,
-          Or.inr (Or.inr (Or.inl rfl))⟩
-      · obtain ⟨i, hi, rfl⟩ := mem_image.1 hP
-        have := hFi i hi
-        exact mem_filter.2 ⟨mem_product.2 ⟨mem_Icc.2 ⟨le_refl _, ha.le⟩,
-          mem_Icc.2 ⟨by dsimp only; omega, by dsimp only; omega⟩⟩, Or.inl rfl⟩
-    · obtain ⟨i, hi, rfl⟩ := mem_image.1 hP
-      have := hFi i hi
-      exact mem_filter.2 ⟨mem_product.2 ⟨mem_Icc.2 ⟨ha.le, le_refl _⟩,
-        mem_Icc.2 ⟨by dsimp only; omega, by dsimp only; omega⟩⟩, Or.inr (Or.inl rfl)⟩
-  have hd₁ : Disjoint Q₀ Q₁ := by
-    refine disjoint_left.2 fun P h0 h1 => ?_
-    obtain ⟨x, _, rfl⟩ := mem_image.1 h0
-    obtain ⟨i, hi, he⟩ := mem_image.1 h1
-    have := hFi i hi
-    have he := congrArg Prod.snd he
-    dsimp only at he; omega
-  have hd₂ : Disjoint (Q₀ ∪ Q₁) Q₂ := by
-    refine disjoint_left.2 fun P h0 h1 => ?_
-    obtain ⟨i, hi, rfl⟩ := mem_image.1 h1
-    have := hFi i hi
-    rcases mem_union.1 h0 with h0 | h0
-    · obtain ⟨x, _, he⟩ := mem_image.1 h0
-      have he := congrArg Prod.snd he
-      dsimp only at he; omega
-    · obtain ⟨j, _, he⟩ := mem_image.1 h0
-      have he := congrArg Prod.fst he
-      dsimp only at he; omega
-  have hK := (h A B S D a₁ a₂ b₁ b₂ hN hA hB ha (by omega)).2 _ hsub
-  rw [sum_union hd₂, sum_union hd₁] at hK
-  have h0 : ∑ P ∈ Q₀, poterya A B S D P = ∑ x ∈ Icc a₁ a₂, otkl A S D b₁ x := by
-    rw [sum_image fun x _ y _ e => congrArg Prod.fst e]
-    refine sum_congr rfl fun x _ => ?_
-    have h1 : ind B b₁ = 1 := ite_eq_left hB.levyj
-    simp only [poterya, otkl, h1, mul_one]
-  have h1 : (F.card : ℤ) ≤ ∑ P ∈ Q₁, poterya A B S D P := by
-    rw [sum_image fun x _ y _ e => by have := congrArg Prod.snd e; dsimp only at this; omega,
-      card_eq_sum_ones, Nat.cast_sum]
-    refine sum_le_sum fun i hi => ?_
-    have h2 := hFi i hi
-    exact_mod_cast poterya_ge_odin h2.2.2 (Or.inr (hz i h2.1 h2.2.1).1)
-  have h2 : (F.card : ℤ) ≤ ∑ P ∈ Q₂, poterya A B S D P := by
-    rw [sum_image fun x _ y _ e => by have := congrArg Prod.snd e; dsimp only at this; omega,
-      card_eq_sum_ones, Nat.cast_sum]
-    refine sum_le_sum fun i hi => ?_
-    have h2 := hFi i hi
-    have h3 := (hz i h2.1 h2.2.1).2
-    rw [add_assoc] at h3
-    exact_mod_cast poterya_ge_odin h2.2.2 (Or.inl h3)
-  linarith
-
-/-! ## Лемма 15'' -/
-
-/-- Из пяти непересекающихся пар хотя бы одна не задета четырьмя дырами. -/
-private lemma pyat_par {H : Finset ℤ} (hH : H.card ≤ 4) (g₁ g₂ : ℤ → ℤ)
-    (h : ∀ a b, 0 ≤ a → a ≤ 4 → 0 ≤ b → b ≤ 4 → a ≠ b →
-      g₁ a ≠ g₁ b ∧ g₁ a ≠ g₂ b ∧ g₂ a ≠ g₂ b) :
-    ∃ a, 0 ≤ a ∧ a ≤ 4 ∧ g₁ a ∉ H ∧ g₂ a ∉ H := by
+/-- Из `m > |H|` непересекающихся пар хотя бы одна не задета. -/
+private lemma mnogo_par {H : Finset ℤ} {m : ℤ} (hH : (H.card : ℤ) < m) (g₁ g₂ : ℤ → ℤ)
+    (h : ∀ a b, 0 ≤ a → a < m → 0 ≤ b → b < m → a ≠ b → g₁ a ≠ g₁ b ∧ g₁ a ≠ g₂ b ∧ g₂ a ≠ g₂ b) :
+    ∃ a, 0 ≤ a ∧ a < m ∧ g₁ a ∉ H ∧ g₂ a ∉ H := by
   by_contra hc
   push Not at hc
-  have h5 : (Icc (0 : ℤ) 4).card = 5 := rfl
+  have h5 : ((Ico (0 : ℤ) m).card : ℤ) = m := by rw [Int.card_Ico]; omega
   obtain ⟨a, ha, b, hb, hab, he⟩ := exists_ne_map_eq_of_card_lt_of_maps_to
-    (s := Icc (0 : ℤ) 4) (t := H) (by omega) (f := fun a => if g₁ a ∈ H then g₁ a else g₂ a)
+    (s := Ico (0 : ℤ) m) (t := H) (by omega) (f := fun a => if g₁ a ∈ H then g₁ a else g₂ a)
     (fun a ha => by
-      have ha := mem_Icc.1 (mem_coe.1 ha)
+      have ha := mem_Ico.1 (mem_coe.1 ha)
       by_cases h1 : g₁ a ∈ H
       · simp only [h1, ite_true, mem_coe]
       · simp only [h1, ite_false, mem_coe]; exact hc a ha.1 ha.2 h1)
-  have ha := mem_Icc.1 ha
-  have hb := mem_Icc.1 hb
+  have ha := mem_Ico.1 ha
+  have hb := mem_Ico.1 hb
   have h1 := h a b ha.1 ha.2 hb.1 hb.2 hab
   have h2 := h b a hb.1 hb.2 ha.1 ha.2 hab.symm
   split_ifs at he
@@ -115,89 +36,95 @@ private lemma pyat_par {H : Finset ℤ} (hH : H.card ≤ 4) (g₁ g₂ : ℤ →
   · exact h2.2.1 he.symm
   · exact h1.2.2 he
 
-/-- Шаги `j ≡ t` и `5e - j`, оба вне дыр. -/
-private lemma para {H : Finset ℤ} (hH : H.card ≤ 4) {e t : ℤ} (he : 1 ≤ e) (he7 : e ≤ 7)
+/-- Шаги `j ≡ t` и `m·e - j`, оба вне дыр. -/
+private lemma para2 {H : Finset ℤ} {m : ℤ} (hH : (H.card : ℤ) < m) {e t : ℤ} (he : 1 ≤ e) (he7 : e ≤ 7)
     (ht : (2 * t) % e ≠ 0) :
-    ∃ j, 1 ≤ j ∧ j + 1 ≤ 5 * e ∧ (j - t) % e = 0 ∧ j ∉ H ∧ 5 * e - j ∉ H := by
-  obtain ⟨a, h0, h4, h1, h2⟩ := pyat_par hH (fun a => t % e + e * a)
-    (fun a => 5 * e - (t % e + e * a)) (by
+    ∃ j, 1 ≤ j ∧ j + 1 ≤ m * e ∧ (j - t) % e = 0 ∧ j ∉ H ∧ m * e - j ∉ H := by
+  obtain ⟨a, h0, h4, h1, h2⟩ := mnogo_par hH (fun a => t % e + e * a)
+    (fun a => m * e - (t % e + e * a)) (by
       intro a b _ _ _ _ hab
       interval_cases e <;> refine ⟨?_, ?_, ?_⟩ <;> omega)
   refine ⟨t % e + e * a, ?_, ?_, ?_, h1, h2⟩ <;> clear h1 h2 <;> interval_cases e <;> omega
 
 /-- Один шаг `j ≡ t` вне дыр. -/
-private lemma odin_shag {H : Finset ℤ} (hH : H.card ≤ 4) {e t : ℤ} (he : 1 ≤ e) (he7 : e ≤ 7)
-    (ht : t % e ≠ 0) :
-    ∃ j, 1 ≤ j ∧ j + 1 ≤ 5 * e ∧ (j - t) % e = 0 ∧ j ∉ H := by
-  obtain ⟨a, h0, h4, h1, _⟩ := pyat_par hH (fun a => t % e + e * a) (fun a => t % e + e * a) (by
+private lemma odin_shag2 {H : Finset ℤ} {m : ℤ} (hH : (H.card : ℤ) < m) {e t : ℤ} (he : 1 ≤ e)
+    (he7 : e ≤ 7) (ht : t % e ≠ 0) :
+    ∃ j, 1 ≤ j ∧ j + 1 ≤ m * e ∧ (j - t) % e = 0 ∧ j ∉ H := by
+  obtain ⟨a, h0, h4, h1, _⟩ := mnogo_par hH (fun a => t % e + e * a) (fun a => t % e + e * a) (by
       intro a b _ _ _ _ hab
       interval_cases e <;> refine ⟨?_, ?_, ?_⟩ <;> omega)
   refine ⟨t % e + e * a, ?_, ?_, ?_, h1⟩ <;> clear h1 <;> interval_cases e <;> omega
 
-/-- Отрезок `[L, R]` без потерь: каждое место `A` накрыто ровно одним способом, прочие никаким. -/
-private structure Chisto (L R : ℤ) (A H : Finset ℤ) (S D : ℤ → Prop) : Prop where
-  dyr : H.card ≤ 4
+/-- Отрезок `[L, R]` без потерь, дыр меньше `m ≤ 5`. -/
+private structure Chisto2 (L R : ℤ) (A H : Finset ℤ) (S D : ℤ → Prop) (m : ℤ) : Prop where
+  dyr : (H.card : ℤ) < m
+  dyr5 : m ≤ 5
   zan : ∀ u, L ≤ u → u ≤ R → u ∈ A → ¬(S u ∧ D u)
   sum : ∀ u, L ≤ u → u ≤ R → S u → u ∈ A
   raz : ∀ u, L ≤ u → u ≤ R → D u → u ∈ A
   prav : ∀ u ∈ A, ∀ i, 1 ≤ i → i ≤ 34 → i ∉ H → S (u + i) ∨ D (u - i)
 
 /-- Если класс `X` по модулю `e` пуст на `[X, Y]`, то в глубине `[X, Y]` пусты все классы.
-Занятое `u` даёт занятые `v = u + j` и `v - 5e`, а они накрывают место `v - 5e + j'` дважды. -/
-private lemma net_glubokih {L R : ℤ} {A H : Finset ℤ} {S D : ℤ → Prop} (hC : Chisto L R A H S D)
+Занятое `u` даёт занятые `v = u + j` и `v - me`, а они накрывают место `v - me + j'` дважды. -/
+private lemma net_glubokih2 {L R : ℤ} {A H : Finset ℤ} {S D : ℤ → Prop} {m : ℤ} (hC : Chisto2 L R A H S D m)
     {e X Y u : ℤ} (he : 1 ≤ e) (he7 : e ≤ 7) (hX : L ≤ X) (hY : Y ≤ R)
     (hp : ∀ x, X ≤ x → x ≤ Y → (x - X) % e = 0 → x ∉ A)
-    (h1 : X + 10 * e ≤ u) (h2 : u + 10 * e ≤ Y) : u ∉ A := by
+    (h1 : X + 2 * (m * e) ≤ u) (h2 : u + 2 * (m * e) ≤ Y) : u ∉ A := by
   intro hu
+  have hm5 := hC.dyr5
+  have hm0 : 0 < m := lt_of_le_of_lt (by positivity) hC.dyr
+  have hq : m * e ≤ 35 := by nlinarith
+  have hq0 : 0 < m * e := mul_pos hm0 (by omega)
   have hS : ∀ x, X ≤ x → x ≤ Y → (x - X) % e = 0 → ¬S x := fun x a b c hs =>
     hp x a b c (hC.sum x (by omega) (by omega) hs)
   have hD : ∀ x, X ≤ x → x ≤ Y → (x - X) % e = 0 → ¬D x := fun x a b c hs =>
     hp x a b c (hC.raz x (by omega) (by omega) hs)
   have ht : (u - X) % e ≠ 0 := fun hc => hp u (by omega) (by omega) hc hu
   by_cases ht2 : (2 * (u - X)) % e = 0
-  · obtain ⟨j, j1, j2, j3, j4⟩ := odin_shag hC.dyr he he7 ht
+  · obtain ⟨j, j1, j2, j3, j4⟩ := odin_shag2 hC.dyr he he7 ht
     rcases hC.prav u hu j j1 (by omega) j4 with hs | hs
     · refine hS _ (by omega) (by omega) ?_ hs
       clear hS hD hp hs hu j4; interval_cases e <;> omega
     · refine hD _ (by omega) (by omega) ?_ hs
       clear hS hD hp hs hu j4; interval_cases e <;> omega
-  · obtain ⟨j, j1, j2, j3, j4, j5⟩ := para hC.dyr he he7 ht2
+  · obtain ⟨j, j1, j2, j3, j4, j5⟩ := para2 hC.dyr he he7 ht2
     -- два занятых места класса 2t
     have s1 : S (u + j) := by
       refine (hC.prav u hu j j1 (by omega) j4).resolve_right (hD _ (by omega) (by omega) ?_)
       clear hS hD hp hu j4 j5; interval_cases e <;> omega
-    have d1 : D (u - (5 * e - j)) := by
-      refine (hC.prav u hu (5 * e - j) (by omega) (by omega) j5).resolve_left
+    have d1 : D (u - (m * e - j)) := by
+      refine (hC.prav u hu (m * e - j) (by omega) (by omega) j5).resolve_left
         (hS _ (by omega) (by omega) ?_)
       clear hS hD hp hu j4 j5; interval_cases e <;> omega
     have v1 := hC.sum _ (by omega) (by omega) s1
     have v2 := hC.raz _ (by omega) (by omega) d1
     by_cases ht4 : (2 * (2 * (u - X))) % e = 0
-    · obtain ⟨i, i1, i2, i3, i4⟩ := odin_shag hC.dyr he he7 ht2
+    · obtain ⟨i, i1, i2, i3, i4⟩ := odin_shag2 hC.dyr he he7 ht2
       rcases hC.prav _ v1 i i1 (by omega) i4 with hs | hs
       · refine hS _ (by omega) (by omega) ?_ hs
         clear hS hD hp hs hu j4 j5 i4 s1 d1 v1 v2; interval_cases e <;> omega
       · refine hD _ (by omega) (by omega) ?_ hs
         clear hS hD hp hs hu j4 j5 i4 s1 d1 v1 v2; interval_cases e <;> omega
-    · obtain ⟨i, i1, i2, i3, i4, i5⟩ := para hC.dyr he he7 ht4
-      have s2 : S (u - (5 * e - j) + i) := by
+    · obtain ⟨i, i1, i2, i3, i4, i5⟩ := para2 hC.dyr he he7 ht4
+      have s2 : S (u - (m * e - j) + i) := by
         refine (hC.prav _ v2 i i1 (by omega) i4).resolve_right (hD _ (by omega) (by omega) ?_)
         clear hS hD hp hu j4 j5 i4 i5 s1 d1 v1 v2; interval_cases e <;> omega
-      have d2 : D (u + j - (5 * e - i)) := by
-        refine (hC.prav _ v1 (5 * e - i) (by omega) (by omega) i5).resolve_left
+      have d2 : D (u + j - (m * e - i)) := by
+        refine (hC.prav _ v1 (m * e - i) (by omega) (by omega) i5).resolve_left
           (hS _ (by omega) (by omega) ?_)
         clear hS hD hp hu j4 j5 i4 i5 s1 d1 v1 v2; interval_cases e <;> omega
-      have hr : u + j - (5 * e - i) = u - (5 * e - j) + i := by ring
+      have hr : u + j - (m * e - i) = u - (m * e - j) + i := by ring
       rw [hr] at d2
       exact hC.zan _ (by omega) (by omega) (hC.sum _ (by omega) (by omega) s2) ⟨s2, d2⟩
 
 /-- Пустых мест одного класса по модулю `e` не больше `B + 1`. -/
-private lemma klass (h : LemmaUchastok) {L R : ℤ} {A H : Finset ℤ} {S D : ℤ → Prop}
-    (hC : Chisto L R A H S D) (hzan : ∀ u, L ≤ u → u ≤ R → u ∈ A → S u ∨ D u)
+private lemma klass2 (h : LemmaUchastok) {L R : ℤ} {A H : Finset ℤ} {S D : ℤ → Prop}
+    {m : ℤ} (hC : Chisto2 L R A H S D m) (hzan : ∀ u, L ≤ u → u ≤ R → u ∈ A → S u ∨ D u)
     (hg : ∀ v, L ≤ v → v + 33 ≤ R → ∃ j, 0 ≤ j ∧ j ≤ 33 ∧ v + j ∈ A)
     {e : ℤ} (he : 1 ≤ e) (he7 : e ≤ 7) (h1 : e ∉ H) (h2 : 2 * e ∉ H)
-    {B : ℕ} (hB : 20 * e + 33 ≤ e * B) {c : ℤ} (hc : 0 ≤ c) (hce : c < e) :
+    {B : ℕ} (hB : 4 * (m * e) + 33 ≤ e * B) {c : ℤ} (hc : 0 ≤ c) (hce : c < e) :
     ((Icc L R).filter fun u => u ∉ A ∧ (u - L) % e = c).card ≤ B + 1 := by
+  have hq0 : 0 < m * e := mul_pos (lt_of_le_of_lt (by positivity) hC.dyr) (by omega)
   rcases lt_or_ge R (L + c) with hR | hR
   · rw [card_eq_zero.2 (filter_eq_empty_iff.2 fun u hu hh => ?_)]
     · omega
@@ -240,8 +167,8 @@ private lemma klass (h : LemmaUchastok) {L R : ℤ} {A H : Finset ℤ} {S D : �
     have q2 := (hvn (min r M) hrM).2
     have q3 : e * (l : ℤ) + e * B ≤ e * (min r M : ℕ) := by
       rw [← mul_add]; exact mul_le_mul_of_nonneg_left (by exact_mod_cast hlm) (by omega)
-    obtain ⟨j, j1, j2, j3⟩ := hg (L + c + e * l + 10 * e) (by omega) (by omega)
-    refine net_glubokih hC he he7 q1 q2 (fun x x1 x2 x3 hx => ?_) (by omega) (by omega) j3
+    obtain ⟨j, j1, j2, j3⟩ := hg (L + c + e * l + 2 * (m * e)) (by omega) (by omega)
+    refine net_glubokih2 hC he he7 q1 q2 (fun x x1 x2 x3 hx => ?_) (by omega) (by omega) j3
     obtain ⟨q, hq⟩ := Int.dvd_of_emod_eq_zero x3
     have q0 : 0 ≤ q := by
       by_contra hn
@@ -280,11 +207,11 @@ private lemma klass (h : LemmaUchastok) {L R : ℤ} {A H : Finset ℤ} {S D : �
   exact (card_le_card hsub).trans (card_image_le.trans ((card_insert_le _ _).trans (by omega)))
 
 /-- На отрезке без потерь пустых мест не больше `e (B + 1)`. -/
-private lemma vse_klassy (h : LemmaUchastok) {L R : ℤ} {A H : Finset ℤ} {S D : ℤ → Prop}
-    (hC : Chisto L R A H S D) (hzan : ∀ u, L ≤ u → u ≤ R → u ∈ A → S u ∨ D u)
+private lemma vse_klassy2 (h : LemmaUchastok) {L R : ℤ} {A H : Finset ℤ} {S D : ℤ → Prop}
+    {m : ℕ} (hC : Chisto2 L R A H S D m) (hzan : ∀ u, L ≤ u → u ≤ R → u ∈ A → S u ∨ D u)
     (hg : ∀ v, L ≤ v → v + 33 ≤ R → ∃ j, 0 ≤ j ∧ j ≤ 33 ∧ v + j ∈ A)
     (e B : ℕ) (he : 1 ≤ e) (he7 : e ≤ 7) (h1 : (e : ℤ) ∉ H) (h2 : 2 * (e : ℤ) ∉ H)
-    (hB : 20 * e + 33 ≤ e * B) :
+    (hB : 4 * (m * e) + 33 ≤ e * B) :
     ((Icc L R).filter (· ∉ A)).card ≤ e * (B + 1) := by
   have hsub : (Icc L R).filter (· ∉ A) ⊆ (range e).biUnion fun c =>
       (Icc L R).filter fun u => u ∉ A ∧ (u - L) % e = (c : ℤ) := by
@@ -296,11 +223,11 @@ private lemma vse_klassy (h : LemmaUchastok) {L R : ℤ} {A H : Finset ℤ} {S D
     rw [Int.toNat_of_nonneg m0]
   refine (card_le_card hsub).trans ((card_biUnion_le_card_mul _ _ (B + 1) fun c hc => ?_).trans ?_)
   · have := mem_range.1 hc
-    exact klass h hC hzan hg (by omega) (by omega) h1 h2 (by exact_mod_cast hB) (by omega) (by omega)
+    exact klass2 h hC hzan hg (by omega) (by omega) h1 h2 (by exact_mod_cast hB) (by omega) (by omega)
   · rw [card_range]
 
 /-- Точки `N` делят отрезок не больше чем на |N|+1 чистых частей. -/
-private lemma razrez (N X : Finset ℤ) (C : ℕ) (W : ℤ)
+private lemma razrez2 (N X : Finset ℤ) (C : ℕ) (W : ℤ)
     (h : ∀ L R, 0 ≤ L → R ≤ W → (∀ u ∈ N, ¬(L ≤ u ∧ u ≤ R)) → ((Icc L R).filter (· ∉ X)).card ≤ C) :
     ∀ (n : ℕ) (L : ℤ), 0 ≤ L → (N.filter (L ≤ ·)).card ≤ n →
       ((Icc L W).filter (· ∉ X)).card ≤ C * (n + 1) + n := by
@@ -345,46 +272,49 @@ private lemma razrez (N X : Finset ℤ) (C : ℕ) (W : ℤ)
       (Nat.add_le_add_right (card_union_le _ _) 1))
     nlinarith
 
-/-- Среди пяти пар (e, 2e) есть пара вне дыр. -/
-private lemma vybor {H : Finset ℤ} (hH : H.card ≤ 4) :
-    ∃ e B : ℕ, 1 ≤ e ∧ e ≤ 7 ∧ (e : ℤ) ∉ H ∧ 2 * (e : ℤ) ∉ H ∧ 20 * e + 33 ≤ e * B ∧
-      e * (B + 1) ≤ 182 := by
-  -- 1, 3, 4, 5, 7
+/-- Среди первых |H|+1 пар (e, 2e), e = 1, 3, 4, 5, 7, есть пара вне дыр; `C` пустых мест на чистой части. -/
+private lemma vybor2 {H : Finset ℤ} (hH : H.card ≤ 4) :
+    ∃ e B : ℕ, 1 ≤ e ∧ e ≤ 7 ∧ (e : ℤ) ∉ H ∧ 2 * (e : ℤ) ∉ H ∧ 4 * ((H.card + 1) * e) + 33 ≤ e * B ∧
+      e * (B + 1) * (8 - 2 * H.card + 1) + (8 - 2 * H.card) ≤ 444 := by
   let g : ℤ → ℤ := fun a => if a = 0 then 1 else if a = 4 then 7 else a + 2
-  obtain ⟨a, a0, a4, h1, h2⟩ := pyat_par hH g (fun a => 2 * g a) (by
+  obtain ⟨a, a0, a4, h1, h2⟩ := mnogo_par (H := H) (m := H.card + 1) (by omega) g (fun a => 2 * g a) (by
     intro a b _ _ _ _ hab
     dsimp only [g]
     refine ⟨?_, ?_, ?_⟩ <;> split_ifs <;> omega)
+  generalize H.card = c at *
+  have hc : a ≤ 4 := by omega
   interval_cases a
-  · exact ⟨1, 53, by norm_num, by norm_num, h1, h2, by norm_num, by norm_num⟩
-  · exact ⟨3, 31, by norm_num, by norm_num, h1, h2, by norm_num, by norm_num⟩
-  · exact ⟨4, 29, by norm_num, by norm_num, h1, h2, by norm_num, by norm_num⟩
-  · exact ⟨5, 27, by norm_num, by norm_num, h1, h2, by norm_num, by norm_num⟩
-  · exact ⟨7, 25, by norm_num, by norm_num, h1, h2, by norm_num, by norm_num⟩
+  · exact ⟨1, 4 * c + 37, by norm_num, by norm_num, h1, h2, by omega, by interval_cases c <;> norm_num⟩
+  · exact ⟨3, 4 * c + 15, by norm_num, by norm_num, h1, h2, by omega, by interval_cases c <;> omega⟩
+  · exact ⟨4, 4 * c + 13, by norm_num, by norm_num, h1, h2, by omega, by interval_cases c <;> omega⟩
+  · exact ⟨5, 4 * c + 11, by norm_num, by norm_num, h1, h2, by omega, by interval_cases c <;> omega⟩
+  · exact ⟨7, 4 * c + 9, by norm_num, by norm_num, h1, h2, by omega, by interval_cases c <;> omega⟩
 
-theorem lemma_bez_promezhutka (h : LemmaUchastok) : LemmaBezPromezhutka := by
+/-- Лемма 15'' с постоянной 444. -/
+theorem bez_promezhutka_444 (h : LemmaUchastok) : BezPromezhutkaDo 444 := by
   intro W A H N S D hc hch hpr hg
   have hH : H.card ≤ 4 := by omega
-  obtain ⟨e, B, e1, e7, h1, h2, hB, hB2⟩ := vybor hH
+  obtain ⟨e, B, e1, e7, h1, h2, hB, hB2⟩ := vybor2 hH
   have hJ : ∀ L R, 0 ≤ L → R ≤ W → (∀ u ∈ N, ¬(L ≤ u ∧ u ≤ R)) →
-      ((Icc L R).filter (· ∉ A)).card ≤ 182 := by
+      ((Icc L R).filter (· ∉ A)).card ≤ e * (B + 1) := by
     intro L R hL hR hN
     have hch' : ∀ u, L ≤ u → u ≤ R → _ := fun u u1 u2 =>
       hch u (hL.trans u1) (u2.trans hR) fun hu => hN u hu ⟨u1, u2⟩
-    have hC : Chisto L R A H S D :=
-      { dyr := hH
+    have hC : Chisto2 L R A H S D ((H.card + 1 : ℕ) : ℤ) :=
+      { dyr := by omega
+        dyr5 := by omega
         zan := fun u u1 u2 hu hs => ((hch' u u1 u2).1 hu).elim (fun h => h.2 hs.2) fun h => h.1 hs.1
         sum := fun u u1 u2 hs => by_contra fun hu => ((hch' u u1 u2).2 hu).1 hs
         raz := fun u u1 u2 hs => by_contra fun hu => ((hch' u u1 u2).2 hu).2 hs
         prav := hpr }
-    exact (vse_klassy h hC (fun u u1 u2 hu => ((hch' u u1 u2).1 hu).imp And.left And.right)
-      (fun v v1 v2 => hg v (hL.trans v1) (v2.trans hR)) e B e1 e7 h1 h2 hB).trans hB2
-  have hr := razrez N A 182 W hJ N.card 0 le_rfl (card_filter_le _ _)
+    exact vse_klassy2 h hC (fun u u1 u2 hu => ((hch' u u1 u2).1 hu).imp And.left And.right)
+      (fun v v1 v2 => hg v (hL.trans v1) (v2.trans hR)) e B e1 e7 h1 h2 hB
+  have hr := razrez2 N A _ W hJ N.card 0 le_rfl (card_filter_le _ _)
   rw [sdiff_eq_filter]
-  have : N.card ≤ 8 := by omega
+  have hn : N.card ≤ 8 - 2 * H.card := by omega
+  have := Nat.mul_le_mul_left (e * (B + 1)) (Nat.add_le_add_right hn 1)
   omega
 
-#print axioms lemma_ugol
-#print axioms lemma_bez_promezhutka
-
 end Granica.Porog
+
+#print axioms Granica.Porog.bez_promezhutka_444

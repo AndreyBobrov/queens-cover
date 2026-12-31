@@ -81,13 +81,4 @@ def LemmaUgol : Prop := ∀ (A B S D : Finset ℤ) (a₁ a₂ b₁ b₂ T : ℤ)
   (∀ i, 1 ≤ i → i ≤ T → b₁ + i - a₁ ∈ D ∧ a₂ + b₁ + i ∈ S) →
   ∑ x ∈ Icc a₁ a₂, otkl A S D b₁ x + 2 * ((Icc 1 T).filter fun i => b₁ + i ∉ B).card ≤ 2 * zapas A B S D
 
-/-- Лемма 15'' с грубой постоянной: если нет 34 пустых мест подряд, пустых мест не больше 2000.
-`H` занятые строки среди 1..34, `N` места с потерями. -/
-def LemmaBezPromezhutka : Prop := ∀ (W : ℤ) (A H N : Finset ℤ) (S D : ℤ → Prop),
-  2 * H.card + N.card ≤ 8 →
-  (∀ u, 0 ≤ u → u ≤ W → u ∉ N → (u ∈ A → (S u ∧ ¬D u) ∨ (¬S u ∧ D u)) ∧ (u ∉ A → ¬S u ∧ ¬D u)) →
-  (∀ u ∈ A, ∀ i, 1 ≤ i → i ≤ 34 → i ∉ H → S (u + i) ∨ D (u - i)) →
-  (∀ v, 0 ≤ v → v + 33 ≤ W → ∃ j, 0 ≤ j ∧ j ≤ 33 ∧ v + j ∈ A) →
-  ((Icc 0 W) \ A).card ≤ 2000
-
 end Granica.Porog

@@ -25,16 +25,12 @@ import Granica
 #print axioms Granica.Porog.lemmaPolovina
 #print axioms Granica.Porog.lemmaPolovinaSil
 #print axioms Granica.Porog.lemmaDveStroki
-#print axioms Granica.Porog.lemmaG
-#print axioms Granica.Porog.kollaps_yavno
-#print axioms Granica.Porog.lemmaRavnomernost
 #print axioms Granica.Porog.lemmaZapasKlassov
 #print axioms Granica.Porog.lemmaPustyeKlassy
 #print axioms Granica.Porog.lemmaByudzhet
 #print axioms Granica.Porog.lemmaDalnie
 #print axioms Granica.Porog.lemmaDveStrokiVerh
 #print axioms Granica.Porog.lemmaC
-#print axioms Granica.Porog.razmery_yavno
 #print axioms Granica.Porog.lemmaPoteriSleva
 #print axioms Granica.Porog.lemmaGZv
 #print axioms Granica.Porog.razmery_do_107

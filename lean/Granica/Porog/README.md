@@ -2,6 +2,8 @@
 
 *In English.* Work in progress: a formalisation of the proof that for large n = 4k+1 no 2k+1 queens dominate the board, without the parity condition. **Done:** the edge lemmas, the gap lemma and the collapse theorem (`kollaps_ot_3500`, k >= 3500). Also done: exact class sizes, the far-row bound, the common budget, the column-gap lemma C, the row-gap lemma G*, the range of distances (up to 0.0107n) the half-class lemma (`polovina_klassa`) and the bounds from three or four free rows (`lemma20_ravnye`, `lemma20_raznye`). Lemmas C, G*, the half-class lemma and lemma 20' take the overflow bound as a hypothesis. **Not done:** the overflow lemma itself, the assembly of theorem T3 and the case analysis, so the threshold itself is not yet a Lean theorem. Statements are in `Osnova*.lean`, assembled theorems in `Sborka*.lean`; no `sorry`, no `native_decide`, standard axioms only.
 
+**С чего начать читать:** [CHITAT.md](../../CHITAT.md) ([English](../../HOW-TO-READ.md)).
+
 Доказательство для людей: [dokazatelstva](../../../dokazatelstva/README.md). **Сам порог на Lean ещё не доказан.** Готовы общие части, на которых стоят все последние пороги.
 
 **Главное, что доказано:** `kollaps_ot_3500` в `Sborka7.lean` (теорема K', коллапс). Если k >= 3500 и 2k+1 ферзей накрывают доску, но условия чётности нет, то свободных столбцов и строк, которые дальше k от обоих крайних свободных, вместе больше k-47. Осталось доказать обратное: что их меньше.
@@ -13,18 +15,16 @@
 | усиленная 5, используется в [porog400.md](../../../dokazatelstva/porog400.md) | `LemmaPolovinaSil` | `PolovinaSil` |
 | A1 (две строки), [porog12.md](../../../dokazatelstva/porog12.md) | `LemmaDveStroki` | `DveStroki` |
 | факты 1 и 3 (от ферзей к линиям) | `Svedenie2` | `Svedenie2` |
-| 6-11 (заполненные края), [kraya.md](../../../dokazatelstva/kraya.md) | `LemmaZazor`, `LemmaKvadrat`, `LemmaDyra`, `LemmaLishnie`, `LemmaDalyokie`, `LemmaZakon` | `KrayPoteri`, `Kvadrat`, `Dyra`, `Dalyokie`, `Zakon` |
-| 13, 14', 15', 15'', теорема K', [porog2m.md](../../../dokazatelstva/porog2m.md) | `LemmaUgol`, `LemmaPromezhutok`, `LemmaUchastok`, `LemmaBezPromezhutka`, `TeoremaKollaps` | `BezPromezhutka`, `Uchastok`, `Kollaps` |
-| G (промежуток между строками) | `LemmaG` | `LemmaG` |
+| 6-11 (заполненные края), [kraya.md](../../../dokazatelstva/kraya.md) | `LemmaZazor`, `LemmaKvadrat`, `LemmaDyra`, `LemmaLishnie`, `LemmaDalyokie`; лемма 11 это `zakon_ot_3500` | `KrayPoteri`, `Kvadrat`, `Dyra`, `Dalyokie`, `Kollaps` |
+| 13, 14', 15', 15'', теорема K', [porog2m.md](../../../dokazatelstva/porog2m.md) | `LemmaUgol`, `LemmaPromezhutok`, `LemmaUchastok`, `BezPromezhutkaDo`, `KollapsDo` | `UgolPoteri`, `Uchastok`, `BezPromezhutka`, `Kollaps` |
 | 19 и 20 в одной точке | `TriStroki`, `TrojkaUV` | `VTochke` |
-| 3.2(1) грубо, 16' пункты 1 и 2 (классы по модулю) | `LemmaRavnomernost`, `SummaZapasov`, `LemmaZapasKlassov`, `LemmaPustyeKlassy` | `Ravnomernost`, `Klassy16` |
+| 16' пункты 1 и 2 (классы по модулю) | `SummaZapasov`, `LemmaZapasKlassov`, `LemmaPustyeKlassy` | `Klassy16`, `Sborka6` |
 | [porog400.md](../../../dokazatelstva/porog400.md): лемма 1 (шаг 4), лемма 4 | `LemmaRazmery`, `LemmaByudzhet` | `Razmery` |
 | там же: лемма 3 и последнее её утверждение | `LemmaDalnie`, `LemmaDveStrokiVerh` | `Dalnie` |
 | там же: лемма C | `LemmaC` | `LemmaC` |
 | там же: «минус L» для левой стороны, лемма G* (шаги 2-4) | `LemmaPoteriSleva`, `LemmaGZv` | `PoteriZapas`, `LemmaGZv` |
-| там же: лемма 1 целиком, но до 0,0107n вместо 0,0039n | `RavnomernostDo`, `LemmaZapasIzRavnomernosti` | `TeoremaF`, `FurieKlassy`, `PoteriZapas` |
+| там же: лемма 1 целиком, но до 0,0107n вместо 0,0039n | `RavnomernostDo`, `LemmaZapasIzRavnomernosti` | `TeoremaF`, `FerziPoKlassam`, `FurieKlassy`, `PoteriZapas` |
 | [porog320.md](../../../dokazatelstva/porog320.md): теорема T3, шаги 1 и 3 | `LemmaTriPodryad`, `TeoremaTri` | `TriStrokiPodryad` |
-| теорема K' и лемма 15'' при меньших k | `KollapsDo`, `SeredinaDo`, `BezPromezhutkaDo` | `Kollaps2`, `BezPromezhutka2` |
 | [porog960.md](../../../dokazatelstva/porog960.md), раздел 2, и [porog400.md](../../../dokazatelstva/porog400.md), раздел 5: лемма H (половина класса) | `LemmaVidy`, `LemmaOdnaPara`, `LemmaOpory`, `LemmaStorona`, `LemmaH` | `VidyKlassov`, `OdnaPara`, `Opory`, `Storona`, `PolovinaKlassa` |
 | [porog960.md](../../../dokazatelstva/porog960.md), раздел 3: лемма 20'; лемма 19 | `LemmaHDve`, `LemmaTrojkaRavnye`, `LemmaTrojkaChislo`, `LemmaTriStrokiChislo` | `PolovinaKlassa`, `TrojkaRavnye`, `TrojkaChislo` |
 | отражение столбцов, связь видов перелива | `LemmaOtrazhenie`, `LemmaPerelivSvyaz` | `Otrazhenie9` |
@@ -56,8 +56,8 @@
 | Лемма в тексте | Формулировка | Файл |
 |---|---|---|
 | решётка, пункты 1, 3, 4 | `LemmaRaznostiNiza`, `LemmaHvosty`, `LemmaMestaKlassa` | `Hvosty` |
-| решётка, пункт 2 | `LemmaKuskiShag`, сильнее `kuski_shag` | `KuskiShag` |
-| решётка, пустые классы | `LemmaNetPustyh` | `NetPustyh` |
+| решётка, пункт 2 | `LemmaKuskiShag`, сильнее `kuski_shag` | `KuskiShag`, по сути `kuski_dyry` в `Dyry` |
+| решётка, пустые классы | `LemmaNetPustyh` | `NetPustyh`, `FerziPoKlassam` |
 | решётка, сборка | `ReshetkaDo` | `Sborka11`, `Sborka13` |
 | почти сплошной край, лемма 1 | `LemmaDyryNiz`, `LemmaDyryVerh` | `Dyry` |
 | лемма 2 (согласование краёв, Gemini) | `LemmaSoglasovanie` | `Soglasovanie` |
@@ -69,7 +69,7 @@
 **Не сделано:** перелив (лемма 2), сборка теоремы T3, разбор случаев.
 
 **Отличия от текста.**
-- Лемма 15'' доказана короче, без перебора 52 956 наборов дыр и с лучшей постоянной: 444 вместо 524 (`BezPromezhutka2`). Теорема K' доказана при k >= 3500 вместо 15 000 (`Kollaps2`): если пустых мест больше 112, то хотя бы одна ось почти заполнена, и главное слагаемое в законе параллелограмма сокращается. Первые версии (1646 и k >= 100 000) остались в `BezPromezhutka` и `Kollaps`.
+- Лемма 15'' доказана короче, без перебора 52 956 наборов дыр и с лучшей постоянной: 444 вместо 524 (`BezPromezhutka`). Теорема K' доказана при k >= 3500 вместо 15 000 (`Kollaps`): если пустых мест больше 112, то хотя бы одна ось почти заполнена, и главное слагаемое в законе параллелограмма сокращается. Прежние версии убраны, они есть в истории репозитория.
 - Лемма 5 доказана прямым подсчётом на левой и верхней сторонах, без баланса на всём краю.
 - Лемма 1 доказана до δ <= 0,0107n. Продлить границу предложил Gemini (0,0094n, с анализом Фурье), при переводе в Lean нашёлся путь без Фурье и с лучшей постоянной: `razmery_do_107` в `Sborka6.lean`.
 - Лемма G* требует оценки перелива на местах, где класс чист только справа (`PerelivPravyj`). С чистотой всего класса она неверна (контрпример проверен в Lean, сюда не включён).

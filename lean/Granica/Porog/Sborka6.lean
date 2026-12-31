@@ -13,6 +13,10 @@ namespace Granica.Porog
 
 theorem ravnomernost107 : RavnomernostDo 107 := ravnomernost_107 svedenie2
 theorem zapas107 : ZapasDo 107 := lemma_zapas_iz_ravnomernosti svedenie2 107 le_rfl ravnomernost107
+/-- Лемма 16', пункт 1, следует из `zapas107`. -/
+theorem lemmaZapasKlassov : LemmaZapasKlassov := fun k C m r t hk hC hm hn hr hr' ht ht' =>
+  zapas107 k C m hk hC hm (by omega) r t hr hr' ht ht'
+theorem lemmaPustyeKlassy : LemmaPustyeKlassy := lemma_pustye_klassy svedenie2 lemmaZapasKlassov
 theorem lemmaPoteriSleva : LemmaPoteriSleva := lemma_poteri_sleva krayChast
 theorem lemmaGZv : LemmaGZv := lemma_g_zv
 

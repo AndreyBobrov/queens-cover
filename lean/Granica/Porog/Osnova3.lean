@@ -15,23 +15,8 @@ open Finset
 def Narushitel (k : ℕ) (C : Finset (ℤ × ℤ)) : Prop :=
   C.card = 2 * k + 1 ∧ Nakryvaet (4 * k + 1) C ∧ ¬ SUsloviemO (4 * k + 1) C
 
-/-- Лемма 11 (закон параллелограмма) в том виде, в каком нужна: края почти полны, значит, нарушителя нет. -/
-def LemmaZakon : Prop := ∀ (k : ℕ) (C : Finset (ℤ × ℤ)) (a₁ a₂ b₁ b₂ : ℤ), 100000 ≤ k → Narushitel k C →
-  Kraya (svobStolbtsy k C) a₁ a₂ → Kraya (svobStroki k C) b₁ b₂ →
-  pustye k (svobStolbtsy k C) (svobStroki k C) a₁ a₂ b₁ b₂ ≤ 5000 → False
-
-/-- Теорема K' (коллапс): достаточно, чтобы пустых мест в краях было не больше k - 43. -/
-def TeoremaKollaps : Prop := ∀ (k : ℕ) (C : Finset (ℤ × ℤ)) (a₁ a₂ b₁ b₂ : ℤ), 100000 ≤ k → Narushitel k C →
-  Kraya (svobStolbtsy k C) a₁ a₂ → Kraya (svobStroki k C) b₁ b₂ →
-  pustye k (svobStolbtsy k C) (svobStroki k C) a₁ a₂ b₁ b₂ + 43 ≤ k → False
-
 /-- Столбцы середины: дальше k от обоих крайних. -/
 def seredina (k : ℕ) (A : Finset ℤ) (a b : ℤ) : Finset ℤ := A.filter fun x => a + k < x ∧ x < b - k
-
-/-- То же через середины: хватает m_A + m_B ≤ k - 47. -/
-def TeoremaSeredina : Prop := ∀ (k : ℕ) (C : Finset (ℤ × ℤ)) (a₁ a₂ b₁ b₂ : ℤ), 100000 ≤ k → Narushitel k C →
-  Kraya (svobStolbtsy k C) a₁ a₂ → Kraya (svobStroki k C) b₁ b₂ →
-  k < (seredina k (svobStolbtsy k C) a₁ a₂).card + (seredina k (svobStroki k C) b₁ b₂).card + 47
 
 /-- Класс столбца `x` по модулю `m` на строке `p` чист: во всём классе на [a,b] нет потерь. -/
 def ChistKlass (A S D : Finset ℤ) (a b p m x : ℤ) : Prop :=
@@ -42,18 +27,6 @@ def ChistKlass (A S D : Finset ℤ) (a b p m x : ℤ) : Prop :=
 def Pereliv (k : ℕ) (A S D : Finset ℤ) (a b p m Psi : ℤ) : Prop :=
   ∀ X : Finset ℤ, (∀ x ∈ X, a ≤ x ∧ x < b - k ∧ ChistKlass A S D a b p m x ∧ x + p ∈ S ∧ p + m - x ∉ D) →
     (X.card : ℤ) ≤ Psi
-
-/-- Лемма G (промежуток между строками). Строки `p`, `p+m`, `p+Г` свободны, между высотами `h` и `Г` над `p`
-свободных строк нет. `Lb` потери строки `p`, `s` число уцелевших классов. Тогда промежуток либо не больше
-2h + m, либо почти до самого края: s·(W - k - Г - h - m) ≤ m·Psi. -/
-def LemmaG : Prop := ∀ (k : ℕ) (A B S D : Finset ℤ) (a b p m G h Lb Psi s : ℤ), Nakryto A B S D →
-  Kraya A a b → 2 * k ≤ A.card → p ∈ B → p + m ∈ B → p + G ∈ B → 1 ≤ m → 2 * m ≤ h → 2 * h + m < G →
-  (∀ y ∈ B, p + h < y → p + G ≤ y) →
-  ∑ x ∈ Icc a b, otkl A S D p x ≤ Lb →
-  1 ≤ s → s + 4 * (zapas A B S D + (B.filter (· < p)).card) ≤ (B.filter fun y => p ≤ y ∧ y < p + m).card →
-  s + 1 + 2 * Lb ≤ (B.filter fun y => p ≤ y ∧ y < p + m).card →
-  Pereliv k A S D a b p m Psi → m * Psi ≤ s * (k - h - m - 2) →
-  s * ((b - a) - k - G - h - m) ≤ m * Psi
 
 /-- Лемма 19 в точке: три строки p < q < r не могут согласованно накрыть чистый свободный столбец. -/
 def TriStroki : Prop := ∀ (A S D : Finset ℤ) (p q r x : ℤ), x ∈ A → otkl A S D p x = 0 →

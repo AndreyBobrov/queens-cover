@@ -1,6 +1,8 @@
 # The threshold 2345 in Lean 4
 [Русская версия](README.md)
 
+**How to read it:** [HOW-TO-READ.md](HOW-TO-READ.md): what to check to trust it, the main ideas, a glossary of names.
+
 **Main theorem** ([`Granica/Granica2345.lean`](Granica/Granica2345.lean), `granica_2345`). Let n = 4k+1 > 2345. If a set of queens dominates the n×n board and occupies all columns of one parity and all rows of one (possibly different) parity, it has more than 2k+1 = (n+1)/2 queens. The hypotheses are written out in full in the statement, so it can be read without the other files. The proof for human readers is [granica.en.md](../granica.en.md).
 
 `teorema_o_granitse` is the same theorem for `SUsloviemO`, which is Y. Kong's `Orthodox` (arXiv 2609.01513, `Definitions.lean`) under a Russian name.

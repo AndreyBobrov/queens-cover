@@ -3,7 +3,7 @@ import Granica.Porog.Svedenie2
 import Granica.Porog.Kvadrat
 import Granica.Porog.Dyra
 import Granica.Porog.Dalyokie
-import Granica.Porog.BezPromezhutka
+import Granica.Porog.UgolPoteri
 import Granica.Porog.VTochke
 
 /-!
@@ -20,6 +20,5 @@ theorem lemmaDyra : LemmaDyra := lemma_dyra
 theorem lemmaLishnie : LemmaLishnie := lemma_lishnie
 theorem lemmaDalyokie : LemmaDalyokie := lemma_dalyokie
 theorem lemmaUgol : LemmaUgol := lemma_ugol krayChast
-theorem lemmaBezPromezhutka : LemmaBezPromezhutka := lemma_bez_promezhutka lemma_uchastok
 
 end Granica.Porog

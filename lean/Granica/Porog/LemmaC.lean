@@ -1,5 +1,4 @@
 import Granica.Porog.Osnova6
-import Granica.Porog.LemmaG
 
 /-!
 # Лемма C: у края столбцы не имеют длинных промежутков (porog400.md, раздел 6)

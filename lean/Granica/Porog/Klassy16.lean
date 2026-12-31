@@ -453,16 +453,6 @@ lemma klassy_niz {k : ℕ} {A B S D : Finset ℤ} (h : Linii k A B S D) {m l : �
     40 * k ≤ 28 * m * (klass D m l).card + 128 + 70 * m :=
   (razmery_linii h hm ha hb).niz hl
 
-/-- Лемма 16', пункт 1. -/
-theorem lemma_zapas_klassov (h1 : Svedenie2) (h2 : LemmaRavnomernost) : LemmaZapasKlassov := by
-  intro k C m r t hk hC hm hmk hr hr' ht ht'
-  have hL := h1 k C (by omega) hC.1 hC.2.1 hC.2.2
-  obtain ⟨ha, hb⟩ := h2 k C m hk hC hm hmk
-  have h3 := (razmery_linii hL hm ha hb).zapas (by exact_mod_cast hk) hmk
-    (mem_Ico.2 ⟨hr, hr'⟩) (mem_Ico.2 ⟨ht, ht'⟩)
-  unfold zapasKlassov
-  linarith
-
 /-! ## Пустых классов мало -/
 
 /-- Если `e` строк таблицы с неотрицательными числами дают хотя бы `c` каждая, то `e·c` не больше
@@ -536,5 +526,4 @@ theorem lemma_pustye_klassy (h1 : Svedenie2) (h2 : LemmaZapasKlassov) : LemmaPus
 end Granica.Porog
 
 #print axioms Granica.Porog.summa_zapasov
-#print axioms Granica.Porog.lemma_zapas_klassov
 #print axioms Granica.Porog.lemma_pustye_klassy
