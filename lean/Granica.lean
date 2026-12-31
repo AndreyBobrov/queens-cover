@@ -44,3 +44,6 @@ import Granica.Porog.Sborka7
 import Granica.Porog.Sborka8
 import Granica.Porog.Sborka9
 import Granica.Porog.Sborka10
+import Granica.Porog.Okno
+import Granica.Porog.Sborka13
+import Granica.Porog.Sborka14

@@ -43,6 +43,28 @@
 | Ж1 и суммы раздела 5 | `LemmaZh1`, `LemmaOsi`, `LemmaKuski`, `LemmaFerzi` | `Potentsial` |
 | сборка | `SploshDo` | `Splosh`, `Sborka10` |
 
+## Несплошные края: три теоремы без допущений
+Все для n = 4k+1 >= 2349, 2k+1 ферзей и без условия чётности.
+- `net_reshetki` (`Sborka13.lean`): свободные линии у угла не идут с шагом d >= 2, даже с пятью дырами и несколькими посторонними линиями. Текст: [reshetka.md](../../../dokazatelstva/reshetka.md).
+- `net_pochti_sploshnyh_krayov` (`Sborka14.lean`): у двух противоположных краёв свободные строки не идут почти подряд. Текст: [pochti.md](../../../dokazatelstva/pochti.md).
+- `net_pustyh_obshchee` (`NetPustyh.lean`): нет пустых классов столбцов и строк по модулю m, если 3m²+19 <= k (здесь n может быть и меньше 2349).
+
+Без ферзей, для любых накрытий: `okno`, `sosedi`, `granitsy` (чистое окно, [okno.md](../../../dokazatelstva/okno.md)) и `ugol` (угол без потерь, [ugol.md](../../../dokazatelstva/ugol.md)) в `Okno.lean`.
+
+*In English.* For n >= 2349, a dominating placement of 2k+1 queens without the parity condition cannot have empty lines forming a progression with difference d >= 2 near a corner (`net_reshetki`), nor almost consecutive empty rows near both opposite edges (`net_pochti_sploshnyh_krayov`). Both are unconditional. Edges of general shape remain open.
+
+| Лемма в тексте | Формулировка | Файл |
+|---|---|---|
+| решётка, пункты 1, 3, 4 | `LemmaRaznostiNiza`, `LemmaHvosty`, `LemmaMestaKlassa` | `Hvosty` |
+| решётка, пункт 2 | `LemmaKuskiShag`, сильнее `kuski_shag` | `KuskiShag` |
+| решётка, пустые классы | `LemmaNetPustyh` | `NetPustyh` |
+| решётка, сборка | `ReshetkaDo` | `Sborka11`, `Sborka13` |
+| почти сплошной край, лемма 1 | `LemmaDyryNiz`, `LemmaDyryVerh` | `Dyry` |
+| лемма 2 (согласование краёв, Gemini) | `LemmaSoglasovanie` | `Soglasovanie` |
+| лемма 3 (цена дыры) | `LemmaChetyreStorony`, `LemmaCenaDyry`, `LemmaZahod` | `Zahod` |
+| раздел 5 | `PochtiFinish` | `PochtiFinish` |
+| сборка | `PochtiGeometriya`, `PochtiDo` | `Sborka12`, `Sborka14` |
+
 ## Порог 320 001: чего ещё нет
 **Не сделано:** перелив (лемма 2), сборка теоремы T3, разбор случаев.
 

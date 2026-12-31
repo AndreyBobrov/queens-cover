@@ -50,3 +50,10 @@ import Granica
 #print axioms Granica.Porog.lemma_zh1
 #print axioms Granica.Porog.net_so_sploshnymi_krayami
 #check @Granica.Porog.net_so_sploshnymi_krayami
+#print axioms Granica.Porog.okno
+#print axioms Granica.Porog.granitsy
+#print axioms Granica.Porog.ugol
+#print axioms Granica.Porog.net_reshetki
+#print axioms Granica.Porog.net_pochti_sploshnyh_krayov
+#check @Granica.Porog.net_reshetki
+#check @Granica.Porog.net_pochti_sploshnyh_krayov
