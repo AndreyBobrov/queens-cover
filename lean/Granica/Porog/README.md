@@ -29,6 +29,21 @@
 | [porog960.md](../../../dokazatelstva/porog960.md), раздел 3: лемма 20'; лемма 19 | `LemmaHDve`, `LemmaTrojkaRavnye`, `LemmaTrojkaChislo`, `LemmaTriStrokiChislo` | `PolovinaKlassa`, `TrojkaRavnye`, `TrojkaChislo` |
 | отражение столбцов, связь видов перелива | `LemmaOtrazhenie`, `LemmaPerelivSvyaz` | `Otrazhenie9` |
 
+## Сплошные края: теорема без допущений
+`net_so_sploshnymi_krayami` в `Sborka10.lean`: если n = 4k+1 >= 2349, 2k+1 ферзей накрывают доску, а условия чётности нет, то хотя бы с одной стороны 19 крайних свободных линий не идут подряд. Перелив здесь не нужен, недоказанных гипотез нет. Текст: [splosh.md](../../../dokazatelstva/splosh.md).
+
+*In English.* `net_so_sploshnymi_krayami` is unconditional: for n >= 2349 a dominating placement of 2k+1 queens without the parity condition cannot have its 19 outermost empty lines consecutive on all four sides.
+
+| Лемма в тексте | Формулировка | Файл |
+|---|---|---|
+| потери на краю | `LemmaPoteriKraya` | `PoteriKraya` |
+| 1 и 2 (лишние у края) | `LemmaKrajNiz`, `LemmaKrajVerh` | `KrajSplosh` |
+| 3 (сплошные куски) | `LemmaOtrezki` | `Otrezki` |
+| 4 (обе чётности на одном месте) | `LemmaSerediny`, сильнее `serediny_sil` | `Serediny` |
+| Ж1 и суммы раздела 5 | `LemmaZh1`, `LemmaOsi`, `LemmaKuski`, `LemmaFerzi` | `Potentsial` |
+| сборка | `SploshDo` | `Splosh`, `Sborka10` |
+
+## Порог 320 001: чего ещё нет
 **Не сделано:** перелив (лемма 2), сборка теоремы T3, разбор случаев.
 
 **Отличия от текста.**

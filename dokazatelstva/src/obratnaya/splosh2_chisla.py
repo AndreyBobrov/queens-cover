@@ -9,7 +9,7 @@ def cep(T):
     stolb=2*D+L; strok=stolb+T                                 # не хватает столбцов и строк в случае 2
     th=2*D+2+2*L-2; ph=2*(strok+lish)+2+2*L-2
     ds=Fr(2*raz+th+ph,2); dk=th+ds
-    dU=max(2*D+1+raz,ds+raz); dV=max(2*D+1+raz,dk+raz)
+    dU=max(2*D+1+raz,ds+raz); dV=max(2*D+1+raz,Fr(th+ph,2))   # разности: κ+λ = θ-φ+2c-2a, размеры не нужны (в Lean serediny_sil)
     return dict(T=T,g=g,l1=l1,lish=lish,raz=raz,D=D,stolb=stolb,strok=strok,th=th,ph=ph,ds=ds,dk=dk,dU=dU,dV=dV)
 def osi(m,R2):   # сумма min(((t-1)/2)^2, (R/2)^2), t=1..m; R2 = R (целое)
     q=min(m,R2+1)                                              # (t-1)/2 <= R/2 при t <= R+1

@@ -46,3 +46,7 @@ import Granica
 #print axioms Granica.Porog.lemmaTriStrokiChislo
 #print axioms Granica.Porog.lemma20_ravnye
 #print axioms Granica.Porog.lemma20_raznye
+-- сплошные края
+#print axioms Granica.Porog.lemma_zh1
+#print axioms Granica.Porog.net_so_sploshnymi_krayami
+#check @Granica.Porog.net_so_sploshnymi_krayami
