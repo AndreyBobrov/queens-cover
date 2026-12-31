@@ -62,7 +62,7 @@ $$h_2 = \frac{\varepsilon_1}{2\bar v - 8 h_1} \le 0{,}01501, \quad 2\bar v - 8 h
 
 Полный перебор всех 52 956 наборов дыр (`verify_lemma15_new.py`, отдельно `dyry.py`) с учётом $\Lambda \le 8 - 2h$ даёт максимум по всем случаям: $e = 1 \implies 314$; $e = 3 \implies 447$; **$e = 4, h = 2, \Lambda = 4$** (дыры $\{2, 6\}$, $M_L \le 30, M_R \le 34$, на отрезке $\le 104$) $\implies 5 \cdot 104 + 4 = \mathbf{524}$; $e = 5 \implies 341$; $e = 7 \implies 143$. $\blacksquare$
 
-*(В Lean теорема K' доказана при k >= 3500, а лемма 15'' с постоянной 444 вместо 524 и без перебора: [Kollaps2](../lean/Granica/Porog/Kollaps2.lean), [BezPromezhutka2](../lean/Granica/Porog/BezPromezhutka2.lean).)*
+*(В Lean теорема K' доказана при k >= 3500, а лемма 15'' с постоянной 444 вместо 524 и без перебора: [Kollaps](../lean/Granica/Porog/Kollaps.lean), [BezPromezhutka](../lean/Granica/Porog/BezPromezhutka.lean).)*
 
 **Теорема K' (усиленный коллапс).** *Если $k \ge 15\,000$ ($n \ge 60\,001$) и $E \le k - 43$ (в частности, $m_A + m_B \le k - 47$), то нарушителя нет.*
 
