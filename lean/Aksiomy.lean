@@ -56,3 +56,6 @@ import Granica
 #check @Granica.Porog.net_reshetki
 #check @Granica.Porog.net_pochti_sploshnyh_krayov
 #check @Granica.Porog.net_razrezhennyh
+#print axioms Granica.Porog.Ugol.reshetka
+#print axioms Granica.Porog.ugol_reshetka
+#print axioms Granica.Porog.ugol_reshetka_lev_niz
