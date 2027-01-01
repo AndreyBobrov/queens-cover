@@ -54,3 +54,8 @@ import Granica.Porog.ShagDva
 import Granica.Porog.UgolSploshnoj1
 import Granica.Porog.UgolSploshnoj2
 import Granica.Porog.UgolSploshnoj3
+import Granica.Porog.KrajBez1
+import Granica.Porog.KrajBez2
+import Granica.Porog.KrajBez3
+import Granica.Porog.KrajBez4
+import Granica.Porog.KrajBez5
