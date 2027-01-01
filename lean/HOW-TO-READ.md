@@ -31,6 +31,7 @@ The rest (`Kray`, `Otklon11`, `Ocenka11`, `Net11*`, `Net10*`, `Bolshie*`) estima
 | `net_razrezhennyh` | the three outermost empty rows are never far apart | `lemmaDveStroki` (few bad residue classes), then `razrezh_linii`; the whole file is about 200 lines |
 | `ugol_reshetka_lev_niz` | if few occupied diagonals cross a corner, the empty lines near it form an arithmetic progression with few holes | `raznosti_podgruppa` (a set with few differences is a subgroup), then `Ugol.reshetka`; about 1100 lines |
 | `ugol_sploshnoj` | without the parity condition this progression must have difference 1 | `kuski_h` (a run of diagonals that stops inside the board costs losses), then `shag_dva_linii` |
+| `net_ugla_lev_niz` | a corner with many empty lines is crossed by many occupied diagonals | `net_sploshnogo_ugla` (no solid corner: its neighbours would be solid too, `sosed_verh`, and four solid corners contradict `pochti_finish`) |
 | `lemma_net_pustyh` | every residue class for a small modulus contains an empty line | `asimmetriya`: the set of classes is almost symmetric about every queen |
 | `okno`, `granitsy`, `ugol` | what a covering looks like where there are no losses | self-contained |
 

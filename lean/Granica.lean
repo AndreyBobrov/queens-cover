@@ -51,3 +51,6 @@ import Granica.Porog.Razrezh
 import Granica.Porog.UgolReshetka
 import Granica.Porog.KuskiDyry
 import Granica.Porog.ShagDva
+import Granica.Porog.UgolSploshnoj1
+import Granica.Porog.UgolSploshnoj2
+import Granica.Porog.UgolSploshnoj3
