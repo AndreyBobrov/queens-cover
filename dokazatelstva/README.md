@@ -1,6 +1,6 @@
 # Доказательства без условия чётности
 
-*In English.* A placement of 2k+1 queens covering the board n = 4k+1 satisfies the *parity condition* if it occupies all rows of one parity and all columns of one parity. Under that condition n <= 2345 ([proof](../granica.en.md), checked in Lean). The files here deal with the remaining placements ("violators"). **Current result: there are none for n >= 80 001** ([porog80.md](porog80.md), a self-contained text). All texts are in Russian. They were written by AI models (Claude, Gemini) and checked by separate programs; no human has read them yet. A large part of the lemmas, including the collapse theorem, is formalised in Lean ([list](../lean/Granica/Porog/README.md)); the overflow lemma, the current form of the half-class lemma, the lemmas on colours and the case analysis are not.
+*In English.* A placement of 2k+1 queens covering the board n = 4k+1 satisfies the *parity condition* if it occupies all rows of one parity and all columns of one parity. Under that condition n <= 2345 ([proof](../granica.en.md), checked in Lean). The files here deal with the remaining placements ("violators"). **Current result: there are none for n >= 14 001** ([porog14.md](porog14.md), a self-contained text). All texts are in Russian. They were written by AI models (Claude, Gemini) and checked by separate programs; no human has read them yet. A large part of the lemmas, including the collapse theorem, is formalised in Lean ([list](../lean/Granica/Porog/README.md)); the overflow lemma, the current form of the half-class lemma, the lemmas on colours and the case analysis are not.
 
 *Нарушитель*: расстановка 2k+1 ферзей, которая накрывает доску n = 4k+1, но занимает не все строки одной чётности или не все столбцы одной чётности. Без нарушителей последняя доска ряда не больше 2345 ([granica.md](../granica.md)).
 
@@ -9,11 +9,11 @@
 |---|---|---|
 | 17 | есть, 12 расстановок | полный перебор |
 | 21, 25, 29, 33, 37, 41 | нет | полный перебор, [otsevy.md](otsevy.md) |
-| от 45 до 79 997 | **неизвестно** | предположение: нет, [stroenie.md](stroenie.md) |
-| от 80 001 | нет | [porog80.md](porog80.md) |
+| от 45 до 13 997 | **неизвестно** | предположение: нет, [stroenie.md](stroenie.md) |
+| от 14 001 | нет | [porog14.md](porog14.md) |
 
 ## Что читать
-**Нынешний порог: [porog80.md](porog80.md).** Это самостоятельный текст, прежние файлы для него не нужны. Мысль изложена в разделе 0 на полстраницы, главное в части I. Там же (раздел 7) сказано, что проверено в Lean и что нет.
+**Нынешний порог: [porog14.md](porog14.md).** Это самостоятельный текст, прежние пороги для него не нужны. Мысль изложена в начале на полстраницы. Там же сказано, что проверено в Lean и что нет. Новый способ намного короче по счёту: весь разбор идёт полминуты.
 
 **Путь к порогу 2349** (тогда граница 2345 верна без условия чётности). Другой подход: разобрать, как стоят свободные линии у краёв доски.
 1. [splosh.md](splosh.md): **другой подход, который может дойти до 2349.** Если края сплошные (19 крайних свободных линий подряд с каждой стороны), нарушителей нет уже при n >= 1281; при n >= 2349 это проверено в Lean без допущений. Края общего вида не разобраны, поэтому общий порог это не меняет.
@@ -40,21 +40,21 @@
 | 400 001 | [porog400.md](porog400.md) | Claude, проверил и упростил Gemini |
 | 320 001 | [porog320.md](porog320.md) | Gemini (теоремы F и T3), усилил и собрал Claude |
 | 160 001 | [porog160.md](porog160.md) | Claude, проверил Gemini |
-| **80 001** | [porog80.md](porog80.md) | Gemini (два усиления, ступени), Claude (цвета и цепочки, единый текст) |
+| 80 001 | [porog80.md](porog80.md) | Gemini (два усиления, ступени), Claude (цвета и цепочки, единый текст) |
+| **14 001** | [porog14.md](porog14.md) | Claude (новая мера, две программы) |
 
 ## Программы
 Лежат рядом, в [src](src). Команды в текстах запускаются **из этой папки** (`dokazatelstva/`).
 
 | Папка | К чему |
 |---|---|
-| `src/krajnyaya-stroka`, `src/posle-promezhutka`, `src/kraj-bez-progressij`, `src/ugol-poteri`, `src/porog80`, `src/porog160`, `src/porog320`, `src/porog400`, `src/porog960`, `src/porog2m`, `src/porog7`, `src/porog12`, `src/porog` | проверки к одноимённым файлам |
+| `src/porog14`, `src/krajnyaya-stroka`, `src/posle-promezhutka`, `src/kraj-bez-progressij`, `src/ugol-poteri`, `src/porog80`, `src/porog160`, `src/porog320`, `src/porog400`, `src/porog960`, `src/porog2m`, `src/porog7`, `src/porog12`, `src/porog` | проверки к одноимённым файлам |
 | `src/stroenie` | к `stroenie.md` и `kraya.md` |
 | `src/perebor` | полный перебор досок без условия чётности, к `otsevy.md` |
 | `src/granica` | граница 2345, к [granica.md](../granica.md) |
 
 **Проверить нынешний порог** (g++, Python без библиотек; процессор с AVX2):
 
-    cd src/porog80
-    P=8 python3 vtoraya.py      # вторая программа, весь счёт; итог в itog2.txt
-    P=8 python3 vedi.py         # первая программа, весь счёт; итог в stupeni.txt
-    python3 summy80.py          # распределения потерь
+    cd src/porog14
+    P=4 python3 vse14.py        # первая программа, весь счёт, полминуты; vse14.py 1 с пересчётом каждого закрытия
+    cat README.txt              # как запустить вторую программу (минуты)
