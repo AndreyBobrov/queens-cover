@@ -1,0 +1,8 @@
+// К kraj-bez-progressij.md, теорема 6а: худший рисунок дыр (вторая программа, другое отсечение). Ищет рисунок, у которого M меньше порога, порог подбирает делением пополам.
+// Запуск: ./krai6 k RZ hmax oplata : дыры на местах 1..RZ; oplata 1: дыра после базы снимает по потере с двух строк. Печатает наименьшее M (перебором порогов) и рисунок.
+#include <bits/stdc++.h>
+using namespace std; int k,RZ,h,op; bool D[1200]; double por; vector<int> otv; long uz;
+double M_(int j0,int i0,int h1,double ro){ int l=18+4*i0-(op?2*h1:0); return k-52-10*i0-2*(ro*l+1)-j0; }
+bool horosho(int up,int r,bool konec){ int hb=0; for(int j0=0;j0+2<=(konec?RZ:up);j0++){ if(j0)hb+=D[j0-1]; if(D[j0]||D[j0+1]||D[j0+2])continue; int i0=j0-hb,h1=0; for(int z=j0+3;z<=min(up,RZ);z++)h1+=D[z]; int l=18+4*i0-(op?2*h1:0); double ro=1; int c=0; bool ok=false; for(int N=1;j0+N+1<=RZ;N++){ int z=j0+N+1; bool dy=z<=up?D[z]:(!konec&&z<=up+r); c+=!dy; if(c>l){ok=true;break;} if(!c){ro=1e9;break;} ro=max(ro,(double)N/c);} if(ok&&M_(j0,i0,h1,ro)>=por)return true; if(konec&&j0>up)break; } return false; }
+bool rec(int up,int r){ uz++; if(!r){ if(horosho(up,0,true))return false; otv.clear(); for(int z=1;z<=up;z++)if(D[z])otv.push_back(z); return true; } if(horosho(up,r,false)||up>=RZ)return false; D[up+1]=1; if(rec(up+1,r-1))return true; D[up+1]=0; return rec(up+1,r); }
+int main(int c,char**v){ k=atoi(v[1]);RZ=atoi(v[2]);op=atoi(v[4]); for(h=0;h<=atoi(v[3]);h++){ double lo=-2000,hi=k; for(int it=0;it<16;it++){ por=(lo+hi)/2; memset(D,0,sizeof D); uz=0; if(rec(0,h))hi=por; else lo=por; } por=hi; memset(D,0,sizeof D); rec(0,h); printf("k %d размах %d оплата %d дыр %d: наименьшее M = %.1f, рисунок",k,RZ,op,h,lo); for(int x:otv)printf(" %d",x); puts(""); } }
