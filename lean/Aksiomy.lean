@@ -59,3 +59,17 @@ import Granica
 #print axioms Granica.Porog.Ugol.reshetka
 #print axioms Granica.Porog.ugol_reshetka
 #print axioms Granica.Porog.ugol_reshetka_lev_niz
+#print axioms Granica.Porog.kuski
+#print axioms Granica.Porog.kuski_h
+#print axioms Granica.Porog.kuski_summy
+#print axioms Granica.Porog.kuski_stolb_raz
+#print axioms Granica.Porog.kuski_stolb_sum
+#print axioms Granica.Porog.poteri_s_dyrami
+#print axioms Granica.Porog.poteri_stroki
+#print axioms Granica.Porog.poteri_dvuh_strok
+#print axioms Granica.Porog.poteri_dvuh_stolbtsov
+#print axioms Granica.Porog.mest_ne_menshe
+#print axioms Granica.Porog.pervaya_trojka
+#print axioms Granica.Porog.shag_dva_linii
+#print axioms Granica.Porog.shag_raven_odnomu
+#print axioms Granica.Porog.ugol_sploshnoj
