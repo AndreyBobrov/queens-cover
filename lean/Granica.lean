@@ -59,3 +59,7 @@ import Granica.Porog.KrajBez2
 import Granica.Porog.KrajBez3
 import Granica.Porog.KrajBez4
 import Granica.Porog.KrajBez5
+import Granica.Porog.Trojka12a
+import Granica.Porog.Trojka12b
+import Granica.Porog.Trojka12v
+import Granica.Porog.Trojka12g
