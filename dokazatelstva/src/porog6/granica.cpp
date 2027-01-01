@@ -1,0 +1,3 @@
+// granica k1 k2 ...: наибольшее D, при котором для всех m <= D верно: все g_ij >= 0 (и с пустыми классами), то есть размеры классов точные: |A_i| <= 2k/m+2+2/m, |S_s| >= 2k/m-2-4/m
+#include "pustye.h"
+int main(int c,char**v){ int porcha=getenv("PORCHA")?atoi(getenv("PORCHA")):0; for(int i=1;i<c;i++){ long k=atol(v[i]); int D=0; for(int m=1;;m++){ auto o=pustye(k,m,porcha); double Y=std::min((4.0*k+1)/m+1,2+(2.0*k+2)/(m-o.e)),Dm=m>o.r?(2.0*k-4-o.r*Y)/(m-o.r)-2:-1e9; if(2*Dm+2-Y<0||m>400){printf("k=%ld: D=%d (%.4fn), na m=%d pustyh %d, vmeste %d, Y=%.2f, Dmin=%.2f\n",k,D,D/(4.0*k+1),m,o.e,o.r,Y,Dm);break;} D=m; } fflush(stdout);} }

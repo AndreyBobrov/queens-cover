@@ -1,0 +1,17 @@
+// Поля и переносы всей программы на случайных полосках: зерно секунды. Внутрь взят сам razbor_m.cpp (запускать с PRAV=22 KRAJ=0).
+// Столбцы от 0 до W, разности b(x) и суммы a(x) почти сплошные или полосатые, с шумом; столбец свободен только там, где накрыты все известные строки. Потери строк R настоящие.
+// После каждой добавленной строки программа строит свои оценки N_s с полями L и Q (цепочки, периоды, переносы). Проверяем прямым счётом: мест x от max(0,L) до W-max(0,Q), где b(x)=1 и a(x+s)=1, не больше N_s. То же для цен сдвига Dv (короткий путь estSmysl).
+#define main glavnaya
+#include "razbor_m.cpp"
+#undef main
+int main(int c,char**v){ mt19937 g(atoi(v[1])); const double sec=atof(v[2]); k=600; L=4; SG=4; H=300; CK=-1e9; h0P=0; mt19937_64 gg(11); for(auto&x:zob)x=gg(); netC.assign(1<<PB,0); Z.init(k,L,SG,H,0,false,0,-1); KR.init(k,L,SG); KR.mask=0; for(auto&q:Gk)q[0]=q[1]=-1; sek(); long prov=0,nar=0,rav=0,nab=0,pD=0,nD=0,rD=0,sodN=0;
+ const int O=400; while(sek()<sec){ const int vid=g()%8,W=vid<5?6+g()%16:vid<7?12+g()%60:200+g()%500,tip=vid<5?3:g()%3,q0=1+g()%4; vector<char> D(W+2*O+1),Su(W+2*O+1),F(W+1); auto b=[&](int x)->char&{return D[x+O];}; auto a=[&](int x)->char&{return Su[x+O];}; vector<int> cut(q0),per(q0); for(int i=0;i<q0;i++){cut[i]=g()%W;per[i]=g()%2;} const int sh=g()%4==0?0:1+g()%(W<100?3:12); const int gr=W/4+g()%(W/2);
+  const int pb=2+g()%6,pa=2+g()%6; for(int x=-O;x<=W+O;x++){ if(tip==3){ b(x)=(int)(g()%9)<pb; a(x)=g()%3?!b(x):(int)(g()%9)<pa; continue; } const int m=((x%q0)+q0)%q0; if(tip==0){b(x)=x<gr;a(x)=x>=gr-(int)(g()%40==0);} else if(tip==1){b(x)=x<cut[m];a(x)=x>=cut[m];} else {b(x)=per[m];a(x)=!per[m];} } for(int i=0;i<sh;i++){ const int x=g()%(W+1); if(g()%2)b(x)^=1; else a(x)^=1; }
+  if(tip<3&&g()%3){ const int pl=g()%4; for(int x=-O;x<0;x++){ if(pl>0)b(x)=g()%4<pl; } for(int x=W+1;x<=W+O;x++)if(pl>0)a(x)=g()%4<pl; if(g()%2){ const int kr=1+g()%40; for(int x=0;x<kr;x++)a(x)=g()%4<pl; for(int x=W-kr;x<=W;x++)b(x)=g()%4<pl; } } // снаружи и у самых краёв беспорядок: за него никто не платит
+  vector<int> t{0}; const int nn=W<100?2+g()%3:3+g()%4; int sg=1+g()%(W<30?2:W<100||g()%2?4:20); while((int)t.size()<nn)t.push_back(t.back()+1+g()%sg); if(g()%4==0)t.back()+=g()%60; if(t.back()>150)continue; for(int x=0;x<=W;x++){ bool ok=true; for(int y:t)ok&=b(x-y)||a(x+y); F[x]=ok&&g()%60; } auto pot=[&](int y){ int s=0; for(int x=0;x<=W;x++)s+=b(x-y)+a(x+y)-F[x]; return s; }; nab++;
+  perM.clear(); T_[0]=0;Nm[0]=Ni[0]=Yi[0]=0;R_[0]=pot(0);n_=1; memset(&st[0],0,sizeof(st[0])); for(auto&x:st[0].N)x=INF; for(auto&x:st[0].E)x=INF; st[0].N[0]=R_[0]; st[0].Lp=1<<20; modsVersh(0); prigotov(0);
+  for(int j=1;j<nn;j++){ const int lv=j-1; estD[lv]=false; fill(netC.begin(),netC.begin()+0,0); dobavit(lv,t[j],j); R_[j]=pot(t[j]); ubit(st[lv+1],false); const S&s=st[lv+1]; auto schet=[&](int z,int l,int q){ int n=0; for(int x=max(0,l);x<=W-max(0,q);x++)n+=b(x)&&x+z<=W+O&&a(x+z); return n; };
+   for(int z=0;z<=2*t[j]+100;z++)if(s.N[z]<W){ const int n=schet(z,s.L[z],s.Q[z]); prov++; sodN+=n>0; nar+=n>s.N[z]; rav+=n==s.N[z]&&n>0; }
+   n_--; schitD(lv); n_++; for(int x=0;x<=H&&x<=2*t[j]+100;x++)if(Dv[lv][x]<W){ const int n=schet(2*t[j]-x,DL[lv][x],max(DQ[lv][x],t[j]-x)); pD++; nD+=n>R_[j]+Dv[lv][x]; rD+=n>0&&n==R_[j]+Dv[lv][x]; }
+   modsVersh(lv+1); prigotov(j); } }
+ printf("полосок %ld; оценок N_s %ld (непустых %ld), нарушений %ld, равенств %ld; цен сдвига %ld, нарушений %ld, равенств %ld\n",nab,prov,sodN,nar,rav,pD,nD,rD); return nar||nD; }
