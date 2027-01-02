@@ -8,7 +8,7 @@ How few queens can occupy or attack every square of an n×n board? This is the *
 |---|---|---|
 | Which boards are solved? | 357, the largest is 2033; together with work by others the series n = 4k+1 is complete up to 1385 | [BOARDS.md](BOARDS.md), files in [rezultaty](rezultaty) |
 | Which board n = 4k+1 is the last? | at most **2345**, if all rows of one parity and all columns of one parity are occupied | [granica.en.md](granica.en.md), checked in Lean: [lean](lean/README.en.md) |
-| And without the parity condition? | at most **3200**; no exceptions on boards 21 to 41 | [dokazatelstva](dokazatelstva/README.md) (proofs in Russian) |
+| And without the parity condition? | at most **2800**; no exceptions on boards 21 to 41 | [dokazatelstva](dokazatelstva/README.md) (proofs in Russian) |
 | Boards n = 4k+3 | on 79, 87, 95, 103, 111 and 119 no such placement satisfies the parity condition | [boards-4k3.en.md](docs/boards-4k3.en.md) |
 
 **How reliable is this?** Every placement was checked on all squares by two separate programs. The limit 2345 is fully formalised in Lean 4. The proofs without the parity condition were written by AI models and checked by separate programs; no human has read them yet. More than half of the lemmas [are formalised in Lean](lean/Granica/Porog/README.md), the threshold itself is not. Nothing here has been peer reviewed.
@@ -32,7 +32,7 @@ The full story with numbers: [docs/method.en.md](docs/method.en.md). This is not
 ## Where the series n = 4k+1 ends
 **With the parity condition** (all our placements satisfy it) (n+1)/2 queens are not enough for n > 2345. That the series is finite was proved before by [Kong](https://arxiv.org/abs/2609.01513) for n >= 400001; we lower the threshold. Of the 212 boards from 1501 to 2345, 29 are solved, 149 have exact proofs of impossibility and 34 are open. Below 1501 the open boards are 1389, 1417, 1437, 1445 and 1497. The list is in section 5 of [granica.en.md](granica.en.md).
 
-**Without the condition** finiteness was known, but with no explicit threshold (Korsky; Babichev and Babicheva; [Kong](https://github.com/YixiangKong/queen-domination-limit)). Our thresholds went down as follows: 10^(1.5·10^15), 2.8·10^12, 6·10^7, 2 000 001, 960 001, 400 001, 320 001, 160 001, 80 001, 14 001, 6001, **3201**. Between 41 and that number the question is open.
+**Without the condition** finiteness was known, but with no explicit threshold (Korsky; Babichev and Babicheva; [Kong](https://github.com/YixiangKong/queen-domination-limit)). Our thresholds went down as follows: 10^(1.5·10^15), 2.8·10^12, 6·10^7, 2 000 001, 960 001, 400 001, 320 001, 160 001, 80 001, 14 001, 6001, 3201, **2801**. Between 41 and that number the question is open.
 
 ## Join in
 1. Pick a board marked open in [BOARDS.md](BOARDS.md). You may open an issue to say you are working on it.
@@ -43,7 +43,7 @@ The full story with numbers: [docs/method.en.md](docs/method.en.md). This is not
 
 **Open questions we would like help with**
 - Board 1389 and beyond: boards up to a span of 211 have been done, the open ones up to 1500 have 178-291. Are there starts (four excess lines and a core) with a smaller span on these boards?
-- Is the parity condition necessary? Bring the threshold 3201 down to 2345, or find an exception above board 17.
+- Is the parity condition necessary? Bring the threshold 2801 down to 2345, or find an exception above board 17.
 - Boards 79, 87, 95, 103, 111 and 119: can placements that violate the parity condition be excluded without months of SAT solving?
 - **Read the proofs.** If you find a mistake, please open an issue.
 
